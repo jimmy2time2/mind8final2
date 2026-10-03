@@ -1,0 +1,13 @@
+type: consequence_reveal
+name: teaser_consequence_sealed
+command: ["SEND HIM", "IN."]
+root: "OPERATOR #081492"
+consequences:
+  - ["PLAYER 07", "ENTERS"]
+  - ["RED ROOM", "LOCKED"]
+  - ["PLAYER 11", "ALERT RECEIVED"]
+  - ["MARKET", "KEY  140 > 62"]
+  - ["FACTION", "ACTIVATED"]
+  - ["WORLD MAP", "ROUTE LOST"]
+tagline: [["ONE DECISION", "white"], ["CAN CHANGE EVERYTHING.", "red"]]
+sealed: ["CONSEQUENCE", "SEALED."]

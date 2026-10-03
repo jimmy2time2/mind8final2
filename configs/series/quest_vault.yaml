@@ -1,0 +1,4 @@
+type: quest
+name: series_quest_vault
+title: "QUEST // THE VAULT"
+steps: ["PLAYER 04", "THE MACHINE", "KEY", "THE VAULT", "EXIT"]

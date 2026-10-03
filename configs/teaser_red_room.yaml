@@ -1,0 +1,13 @@
+type: red_room
+name: teaser_red_room
+red_room:
+  room: "THE RED ROOM"
+  player_sees: "WHAT PLAYER 07 SEES"
+  operator_sees: "WHAT YOU SEE"
+  contents: [["KEY", "white"], ["TRAP // ARMED", "red"], ["PLAYER 11 // HIDING", "white"]]
+  caption: "SAME ROOM. DIFFERENT INFORMATION."
+decision:
+  a: "HELP"
+  b: "SABOTAGE"
+  option_a: "> WARN HIM"
+  option_b: "> SEND HIM IN"

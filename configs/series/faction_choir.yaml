@@ -1,0 +1,3 @@
+type: faction
+name: series_faction
+members: ["PLAYER 03", "PLAYER 09", "PLAYER 12"]

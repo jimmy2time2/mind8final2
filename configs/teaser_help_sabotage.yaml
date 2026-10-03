@@ -1,0 +1,9 @@
+type: help_sabotage
+name: teaser_help_sabotage
+decision:
+  a: "HELP"
+  b: "SABOTAGE"
+  option_a: "> WARN HIM"
+  option_b: "> SEND HIM IN"
+  selected: b
+command: ["COMMAND", "SENT."]

@@ -1,0 +1,19 @@
+type: registration_cta
+name: teaser_register
+pre:
+  - beat: slam
+    lines:
+      - {text: "12 PLAYERS.", color: white}
+      - {text: "$1,000,000.", color: red, font: heavy, size: 150}
+  - beat: population
+    kind: operators
+    label: "THEY NEED YOU."
+    hold: 1.5
+word: "RECRUITING."
+signal_pre: "THE GAME IS"
+cta:
+  enter: "ENTER"
+  line1: "THE GAME NEEDS"
+  line2: "OPERATORS."
+  button: "REGISTER NOW"
+  footer: "LINK IN BIO"

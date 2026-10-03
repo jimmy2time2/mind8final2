@@ -1,0 +1,4 @@
+type: decision
+name: series_decision_bridge
+decision: {a: "HELP", b: "SABOTAGE", option_a: "> OPEN THE BRIDGE", option_b: "> CUT THE POWER", selected: a}
+command: ["COMMAND", "SENT."]

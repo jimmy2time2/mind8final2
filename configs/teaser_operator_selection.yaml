@@ -1,0 +1,14 @@
+type: operator_selection
+name: teaser_operator_selection
+operator:
+  id: "081492"
+player:
+  id: "07"
+  name: "MARCUS"
+timer: 30
+message:
+  primary: "YOU HAVE BEEN SELECTED."
+  secondary: "PLAYER 07 NEEDS AN OPERATOR."
+  tertiary: "WHAT HE CAN'T SEE, YOU CAN."
+flash:
+  intensity: high

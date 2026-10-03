@@ -1,0 +1,63 @@
+# Master trailer — copy & data. Change values here, re-render, new trailer.
+type: master_trailer
+name: master_trailer
+fps: 60
+hook:
+  - "12 REAL PEOPLE."
+  - "ENTER A GAME."
+prize: 1000000
+players:
+  count: 12
+  featured: "07"
+  featured_name: "MARCUS"
+  witness: "11"
+world:
+  title: "THE WORLD"
+  regions:            # revealed in this order; the map keeps growing in later videos
+    THE YARD: [-150, 1350]
+    THE DISTRICT: [330, 1700]
+    THE UNDERGROUND: [-260, 2120]
+    THE WILDS: [-1150, 900]
+    THE MACHINE: [1150, 1180]
+    THE VAULT: [880, 2560]
+operators:
+  count: 1842997
+  selected: "081492"
+selection:
+  pre: "YOU HAVE BEEN"
+  word: "SELECTED."
+  need: "PLAYER 07 NEEDS AN OPERATOR."
+  button: "ACCEPT"
+  timer: 30
+red_room:
+  player_sees: "WHAT PLAYER 07 SEES"
+  operator_sees: "WHAT YOU SEE"
+  contents:
+    - ["KEY", "white"]
+    - ["TRAP // ARMED", "red"]
+    - ["PLAYER 11 // HIDING", "white"]
+  caption: "SAME ROOM. DIFFERENT INFORMATION."
+decision:
+  a: "HELP"
+  b: "SABOTAGE"
+  option_a: "> WARN HIM"
+  option_b: "> SEND HIM IN"
+  command: ["COMMAND", "SENT."]
+consequences:       # [label, effect]
+  - ["PLAYER 07", "ENTERS"]
+  - ["RED ROOM", "LOCKED"]
+  - ["PLAYER 11", "ALERT RECEIVED"]
+  - ["MARKET", "KEY  140 > 62"]
+  - ["FACTION", "ACTIVATED"]
+  - ["WORLD MAP", "ROUTE LOST"]
+tagline: ["ONE DECISION", "CAN CHANGE", "EVERYTHING."]
+failure: "CONNECTION LOST"
+sealed: ["CONSEQUENCE", "SEALED."]
+cta:
+  enter: "ENTER"
+  access: "OPERATOR ACCESS GRANTED"
+  line1: "THE GAME NEEDS"
+  line2: "OPERATORS."
+  line3: "12 PLAYERS. 1,842,997 OPERATORS."
+  button: "REGISTER NOW"
+  footer: "LINK IN BIO"

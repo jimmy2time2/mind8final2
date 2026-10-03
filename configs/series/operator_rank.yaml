@@ -1,0 +1,6 @@
+type: operator_rank
+name: series_operator_rank
+rank:
+  title: "OPERATOR RANK"
+  you: "#081492"
+  rows: [["#000217", 98410], ["#081492", 91233], ["#334019", 88702], ["#120055", 71960], ["#900314", 66015]]

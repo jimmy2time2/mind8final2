@@ -1,0 +1,3 @@
+type: player_profile
+name: series_player_profile_07
+player: {id: "07", name: "MARCUS", stats: [["LIVES", 3, 3], ["KEYS", 1, 4], ["ALLIES", 0, 3]]}
