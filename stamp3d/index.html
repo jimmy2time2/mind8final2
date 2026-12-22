@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Stamp print machine</title>
+<meta name="claude:search" content="A scroll-driven 3D website for Stamp, a print machine standing in a field of lilies, drawn in green pencil and ink. Scroll to fly through the flowers, inspect the coin slot and buttons, dive through the screen, follow a drawing through the presses and come out into a gallery of prints. Tap Try a sample to print a drawing. An immersive landing page or 3D product story.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Rationale&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#12301f;--mint:#8ff0b8;--pale:#d9f9dc;--paper:#d6fb45}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--mint)}
+body{margin:0;color:var(--ink);font:20px/1.3 Rationale,"Share Tech","Arial Narrow",sans-serif;overflow-x:clip}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;background:linear-gradient(#86ecb1,#d3f8d6 55%,#58cf8d)}
+button{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:0 10px;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+header,.status{position:fixed;left:0;right:0;z-index:5;display:flex;align-items:center;padding:6px 16px;pointer-events:none}
+header>*,.status>*{pointer-events:auto}
+header{top:0;transition:color .4s}.status{bottom:0;justify-content:space-between;transition:color .4s}
+.deep header,.deep .status{color:var(--pale)}
+#home{font-size:32px;padding:0;margin-right:auto}
+#menu{position:relative}#menu summary{list-style:none;cursor:pointer;min-height:44px;padding:0 10px;display:flex;align-items:center;gap:7px}
+#menu summary::-webkit-details-marker{display:none}
+#menu summary::after{content:"";width:7px;height:7px;border:solid;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#menu div{position:absolute;right:0;top:46px;width:210px;background:var(--ink);color:var(--pale);padding:8px;max-height:75vh;overflow:auto}
+#menu div button{display:block;width:100%;text-align:left}#menu div button:hover,#menu div [aria-current]{background:var(--mint);color:var(--ink)}
+#left::before{content:"";display:inline-block;width:9px;height:9px;border-radius:9px;background:currentColor;margin-right:8px}
+#left.open::before{background:var(--paper);box-shadow:0 0 0 2px currentColor}
+.status>*{background:var(--pale);min-height:36px;padding:4px 12px}.deep .status>*{background:#0c2a1a}
+main{position:relative;z-index:2;pointer-events:none}
+section{height:230vh;height:230svh}section.long{height:420svh}section:last-child{height:100svh}
+.pin{position:sticky;top:0;height:100vh;height:100svh;padding:84px 5vw 74px;display:flex;align-items:center}
+.r .pin{justify-content:flex-end}
+.card{width:clamp(270px,25vw,350px);background:var(--pale);padding:20px 22px;pointer-events:auto;border:1.5px solid var(--ink);box-shadow:inset 0 0 0 4px var(--pale),inset 0 0 0 5px #12301f55}
+.deep .card{background:#0c2a1a;color:var(--pale);border-color:#8ff0b8;box-shadow:inset 0 0 0 4px #0c2a1a,inset 0 0 0 5px #8ff0b855}
+h1,h2{font-weight:400;line-height:1.05;margin:0}h1{font-size:clamp(34px,4.6vw,56px)}h2{font-size:36px;margin-bottom:10px}
+p{margin:0 0 10px}.card>:last-child{margin-bottom:0}
+dl{margin:0}dt{font-size:17px;opacity:.8}dd{margin:0 0 9px;font-size:22px;line-height:1.15}
+.card dl{border-top:1px solid;padding-top:10px;margin-top:12px}.card dd:last-child{margin:0}
+.hero .pin{align-items:flex-start;padding-top:max(64px,9vh)}.hero dl{margin-top:20px;max-width:330px}.hero h1+p{font-size:26px}
+.cta{background:var(--ink);color:var(--mint);padding:0 24px;min-height:50px;pointer-events:auto}.cta:hover{background:#1c4a30}
+.cta:disabled{opacity:.6;cursor:default}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.alt{border:1.5px solid;padding:0 18px;min-height:50px}
+.tag{position:fixed;z-index:3;left:0;top:0;pointer-events:none;background:var(--paper);color:var(--ink);padding:2px 8px;font-size:18px;white-space:nowrap;opacity:0}
+.tag::before{content:"";position:absolute;right:100%;top:50%;width:26px;height:1.5px;background:var(--paper)}
+#rail{position:fixed;z-index:4;right:0;top:0;width:4px;height:100%;transform-origin:top;transform:scaleY(0);background:currentColor}.deep #rail{color:var(--mint)}
+dialog{border:1.5px solid var(--ink);background:var(--pale);color:var(--ink);padding:24px;width:min(560px,calc(100vw - 32px));max-height:88vh;overflow:auto}
+dialog::backdrop{background:#0c2a1acc}
+dialog>div>canvas{max-width:max(240px,54vh)}dialog canvas{width:100%;height:auto;display:block}dialog .top{display:flex;justify-content:space-between;align-items:start}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}#grid button{padding:0;text-align:left}
+dialog li{margin-bottom:6px}ol,ul{padding-left:22px;margin:0 0 12px}
+@media(max-width:900px){
+ header{padding:6px 6px 6px 16px}
+ .pin,.r .pin{align-items:flex-end;justify-content:center;padding:70px 16px 60px}
+ .card{width:100%;max-width:520px;padding:15px 17px;font-size:19px}h2{font-size:30px;margin-bottom:6px}.card dl{padding-top:7px;margin-top:8px}
+ .card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;align-items:baseline}.card dd{margin:0;font-size:20px}
+ .hero .pin{align-items:flex-start;padding-top:66px;justify-content:flex-start}
+ .hero dl{display:none}.hero h1+p{font-size:22px}
+ .machine .card{background:none!important;border:0;box-shadow:none;text-align:center;padding:0}.machine .card>:not(.row){display:none}.machine .row{justify-content:center}
+}
+</style></head><body>
+<canvas id="gl" aria-label="3D drawing of a print machine in a field of lilies"></canvas><div id="rail"></div>
+<header><button id="home">Stamp</button>
+<details id="menu"><summary>Menu</summary><div id="chapters"></div></details>
+<button id="mine">My prints</button><button id="help">Help</button></header>
+<main>
+<section class="hero" data-n="The field"><div class="pin"><div><h1>Print machine</h1><p>Technical drawing</p>
+<dl><dt>Subject</dt><dd>A meme found online</dd><dt>Process</dt><dd>Drawn in green ink</dd><dt>Print</dt><dd>Tap the paper for its source</dd></dl></div></div></section>
+<section class="machine" data-n="The machine"><div class="pin"><div class="card"><h2>It keeps hours</h2><p>The screen shows when the machine opens next. While it is closed you can still run a sample, start to finish.</p><div class="row"><button class="cta try">Try a sample</button></div></div></div></section>
+<section class="r" data-n="Coin slot"><div class="pin"><div class="card"><h2>Coin slot</h2><p>Marked SOL. A live print starts here, with a coin on its edge.</p><dl><dt>Takes</dt><dd>SOL</dd><dt>Samples</dt><dd>No coin needed</dd></dl></div></div></section>
+<section data-n="Generate photo"><div class="pin"><div class="card"><h2>Generate photo</h2><p>The wide button wakes the whole machine. It finds a subject, draws it and sends the paper to the slot.</p><dl><dt>One press</dt><dd>One drawing</dd><dt>One drawing</dt><dd>One image request</dd></dl></div></div></section>
+<section data-n="Mint"><div class="pin"><div class="card"><h2>Mint</h2><p>The last button, for after the drawing is done. Look at the paper first, then decide if it is a keeper.</p><dl><dt>Pressed</dt><dd>After the print</dd><dt>Kept in</dt><dd>My prints</dd></dl></div></div></section>
+<section data-n="Behind the glass"><div class="pin"><div class="card"><h2>Behind the glass</h2><p>Keep scrolling. The screen opens and the drawing happens in the dark behind it.</p></div></div></section>
+<section class="r" data-n="Finding a subject"><div class="pin"><div class="card"><h2>Finding a subject</h2><p>First it looks for a meme. The page it came from travels with the drawing, so the finished paper can always show its source.</p><dl><dt>Research</dt><dd>xAI</dd><dt>Illustration</dt><dd>xAI</dd></dl></div></div></section>
+<section data-n="Drawing it"><div class="pin"><div class="card"><h2>Drawing it</h2><p>The subject is redrawn like an architect’s blueprint, with fine technical lines and hatching. The same style reference goes in every time.</p><dl><dt>Changes</dt><dd>The illustration</dd><dt>Never changes</dt><dd>Colours and frame</dd></dl></div></div></section>
+<section class="r" data-n="Five layers"><div class="pin"><div class="card"><h2>Five layers, one sheet</h2><p>Pull a print apart and you find chartreuse paper, hatching, linework, a border and registration marks. Code sets the colours and frame, so every print belongs to the same set.</p></div></div></section>
+<section data-n="The press"><div class="pin"><div class="card"><h2>The press</h2><p>The layers close up and the sheet rides the rollers towards daylight.</p><dl><dt>Format</dt><dd>Square</dd><dt>Paper</dt><dd>Fluorescent chartreuse</dd><dt>Ink</dt><dd>Dark green</dd></dl></div></div></section>
+<section class="long r" data-n="The prints"><div class="pin"><div class="card"><h2>Out in the field</h2><p>Six sample prints, planted among the lilies. Tap any one to see it up close.</p></div></div></section>
+<section data-n="Your turn"><div class="pin"><div class="card"><h2>Your turn</h2><p>Coin, button, drawing, print. You have seen every step from the inside.</p><div class="row"><button class="cta try">Try a sample</button><button class="alt" id="again">Back to the field</button></div></div></div></section>
+</main>
+<div class="status"><button id="sound" aria-pressed="false">Sound off</button><span id="left">Opens soon</span></div>
+<dialog id="dlg"><div class="top"><h2 id="dt"></h2><button id="dx">Close</button></div><div id="db"></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="prints.js"></script><script src="scene.js"></script><script src="app.js"></script>
+</body></html>

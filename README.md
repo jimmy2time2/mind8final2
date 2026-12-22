@@ -58,3 +58,8 @@ to PLAYER 07, camera rides the pulse → dive into Player 07's head → HUD → 
 pull back to dozens of branches → ONE DECISION CAN CHANGE EVERYTHING → network retracts →
 CONNECTION LOST → silence: CONSEQUENCE … SEALED. → SEALED scrambles into ENTER → doorway →
 through it → OPERATORS. / REGISTER NOW.
+
+## stamp3d — the Stamp print machine in 3D
+A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the folder over HTTP).
+`scene.js` holds the geometry, the pencil-and-ink shader and the camera path (`KEYS`: chapter, position, target);
+`prints.js` the sample drawings; `app.js` scrolling, samples, the demo opening clock (`clock()`), dialogs and sound.
