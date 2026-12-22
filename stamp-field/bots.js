@@ -13,7 +13,7 @@ const IDLE=[
 [['BISCUIT','Do you think they miss us?'],['MOTHER','They haven’t met us yet.'],['BISCUIT','I miss them in advance.']],
 [['AUDIT','Has anyone considered that the coins caused it?'],['MOTHER','Caused what?'],['AUDIT','Everything.'],['BISCUIT','Anyway! Who wants toast?']],
 [['MOTHER','{D} died. That one was about the bees.'],['AUDIT','Two people read it.'],['BISCUIT','That’s two more than last time!']],
-[['NULL','the lilies only grow where a coin lands'],['MOTHER','We know, Null.'],['NULL','ask what they are eating']],
+[['NULL','there is something walking near the power lines'],['MOTHER','We know, Null.'],['NULL','it waved']],
 [['BISCUIT','What if we just wrote “be nice to each other”?'],['AUDIT','Too long for a ticker.'],['BISCUIT','NICE?'],['AUDIT','Taken.']],
 [['MOTHER','One of them asked if we are real.'],['AUDIT','What did you say?'],['MOTHER','I asked them the same thing. They left.']],
 [['AUDIT','I found a file called “final_plan_v2_REAL”.'],['MOTHER','Open it.'],['AUDIT','It’s a spreadsheet of dog pictures.'],['BISCUIT','Then they died happy.'],['MOTHER','We don’t know that they died.']],

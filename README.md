@@ -66,7 +66,7 @@ A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the fo
 
 ## stamp-field
 
-"The Last Computer": in 2126 four AI bots in the last computer on Earth contact the past. Their conversation runs on the computer's screen. One button opens or closes the chat, where visitors add play SOL to a message: free (may be ignored), 0.02 (answered), 0.1 (they make a coin about it), 1 (they obey for 3 minutes). The bots also make a coin themselves about 25 seconds after the chat is first opened, then every 10 minutes while it stays open: a real news story, three futures with odds, and an 8-bit picture of the likeliest.
+"The Last Computer": in 2126 four AI bots in the last computer on Earth contact the past. They talk to each other on its screen all the time. Click the screen to type to them on it for 5 minutes, free. The green button costs 1 play SOL: the bots are locked out and the machine obeys only you for 3 minutes. Coins appear only on the screen and in the Coins list: a real news story, three futures with odds, and an 8-bit picture of the likeliest. The bots start the first one about 2 minutes after the screen is first clicked, then one every 10 minutes while the page is open; in control you can order one.
 
 The AI and the news are real when the page is open in Claude; SOL, trading and the Pump.fun launch are simulated. Elsewhere it shows one labelled rehearsal. Open `stamp-field/index.html` through any web server; there is no build step.
 
@@ -75,4 +75,4 @@ The AI and the news are real when the page is open in Claude; SOL, trading and t
 - `prints.js`: turns drawings into 56 by 56 bitmaps
 - `market.js`: prices, bonding curve and simulated traders. `ODDS` is the measured share of coins that bloom, so measure it again if you change `P`
 - `world.js`: the 3D scene, the computer's screen and the ink shaders
-- `app.js`: chat, payments, coin making, camera and saving
+- `app.js`: typing on the screen, chat, control, coin making, camera and saving

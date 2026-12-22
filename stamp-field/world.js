@@ -69,9 +69,9 @@ function ink(o={}){
    if(R+.05*ns(u*26.)<dissolve*.85)discard;
    float e=pow(pow(abs(c.x*2.08),5.)+pow(abs(c.y*2.08),5.),.2),an=atan(c.y,c.x);
    b=.47+.13*(1.-u.y)*u.x+.1*smoothstep(.5,.0,length(c-vec2(.12,-.1)))-.2*smoothstep(.55,1.,e);b+=.018*(ns(vec2(u.x*20.+u.y*20.,u.y*120.-u.x*80.))-.5);
-   float win=smoothstep(-.05,.5,an)*smoothstep(1.9,.95,an),hot=smoothstep(.66,.93,e)*smoothstep(.985,.955,e);b=mix(b,1.,win*hot*.95);
+   float win=smoothstep(-.05,.5,an)*smoothstep(1.9,.95,an),hot=smoothstep(.66,.93,e)*smoothstep(.985,.955,e);b=mix(b,1.,win*hot*.6);
    b+=.1*smoothstep(-.4,-.9,an)*smoothstep(-2.6,-1.6,an)*smoothstep(.8,.95,e)*smoothstep(1.,.96,e);
-   b=mix(b,.07,(1.-texture2D(map,u).r)*.92);b+=dissolve*.4*smoothstep(.12,0.,R-dissolve*.85);
+   b=mix(b,-.08,min(1.,(1.-texture2D(map,u).r)*1.15));b+=dissolve*.4*smoothstep(.12,0.,R-dissolve*.85);
   #endif
   #ifdef LILY
    b*=mix(1.,.36,wilt);if(bell>.5&&hot>.5){b=clamp(b*b*.95+.02,.0,.96)+2.;}
@@ -136,8 +136,7 @@ const px=x=>(x-605)/300,py=y=>(1110-y)/300;
  // cast shadows, falling down and left as in the drawing
  const cast=(a,b,w,h,r)=>{x.save();x.clip(R(157,812,896,119,20));x.shadowColor='#000000a8';x.shadowBlur=12*S;x.shadowOffsetX=-13*S;x.shadowOffsetY=11*S;x.fillStyle='#999';x.fill(R(a,b,w,h,r));x.restore()};cast(440,829,380,82,10);cast(868,831,167,76,10);
  x.save();x.clip(R(172,827,185,88,13));x.shadowColor='#0009';x.shadowBlur=9*S;x.shadowOffsetX=-14*S;x.shadowOffsetY=6*S;x.fillStyle='#777';x.fill(R(298,828,22,96,9));x.restore();
- // engraved SOL: light lower edge, dark face
- x.font='700 34px Rationale';x.fillStyle='#ffffffb0';x.fillText('SOL',209.2,883.4);x.fillStyle='#3a3a3a';x.fillText('SOL',208,882);
+ 
  x.lineCap='round';for(let i=0;i<420;i++){const a=100+rnd()*1000,b=95+rnd()*980,l=8+rnd()*30;x.strokeStyle=rnd()<.5?'#00000012':'#ffffff30';x.lineWidth=.5+rnd()*.6;x.beginPath();x.moveTo(a,b);x.lineTo(a+l,b-l*.9);x.stroke()}
  const uf=(a,b)=>[(a+1.8)/3.6,b/3.5];
  mesh([strip([[i1,1.3],[rec,1.3]],1,uf)],ink({tone:.8,map:canvasTex(c)}),0,machine);
@@ -148,9 +147,9 @@ const px=x=>(x-605)/300,py=y=>(1110-y)/300;
   strip(Array.from({length:7},(_,i)=>{const k=i/6;return[outline(mix(2.93,2.74,k),mix(2.07,1.94,k),mix(.21,.3,k),.03*k,0,TY),mix(1.27,1.0,k)]}),1.05),
   strip(Array.from({length:15},(_,i)=>{const a=i/14*PI,q=.095*(1-Math.cos(a));return[outline(2.74-q,1.94-q,.3-q*.1,.03+.02*i/14,0,TY),1.0+.07*Math.sin(a)]}),.34),
   strip([[outline(2.55,1.75,.28,.05,0,TY),1.0],[outline(2.5,1.7,.27,.05,0,TY),1.02]],.12),
-  // raised rims: control panel, coin plate, paper slot
+  // raised rims: control panel, paper slot
   ...[-1.3,1.3].flatMap(a=>[.9,-.9].flatMap(z=>[tube([V(a,.05,z),V(a,-.1,z)],b=>.13-.02*b,6,32,.6)]))],M,0,machine);
- mesh([rim(3.02,.42,.075,.022,1.298,.014,px(605),py(871.5),1.1),rim(.64,.315,.05,.018,1.3,.012,px(264.5),py(871),1.1),rim(2.92,.115,.03,.026,1.298,.016,px(603),py(969),1.2)],ink({tone:.84,FLAT:1}),0,machine);mesh([cap(outline(2.87,.066,.014,0,px(603),py(969)),1.302,1)],ink({tone:.02}),0,machine);
+ mesh([rim(3.02,.42,.075,.022,1.298,.014,px(605),py(871.5),1.1),rim(2.92,.115,.03,.026,1.298,.016,px(603),py(969),1.2)],ink({tone:.84,FLAT:1}),0,machine);mesh([cap(outline(2.87,.066,.014,0,px(603),py(969)),1.302,1)],ink({tone:.02}),0,machine);
  for(let i=0;i<12;i++)for(const k of[-1,1]){const v=mesh([round(.9,.045,.022,0,.012,.012,0,0,.3),cap(outline(.876,.021,.01),.012,.12)],M,[k*1.801,2.75-i*.1,-.2],machine);v.rotation.y=k*PI/2}
  mesh([strip([[outline(3.6,3.5,.31,0,0,1.75),-.7],[back,-1.35]],.7),cap(back,-1.35,.7)],M,0,machine).name='back';
  const sc=outline(2.53,1.76,.27,.05,0,TY);
@@ -158,22 +157,25 @@ const px=x=>(x-605)/300,py=y=>(1110-y)/300;
 const scrC=canvas(1024,730),scrT=canvasTex(scrC),screenMat=ink({SCREEN:1,LAMP:1,map:scrT});const screenMesh=machine.getObjectByName('screen');screenMesh.material=screenMat;HIT.push([screenMesh,'try']);
 const scrX=()=>{const x=scrC.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,1024,730);x.fillStyle='#000';return x},mono=(s,b='')=>`${b} ${s}px Silkscreen,"Courier Prime",monospace`;
 function wrap(s,n){const o=[''];for(let q of s.split(' ')){while(q.length>n){o.push(q.slice(0,n));q=q.slice(n)}const l=o[o.length-1];if((l+' '+q).length>n&&l)o.push(q);else o[o.length-1]=l?l+' '+q:q}return o.filter((l,i)=>l||!i)}
-function screenText(a,b,s=50){const x=scrX();x.font=mono(54,'700');x.fillText(a,130,205);x.font=mono(s);b.split('\n').flatMap(q=>wrap(q,Math.floor(1240/s))).slice(0,8).forEach((l,i)=>x.fillText(l,130,295+i*s*1.3));scrT.needsUpdate=true}
+function screenText(a,b,s=50){const x=scrX();x.font=mono(54,'700');x.fillText(a,130,185);x.font=mono(s);b.split('\n').flatMap(q=>wrap(q,Math.floor(1180/s))).slice(0,8).forEach((l,i)=>x.fillText(l,130,270+i*s*1.3));scrT.needsUpdate=true}
 // the conversation, newest at the bottom, as on an old terminal
-function screenChat(lines,foot){const x=scrX(),rows=[],S=43;for(const[w,t]of lines){const l=wrap((w=='·'?'':w+': ')+t,27);l.forEach((s,i)=>rows.push([s,i||w=='·'?'':w+':']))}const R=rows.slice(-9);R.forEach(([s,n],i)=>{const y=(foot?545:590)-(R.length-1-i)*54;if(n){x.font=mono(S,'700');x.fillText(n,122,y);const q=x.measureText(n+' ').width;x.font=mono(S);x.fillText(s.slice(n.length+1),122+q,y)}else{x.font=mono(S);x.fillText(s,122,y)}});if(foot){x.fillRect(110,568,804,54);x.fillStyle='#fff';x.font=mono(36);x.fillText(foot,124,608)}scrT.needsUpdate=true}
+// wrap by real width: the bold letters are wider, and a long word is cut rather than run off the glass
+const wrapPx=(x,s,W)=>{const o=[];let l='';for(let q of s.split(' ')){const t=l?l+' '+q:q;if(x.measureText(t).width<=W){l=t;continue}if(l)o.push(l);while(x.measureText(q).width>W){let n=q.length;while(x.measureText(q.slice(0,n)).width>W)n--;o.push(q.slice(0,n));q=q.slice(n)}l=q}o.push(l);return o};
+let rowsN=0;function screenChat(lines,foot,typing,back=0){const x=scrX(),rows=[],S=52,N=7;for(const[w,t]of lines){x.font=mono(S);const l=wrapPx(x,(w=='·'?'':w=='>'?'> ':w+': ')+t,w=='·'||w=='>'?800:775);l.forEach((s,i)=>rows.push([s,i||w=='·'?'':w=='>'?'>':w+':']))}
+ x.font=mono(S,'700');const T=typing==null?null:wrapPx(x,'> '+typing,800).slice(-3),n=N-(T?T.length-1:0);rowsN=Math.max(0,rows.length-n);back=Math.min(back,rowsN);const E=rows.slice(Math.max(0,rows.length-n-back),rows.length-back),y0=548-(T?T.length-1:0)*58;
+ E.forEach(([s,q],i)=>{const y=y0-(E.length-1-i)*61;x.font=mono(S,q?'700':'');if(q){x.fillText(q,118,y);const d=x.measureText(q+' ').width;x.font=mono(S);x.fillText(s.slice(q.length+1),118+d,y)}else x.fillText(s,118,y)});
+ if(T){x.fillRect(110,y0+15,804,5);x.font=mono(S,'700');T.forEach((s,i)=>x.fillText(s,118,y0+71+i*58))}else if(foot){const m=foot[0]=='[';x.font=mono(m?54:36,m?'700':'');if(m){x.fillRect(200,572,624,80);x.fillStyle='#fff'}x.textAlign='center';x.fillText(m?foot.slice(1,-1):foot,512,m?630:624);x.textAlign='left'}
+ scrT.needsUpdate=true}
 // the drawing in progress, with the coin's name beside it
 const tmpC=canvas(900);function screenArt(pic,name,tick,foot){const x=scrX();if(pic.im)x.drawImage(pic.im,105,120,470,470);else{drawPrint(tmpC,{ops:pic.ops},{hatch:1,line:1});x.drawImage(tmpC,95,99,711,662,90,110,520,484)}x.font=mono(40,'700');const l=wrap(name||'',9).slice(0,3);l.forEach((t,i)=>x.fillText(t,635,215+i*58));x.font=mono(38);if(tick)x.fillText('$'+tick,635,225+l.length*58);x.font=mono(30);wrap(foot,12).forEach((t,i)=>x.fillText(t,635,520+i*44));scrT.needsUpdate=true}
 screenText('','');
 // keycaps: rounded shoulders, a dished inner face and engraved lettering, sitting in a dark collar
-function button(label,x0,x1,y0,y1,act){const w=(x1-x0)/300,h=(y1-y0)/300,W=2048,H=Math.round(W*h/w),u=W/w,c=canvas(W,H),g=c.getContext('2d'),rr2=(i,r)=>{const p=new Path2D(),a=i*u,b=W-a,t=i*u,m=H-t;r*=u;p.moveTo(a+r,t);p.arcTo(b,t,b,m,r);p.arcTo(b,m,a,m,r);p.arcTo(a,m,a,t,r);p.arcTo(a,t,b,t,r);p.closePath();return p};
+function button(label,x0,x1,y0,y1,act,lime=0,fs=.118){const w=(x1-x0)/300,h=(y1-y0)/300,W=2048,H=Math.round(W*h/w),u=W/w,c=canvas(W,H),g=c.getContext('2d'),rr2=(i,r)=>{const p=new Path2D(),a=i*u,b=W-a,t=i*u,m=H-t;r*=u;p.moveTo(a+r,t);p.arcTo(b,t,b,m,r);p.arcTo(b,m,a,m,r);p.arcTo(a,m,a,t,r);p.arcTo(a,t,b,t,r);p.closePath();return p};
  g.fillStyle='#fff';g.fillRect(0,0,W,H);const f=g.createLinearGradient(0,0,W*.25,H);f.addColorStop(0,'#cfcfcf');f.addColorStop(.55,'#e2e2e2');f.addColorStop(1,'#efefef');g.fillStyle=f;g.fill(rr2(.045,.022));g.lineWidth=.0055*u;g.strokeStyle='#5a5a5a';g.stroke(rr2(.045,.022));g.lineWidth=.006*u;g.strokeStyle='#fff';g.stroke(rr2(.054,.018));
- g.textAlign='center';g.textBaseline='middle';g.font=`700 ${.118*u}px Rationale`;const T=label.toUpperCase().split('').join('\u200a');g.lineJoin='round';g.lineWidth=.0045*u;g.fillStyle='#fff';g.fillText(T,W/2+.005*u,H/2+.011*u);g.fillStyle=g.strokeStyle='#1c1c1c';g.fillText(T,W/2,H/2+.004*u);g.strokeText(T,W/2,H/2+.004*u);
- const q=box01(w,h),m=mesh([strip([[outline(w,h,.036),-.1],[outline(w,h,.036),.03]],.62,q),round(w,h,.036,.03,.075,.034,0,0,1.06,q,12),cap(outline(w-.068,h-.068,.036-.034*.6),.075,1,q)],ink({tone:.9,map:canvasTex(c)}),[px((x0+x1)/2),py((y0+y1)/2),1.36],machine);
+ g.textAlign='center';g.textBaseline='middle';g.font=`700 ${fs*u}px Rationale`;const T=label.toUpperCase().split('').join('\u200a');g.lineJoin='round';g.lineWidth=.0045*u;g.fillStyle='#fff';g.fillText(T,W/2+.005*u,H/2+.011*u);g.fillStyle=g.strokeStyle='#1c1c1c';g.fillText(T,W/2,H/2+.004*u);g.strokeText(T,W/2,H/2+.004*u);
+ const q=box01(w,h),m=mesh([strip([[outline(w,h,.036),-.1],[outline(w,h,.036),.03]],.62,q),round(w,h,.036,.03,.075,.034,0,0,1.06,q,12),cap(outline(w-.068,h-.068,.036-.034*.6),.075,1,q)],ink({tone:.9,map:canvasTex(c),...(lime?{PAPER:1}:{})}),[px((x0+x1)/2),py((y0+y1)/2),1.36],machine);
  mesh([rim(w+.05,h+.05,.055,.022,1.299,.012,m.position.x,m.position.y,.5)],ink({tone:.8,FLAT:1}),0,machine);HIT.push([m,act]);return m}
 let btnGen;
-mesh([rim(.1,.36,.045,.016,1.3,.014,px(309),py(872),.9),cap(outline(.07,.33,.034,0,px(309),py(872)),1.303,1)],ink({tone:.03}),0,machine);
-const coin=new T3.Group();coin.position.set(px(307),py(884),1.42);machine.add(coin);
-{const o=[];for(let i=0;i<NO;i++)o.push([.16*Math.cos(i/NO*2*PI),.16*Math.sin(i/NO*2*PI)]);const o2=o.map(p=>p.map(v=>v*.78));const f=[1,-1].flatMap(s=>[strip([[o,s*.022],[o2,s*.022]],1.1),strip([[o2,s*.022],[o2,s*.012]],.6),cap(o2,s*.012,.9)]);const m=mesh([strip([[o,-.022],[o,.022]],.8),part((a,b)=>{const k=1+.012*(Math.round(a*192)%2),t=a*2*PI;return[.1605*k*Math.cos(t),.1605*k*Math.sin(t),mix(-.016,.016,b),a,b,Math.round(a*192)%2?1.05:.6]},192,1,true),...f],ink({tone:.95}),0,coin);m.rotation.y=PI/2;HIT.push([m,'try'])}
 
 /* ---------- stickers: die-cut, slightly thick ---------- */
 {const face='M42 46v6M58 46v6M42 60Q50 69 58 60',star='M50 10L62 36L90 39L69 58L76 87L50 71L24 87L31 58L10 39L38 36Z';
@@ -187,12 +189,6 @@ const coin=new T3.Group();coin.position.set(px(307),py(884),1.42);machine.add(co
   const side=mk((x,P)=>{x.strokeStyle=x.fillStyle='#777';x.lineWidth=13;for(const p of P){x.stroke(p);x.fill(p)}}),top=mk((x,P,q)=>{x.lineWidth=13;x.strokeStyle='#444';P.forEach(p=>x.stroke(p));x.lineWidth=10;x.strokeStyle='#ccc';P.forEach(p=>x.stroke(p));x.fillStyle='#fff';x.strokeStyle='#333';x.lineWidth=2.6;for(const p of P){x.fill(p);x.stroke(p)}x.lineWidth=2.8;x.stroke(q)});
   const w=s/300*1.08,g=merge([part((a,b)=>[(a-.5)*w,(b-.5)*w,0],1,1)]);for(let i=0;i<9;i++)mesh(g,i<8?side:top,[px(X),py(Y),1.304+i*.0035],machine)}}
 
-function lilyGeo(H,S,lean,lo){const top=V(lean*.55,H,0),hang=V(lean,H-.32*S,0),R=.42*S,L=.78*S,hi=lo===2,nu=hi?96:lo?18:48,nv=hi?36:lo?4:14;if(hi)lo=0;
- const st=tube([V(0,-.1,0),V(-.04,H*.45,0),V(.06*lean,H*.82,.02),top,V(lean*.94,H-.1*S,0),hang],b=>mix(.05,.026,b)*S,hi?64:lo?8:26,hi?20:lo?4:9,.72);
- const bell=part((a,v)=>{const g=1-Math.abs(2*((a*6)%1)-1),l=L*(.7+.3*g**.8),r=R*(.13+.87*Math.sin(Math.min(1,v*1.7)*PI/2)**.85)*(1+.25*Math.max(0,v-.62)*(1+g)),t=a*2*PI;return[hang.x+r*Math.cos(t),hang.y-.06*S-l*v**1.1,r*Math.sin(t),a,v,mix(.86,1.12,v),g]},nu,nv,true);
- const knob=part((a,b)=>{const t=b*PI,r=.085*S*Math.sin(t);return[hang.x+r*Math.cos(a*2*PI),hang.y+.085*S*Math.cos(t)-.02*S,r*Math.sin(a*2*PI)]},hi?32:lo?6:14,hi?18:lo?3:8,true,.62);
- const leaf=(ang,len,up)=>part((a,b)=>{const w=(a-.5)*.17*S*Math.sin(PI*Math.min(1,.12+b*.88))**.7,d=len*b,y=up*Math.sin(b*2.1)*1.05;return[Math.cos(ang)*d-Math.sin(ang)*w,y+Math.abs(a-.5)*.08,Math.sin(ang)*d+Math.cos(ang)*w,a,b,.64,1-Math.abs(a-.5)*2>.9?.93:0]},4,hi?32:lo?4:12,false);
- const g=merge([st,bell,knob,leaf(2.6,.9*S,H*.55),leaf(-1.5,.7*S,H*.28),...(lo?[]:[leaf(4.4,.5*S,H*.6)])]);g.hang=[hang.x,hang.y];return g}
 /* ---------- post ---------- */
 const R=new T3.WebGLRenderer({canvas:gl,antialias:false,powerPreference:'high-performance'});R.setClearColor(0,0);
 R.getContext().getExtension('EXT_color_buffer_float');R.getContext().getExtension('EXT_color_buffer_half_float');
@@ -210,7 +206,7 @@ const post=new T3.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{
   vec2 g=floor(vec2(az,y)*70.),f=fract(vec2(az,y)*70.)-.5;float st=h(g);c+=vec3(.75,1.,.8)*smoothstep(.16,.02,length(f-.5*(vec2(h(g+3.),h(g+7.))-.5)))*step(.965,st)*smoothstep(.12,.4,y)*(1.-disc)*(.5+.5*sin(time*2.+st*900.));
   float h2=.035+.04*ns(vec2(az*4.,5.));c=mix(vec3(.06,.31,.235),c,smoothstep(h2-.004,h2+.008,y));for(int l=0;l<2;l++){float L=float(l),sc=l==0?46.:30.,cx=floor(az*sc+L*7.),fx=fract(az*sc+L*7.),r1=h(vec2(cx,3.+L)),r2=h(vec2(cx,9.+L));float top=.03+(.05+.1*r1*r1)*step(.32,r2)*(.55+.45*smoothstep(.12,.55,abs(az)))-L*.012;top-=(.03*r2)*abs(fx-r1)*step(.5,r1)+.012*step(.5,ns(vec2(az*260.,L)));vec2 wn=fract(vec2(az*sc*5.,y*170.));float win=step(.35,wn.x)*step(.4,wn.y)*step(.45,h(floor(vec2(az*sc*5.,y*170.))+L));vec3 bc=mix(vec3(.075,.3,.24),vec3(.045,.225,.175),L);c=mix(bc+win*.05,c,smoothstep(top-.0015,top+.0015,y));}
   float hl=.012+.018*ns(vec2(az*7.,1.))+.012*ns(vec2(az*40.,3.));c=mix(vec3(.03,.2,.15),c,smoothstep(hl-.004,hl+.008,y));return c;}
- vec3 shade(vec4 s,vec3 S){if(abs(s.w)<.01)return S;float d=abs(s.w);vec3 c;if(s.x>1.5){float k=s.x-2.;c=mix(vec3(.03,.13,.08),vec3(.87,1.,.27),k);}else c=ramp(s.x);
+ vec3 shade(vec4 s,vec3 S){if(abs(s.w)<.01)return S;float d=abs(s.w);vec3 c;if(s.x>1.5){float k=s.x-2.;c=mix(vec3(.0,.12,.05),vec3(.2,1.,.4),k);}else c=ramp(s.x);
   return s.w<0.?mix(c,vec3(.04,.27,.17),1.-exp(-max(0.,d-4.)*.055)):mix(c,s.x>1.5?c*.7:vec3(.045,.27,.2),1.-exp(-max(0.,d-8.)*.04));}
  void main(){vec4 v=ip*vec4(u*2.-1.,.5,1.);vec3 r=normalize((cw*vec4(v.xyz/v.w,0.)).xyz),S=sky(r);
   vec2 wob=(vec2(ns(u/px*.02/pr),ns(u/px*.02/pr+9.))-.5)*px*.7*pr;vec2 o=px*max(.75,pr*.62),q=u+wob;
@@ -230,7 +226,7 @@ const smooth=new T3.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t
  vec2 r=vec2(-((a+b)-(c+d)),(a+c)-(b+d));r=clamp(r/(min(abs(r.x),abs(r.y))+max((a+b+c+d)*.03,.008)),-8.,8.)*px;
  vec3 A=.5*(texture2D(t,u-r/6.).rgb+texture2D(t,u+r/6.).rgb),B=A*.5+.25*(texture2D(t,u-r*.5).rgb+texture2D(t,u+r*.5).rgb);float k=L(B);vec3 o=hi-lo<.04?m:(k<lo||k>hi)?A:B;o+=texture2D(g,u).rgb*.55;for(int i=0;i<3;i++){float k=float(i),sc=9.+k*7.;vec2 q=(u-.5)*vec2(px.y/px.x,1.)*sc+vec2(time*(.25+.1*k)+sin(time*.4+k)*.4,time*(.5+.12*k));vec2 id=floor(q);float r=fract(sin(dot(id,vec2(12.9,78.2))+k)*43758.5);vec2 f=fract(q)-.5-.35*vec2(sin(r*40.),cos(r*70.));o+=.22*step(.8,r)*smoothstep(.05,.015,length(f*vec2(1.,1.6)));}o*=1.-.35*smoothstep(.45,.95,length((u-.5)*vec2(.9,1.)));gl_FragColor=vec4(o,1.);}`});
 const ga=new T3.WebGLRenderTarget(4,4,{depthBuffer:false}),gb=new T3.WebGLRenderTarget(4,4,{depthBuffer:false});
-const pickGlow=new T3.ShaderMaterial({depthTest:false,uniforms:{t:{value:rt.texture},px:post.uniforms.px},vertexShader:post.vertexShader,fragmentShader:`uniform sampler2D t;uniform vec2 px;varying vec2 u;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++)for(int j=0;j<4;j++){vec4 s=texture2D(t,u+(vec2(float(i),float(j))-1.5)*px*2.);c+=s.x>1.5?vec3(.8,1.,.25)*(s.x-2.):vec3(.5,1.,.7)*max(0.,s.x-.93)*4.;}gl_FragColor=vec4(c/16.,1.);}`});
+const pickGlow=new T3.ShaderMaterial({depthTest:false,uniforms:{t:{value:rt.texture},px:post.uniforms.px},vertexShader:post.vertexShader,fragmentShader:`uniform sampler2D t;uniform vec2 px;varying vec2 u;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++)for(int j=0;j<4;j++){vec4 s=texture2D(t,u+(vec2(float(i),float(j))-1.5)*px*2.);c+=s.x>1.5?vec3(.1,1.,.3)*(s.x-2.):vec3(.5,1.,.7)*max(0.,s.x-.93)*4.;}gl_FragColor=vec4(c/16.,1.);}`});
 const blurM=new T3.ShaderMaterial({depthTest:false,uniforms:{t:{value:null},d:{value:new T3.Vector2}},vertexShader:post.vertexShader,fragmentShader:`uniform sampler2D t;uniform vec2 d;varying vec2 u;void main(){vec3 c=texture2D(t,u).rgb*.16;for(int i=1;i<8;i++){float f=float(i);float w=.13*exp(-f*f/18.);c+=w*(texture2D(t,u+d*f).rgb+texture2D(t,u-d*f).rgb);}gl_FragColor=vec4(c,1.);}`});
 const ps=new T3.Scene(),pq=new T3.Mesh(new T3.PlaneGeometry(2,2),pickGlow);pq.frustumCulled=false;ps.add(pq);
 smooth.uniforms.g={value:gb.texture};smooth.uniforms.time=U.time;
@@ -246,12 +242,7 @@ function resize(){W=gl.clientWidth||1;H=gl.clientHeight||1;const d=Math.min(devi
 /* ---------- field ---------- */
 const heightAt=(x,z)=>.3*Math.sin(x*.21+1)*Math.sin(z*.17)*ss(6,12,Math.abs(x)),UP=V(0,1,0),mtx=new T3.Matrix4(),qt=new T3.Quaternion();
 mesh([part((a,b)=>{const x=(a-.5)*110,z=mix(30,-50,b);return[x,heightAt(x,z),z]},90,60,false)],ink({GROUND:1}),0,outside);
-const G=[lilyGeo(1.55,.95,.5),lilyGeo(1.3,1.0,.45),lilyGeo(1.75,.9,.58)];
-// 26 plots in front of the machine, a clear path down the middle
-const PLOTS=[];for(let r=0;r<5;r++)for(const c of[-1.6,1.6,-3.1,3.1,-4.7,4.7]){if(r==4&&Math.abs(c)>4)continue;PLOTS.push([c+rr(-.12,.12)+(r%2?.2:-.1)*Math.sign(c),3.7+r*1.5+rr(-.2,.2)+Math.abs(c)*.12])}
-{const m0=ink({tone:.62,SWAY:1,LILY:1}),F=lilyGeo(1.4,.95,.5,1),L=[];let g=0;Object.assign(m0.uniforms,{ext:{value:0},wilt:{value:.82},hot:{value:0},seed:{value:2},hang:{value:new T3.Vector2(...F.hang)}});while(L.length<62&&g++<4000){const x=(rnd()<.5?-1:1)*(6.8+rnd()**1.5*20),z=rr(-22,16);if(L.some(p=>Math.hypot(p[0]-x,p[1]-z)<.8))continue;L.push([x,z])}while(L.length<84){const x=rr(-7,7),z=rr(-16,-3);if(Math.abs(x)>2.3)L.push([x,z])}
- const m=new T3.InstancedMesh(F,m0,L.length);L.forEach(([x,z],i)=>{const s=rr(.34,.66);m.setMatrixAt(i,mtx.compose(V(x,heightAt(x,z),z),qt.setFromAxisAngle(UP,rnd()*7),V(s,s,s)))});m.frustumCulled=false;outside.add(m);
- const blade=(ox,oz,a,h,b0)=>part((u,v)=>{const w=(u-.5)*.034*(1-v*.8),b=b0*v*v;return[ox+Math.cos(a)*b-Math.sin(a)*w,h*v,oz+Math.sin(a)*b+Math.cos(a)*w,u,v]},1,4,false);
+{ const blade=(ox,oz,a,h,b0)=>part((u,v)=>{const w=(u-.5)*.034*(1-v*.8),b=b0*v*v;return[ox+Math.cos(a)*b-Math.sin(a)*w,h*v,oz+Math.sin(a)*b+Math.cos(a)*w,u,v]},1,4,false);
  const gg=merge([blade(0,0,.4,.3,.13),blade(.06,.03,2.4,.24,.12),blade(-.05,.05,4.1,.34,.16),blade(.02,-.06,5.4,.2,.08)]),n=innerWidth<700?6000:9500,q=new T3.InstancedMesh(gg,ink({tone:.56,GRASS:1,SWAY:1}),n);
  for(let i=0;i<n;i++){let x,z;do{x=(rnd()-.5)*2*(1.5+rnd()**1.4*13);z=rr(-8,15)}while(Math.abs(x)<1.85&&Math.abs(z)<1.38);const s=rr(.4,1.05);q.setMatrixAt(i,mtx.compose(V(x,heightAt(x,z),z),qt.setFromAxisAngle(UP,rnd()*7),V(s,s,s)))}q.frustumCulled=false;outside.add(q)}
 
@@ -263,24 +254,11 @@ const PLOTS=[];for(let r=0;r<5;r++)for(const c of[-1.6,1.6,-3.1,3.1,-4.7,4.7]){i
  for(let i=0;i<2;i++)for(const k of[0,1])sag(tops[i][k],tops[i+1][k],1.1);sag(tops[0][0],V(1.3,3.42,-.6),.55);const h=tops[3][1];T.push(tube([h,h.clone().add(V(.25,-1.6,.1)),h.clone().add(V(.1,-3.1,.3)),h.clone().add(V(.7,-4.1,.5))],.014,14,5,.35));
  mesh(T,ink({tone:.75}),0,outside)}
 
-// one plant: a lily whose height is the money in it, and a stamp on a stake showing its meme
-const signGeo=merge([part((a,b)=>[(a-.5)*.6,(b-.5)*.6,0],1,1)]),stakeGeo=merge([tube([V(0,-.6,0),V(0,.1,0)],.02,2,7,.7)]),hitGeo=new T3.BoxGeometry(1.35,2.6,1.2),stakeM=ink({tone:.8}),PLANTS=[];
-PLOTS.forEach(([x,z],i)=>{const g=new T3.Group();g.position.set(x,heightAt(x,z),z);const k=i%3,m=ink({tone:.92,LILY:1});Object.assign(m.uniforms,{ext:{value:0},wilt:{value:0},hot:{value:0},seed:{value:i*1.7},hang:{value:new T3.Vector2(...G[k].hang)}});
- const l=mesh(G[k],m,[x>0?.12:-.12,0,0],g);l.rotation.y=x>0?PI-.3:.3;l.frustumCulled=false;const cv=canvas(384),tx=canvasTex(cv),s=new T3.Group();s.position.set(x>0?-.62:.62,.4,.3);s.rotation.x=-.12;const sm=ink({PAPER:1,map:tx});mesh(signGeo,sm,0,s);mesh(signGeo,ink({tone:.35}),[0,0,-.02],s);mesh(stakeGeo,stakeM,[0,-.05,-.04],s);g.add(s);
- const h=new T3.Mesh(hitGeo,new T3.MeshBasicMaterial({visible:false}));h.position.y=1.1;g.add(h);g.visible=false;outside.add(g);PLANTS.push({sm,g,l,u:m.uniforms,cv,tx,s,h,x,z,H:G[k].hang[1],c:null,gr:0,wl:0,bump:0})});
-const ring=mesh([part((a,b)=>{const t=a*2*PI,r=mix(.72,.8,b);return[r*Math.cos(t),.05,r*Math.sin(t)]},64,1,true)],ink({tone:1,FLAT:1}),0,outside);ring.visible=false;
-const fresh=mesh([part((a,b)=>[(a-.5)*1.5,(b-.5)*1.5,0],1,1)],ink({PAPER:1,map:canvasTex(canvas(1024))}),0,outside);fresh.visible=false;
-// fireflies: each one is a trade
-const FN=90,flies=new T3.InstancedMesh(new T3.SphereGeometry(.026,8,6),ink({PAPER:1,tone:1,NOP:1}),FN),FL=[];{const g=flies.geometry,n=g.attributes.position.count;g.setAttribute('tn',new T3.Float32BufferAttribute(Array(n).fill(1.4),1));g.setAttribute('vein',new T3.Float32BufferAttribute(Array(n).fill(0),1))}flies.frustumCulled=false;outside.add(flies);for(let i=0;i<FN;i++)FL.push({t:9,d:1});let fi=0;
-const top3=p=>V(p.x+(p.x>0?-.35:.35),p.H+p.u.ext.value+.05,p.z);
-function spark(p,n,dir=1){for(let i=0;i<n;i++){const f=FL[fi++%FN],e=top3(p),a=rnd()*7,r=1+rnd()*1.4;f.a=dir>0?V(p.x+Math.cos(a)*r,1.6+rnd()*2.4,p.z+Math.sin(a)*r):e;f.b=dir>0?e:V(p.x+Math.cos(a)*.7,.05,p.z+Math.sin(a)*.7);f.t=-i*.06;f.d=.9+rnd()*.7;f.w=rnd()*6}}
-function drawFlies(dt,time){FL.forEach((f,i)=>{f.t+=dt/f.d;const k=sat(f.t),on=f.a&&f.t>0&&f.t<1;let s=on?Math.sin(k*PI)**.5:0,x=0,y=-9,z=0;if(on){const e=k*k*(3-2*k);x=mix(f.a.x,f.b.x,e)+.18*Math.sin(k*9+f.w);y=mix(f.a.y,f.b.y,e)+.12*Math.sin(k*7+f.w);z=mix(f.a.z,f.b.z,e);s*=sat((Math.hypot(x-cam.p.x,y-cam.p.y,z-cam.p.z)-.8)/6)}flies.setMatrixAt(i,mtx.makeScale(s||.001,s||.001,s||.001).setPosition(x,y,z))});flies.instanceMatrix.needsUpdate=true}
-
-let btnShut;function paint(){btnGen=btnGen||button('Open chat',440,1035,824,912,'try');btnShut=btnShut||button('Close chat',440,1035,824,912,'try');btnShut.visible=false}
+let btnHeld;function paint(){btnGen=btnGen||button('Take control   1 SOL',185,1025,822,914,'try',1,.15);btnHeld=btnHeld||button('You are in control',185,1025,822,914,'try',1,.15);btnHeld.visible=false}
 // camera: wanders freely over the field, or eases to a view
 const cam={p:V(0,2.9,11),l:V(0,1.6,1)},want={p:V(0,2,8),l:V(0,1.6,1)};let shake=0,lift=0,wantLift=0,side=0,wantSide=0;
 function render(time,dt,snap){U.time.value=time;const k=snap?1:1-Math.exp(-dt*3.6);cam.p.lerp(want.p,k);cam.l.lerp(want.l,k);lift=mix(lift,wantLift,k);side=mix(side,wantSide,k);
  shake*=Math.exp(-dt*9);camera.position.copy(cam.p);camera.position.y+=shake*Math.sin(time*70);camera.position.x+=shake*Math.cos(time*57);camera.lookAt(cam.l);camera.fov=fov;camera.setViewOffset(W,H,side*W,lift*H,W,H);camera.updateProjectionMatrix();camera.updateMatrixWorld();
- for(const p of PLANTS)if(p.g.visible)p.s.rotation.y=Math.atan2(cam.p.x-p.x,cam.p.z-p.z)*.75;drawFlies(dt,time);
  R.setRenderTarget(rt);R.clear();R.render(scene,camera);glow();R.setRenderTarget(rt2);R.render(qs,qc);R.setRenderTarget(null);R.render(fs,qc)}
-const ray=new T3.Raycaster();function cast(x,y){ray.setFromCamera({x:x/W*2-1,y:1-y/H*2},camera);const h=ray.intersectObjects([...PLANTS.filter(p=>p.g.visible).map(p=>p.h),screenMesh,btnGen])[0];if(!h)return;return PLANTS.find(p=>p.h==h.object)||'machine'}
+// where a flat piece of the machine sits on the page, so real buttons can lie over it
+const tv=V(0,0,0);function place(x0,x1,y0,y1,z){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const x of[x0,x1])for(const y of[y0,y1]){machine.localToWorld(tv.set(x,y,z)).project(camera);const X=(tv.x+1)/2*W,Y=(1-tv.y)/2*H;a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);d=Math.max(d,Y)}return[a,c,b-a,d-c]}

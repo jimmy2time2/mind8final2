@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>The Last Computer</title>
-<meta name="claude:search" content="A post-apocalyptic story game around the last computer on Earth. Four AI bots in 2126 talk to each other, chat with you, and turn today's real news into an 8-bit pixel memecoin showing three possible futures with odds. Open the chat on the machine, add play SOL to be answered, order a coin or take control, and watch lilies grow in a dead field. A satirical memecoin generator and chatbot with play money, drawn in green ink.">
+<meta name="claude:search" content="A post-apocalyptic story toy around the last computer on Earth. Four AI bots in 2126 talk to each other on its screen. Touch the screen to type to them for five minutes, or pay one play SOL to lock them out and command the machine. They turn today's real news into 8-bit pixel memecoins with three possible futures and odds. A satirical chatbot and memecoin generator drawn in green ink.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Rationale&family=Silkscreen:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -16,41 +16,31 @@ button:focus-visible,input:focus-visible,#gl:focus-visible{outline:2px solid var
 header{position:fixed;inset:0 0 auto;display:flex;align-items:center;padding:8px 8px 18px 20px;pointer-events:none;background:linear-gradient(#06201ad9,#06201a99 55%,#06201a00);z-index:1}header>*{pointer-events:auto}
 #logo{font-size:30px;padding:0;margin-right:auto}
 #wallet{color:var(--lime)}
-h1,h2{font-weight:400;line-height:1;margin:0}h1{font-size:34px}
-body:not(.chat) #bar,body.busy #bar{opacity:0;visibility:hidden}body.chat #toggle,body.busy #toggle{visibility:hidden}
-#toggle{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);width:min(300px,calc(100% - 40px))}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}#shut{margin-right:-14px;color:var(--soft)}#hint{color:var(--lime);text-align:right}#pl{color:var(--soft)}#news{color:#ffb597;font-size:18px;line-height:1.2}#news:empty{display:none}#log button{min-height:0;padding:0 2px;color:var(--lime);text-decoration:underline;text-underline-offset:3px}.in button{color:var(--lime);border-left:1.5px solid var(--line)}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:30px 20px 18px;display:grid;gap:6px;pointer-events:none;transition:opacity .3s;background:linear-gradient(#06201a00,#06201af5 14%)}#bar>*{pointer-events:auto}
-#log{height:158px;overflow:auto;overscroll-behavior:contain;font-size:19px;line-height:1.25}#log p{margin:0 0 5px}#log b{font:400 14px Silkscreen,monospace;color:#9fe3bd;margin-right:3px}#log .you{color:var(--lime)}#log .you b{color:var(--lime)}#log .sys{color:var(--soft)}
+h2{font-weight:400;line-height:1;margin:0}
+.over{position:fixed;left:0;top:0;padding:0;min-height:0;touch-action:none;border-radius:10px;-webkit-tap-highlight-color:transparent}body.busy .over{visibility:hidden}
+#ask{position:fixed;left:12%;top:120px;margin:0;pointer-events:none}#idea{width:200px;height:30px;font-size:16px;opacity:.01;border:0;padding:0;background:none;color:transparent;caret-color:transparent;outline:0}
+#log{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .sig{margin-bottom:12px}.sig p{margin:0 0 10px}.sig a{color:var(--lime)}.fu{display:grid;grid-template-columns:52px 1fr;gap:8px;margin-bottom:7px;line-height:1.15;color:var(--soft)}.fu b{font-weight:400;font-size:22px}.fu i{display:block;height:5px;background:var(--soft);margin-top:4px}.top1{color:var(--pale)}.top1 b{color:var(--lime);font-size:27px}.top1 i{background:var(--lime);height:8px}
 #view>p{margin:0 0 12px}
-.go{background:var(--lime);color:var(--ink);font-size:25px;min-height:60px;width:100%;max-width:400px}
-.go:hover{background:#ecff94}.go:disabled{background:#4c7a5f;color:var(--deep);cursor:default}
-#ask{width:100%;max-width:560px;display:grid;gap:8px}.in{display:flex;background:#0d3227;border:1.5px solid var(--soft)}.in:focus-within{border-color:var(--lime)}#idea{flex:1;height:54px;background:none;border:0;outline:0;padding:0 14px;font-size:22px}#idea::placeholder{color:#7fb59a}#ask .go{max-width:none}
-
 #panel li b{font-weight:400;color:var(--lime)}[hidden]{display:none!important}
 #panel{position:fixed;left:0;right:0;bottom:0;max-height:72%;overflow:auto;background:var(--deep);border-top:1.5px solid var(--line);padding:16px 20px 20px;transform:translateY(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
 #panel.on{transform:none;visibility:visible}
 .top{display:flex;align-items:center;gap:14px;margin-bottom:12px}.top h2{font-size:30px;flex:1}.top canvas{width:64px;height:64px;flex:none}.top p{margin:3px 0 0;color:var(--soft)}
 .x{margin:-6px -14px -6px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.alt{border:1.5px solid var(--line)}.alt:hover{border-color:var(--lime)}.alt:disabled{opacity:.45;cursor:default}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 14px}.nums div{font-size:24px;line-height:1.1}.nums span{display:block;font-size:17px;color:var(--soft)}
 .up{color:var(--lime)}.down{color:#ff9d7a}
-#spark{width:100%;height:74px;display:block}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0}.seg button{border:1.5px solid var(--line);padding:0}.seg [aria-pressed=true]{background:var(--pale);color:var(--ink);border-color:var(--pale)}
 .note{color:var(--soft);font-size:18px;margin:10px 0 0}
-.list button{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:7px 0;border-top:1px solid var(--line);line-height:1.15}.list canvas{width:48px;height:48px}.list small{display:block;font-size:17px;color:var(--soft)}.list span:last-child{text-align:right}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px}.gal button{padding:0;text-align:left;display:grid;grid-template-columns:1fr auto;line-height:1.2}.gal canvas,#big{grid-column:1/-1;width:100%;height:auto;display:block;margin-bottom:5px}#big{margin-bottom:12px}.gal small{font-size:17px;color:var(--soft)}.gal .up{color:var(--lime)}.gal .down{color:#ff9d7a}.sum{font-size:56px;line-height:1;color:var(--lime)}
 #panel ul{margin:0;padding:0;list-style:none}#panel li{padding:9px 0;border-top:1px solid var(--line)}
-@media(min-width:760px){#bar{left:auto;right:24px;bottom:24px;top:86px;width:390px;padding:20px;background:#06201ae8;border:1.5px solid var(--line);grid-template-rows:auto 1fr auto auto}#log{height:auto}header{padding:14px 22px 18px 36px}#panel{left:auto;right:24px;bottom:24px;width:390px;max-height:calc(100% - 110px);border:1.5px solid var(--line);transform:translateX(110%)}}
+@media(min-width:760px){header{padding:14px 22px 18px 36px}#panel{left:auto;right:24px;bottom:24px;width:390px;max-height:calc(100% - 110px);border:1.5px solid var(--line);transform:translateX(110%)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<canvas id="gl" tabindex="0" aria-label="The last computer, in a dead field under a broken moon, with a ruined city behind it. Its screen shows what the bots are saying. Each lily is a launched coin. Drag to step back and look around, tap a lily to open it. The Coins list holds the same coins. Tap the computer to open or close the chat."></canvas>
+<canvas id="gl" tabindex="0" aria-label="The last computer, in a dead field under a broken moon, with a ruined city behind it. The bots talk to each other on its screen. Drag to look around."></canvas>
 <header><button id="logo">2126</button><button id="list">Coins</button><button id="rules">Story</button><button id="wallet">10.00 play SOL</button></header>
-<button class="go" id="toggle" aria-expanded="false" aria-controls="bar">Open chat</button>
-<section id="bar" aria-label="Chat"><div class="row"><h1>The Last Computer</h1><button id="shut">Close chat</button></div>
-<div id="log" role="log" aria-label="What the bots are saying" tabindex="0"></div>
-<div id="news" role="status"></div>
-<form id="ask"><div class="row"><span id="pl">Add SOL</span><span id="hint"></span></div><div class="seg" id="pay" role="group" aria-labelledby="pl"></div>
-<div class="in"><input id="idea" maxlength="200" autocomplete="off" aria-label="Message to the bots" placeholder="Say something to 2126"><button>Send</button></div></form></section>
+<button id="tap" class="over" aria-label="Chat with the bots for 5 minutes. Then type on the screen."></button>
+<button id="green" class="over" aria-label="Take control of the computer for 3 minutes, 1 play SOL"></button>
+<form id="ask"><input id="idea" maxlength="160" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" aria-label="Type on the computer screen"></form>
+<div id="log" role="log" aria-label="What the bots are saying"></div>
 <div id="panel" role="dialog" aria-labelledby="ph"><div id="view"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="prints.js"></script><script src="market.js"></script><script src="bots.js"></script><script src="ai.js"></script><script src="world.js"></script><script src="app.js"></script>
