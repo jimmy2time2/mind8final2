@@ -31,7 +31,7 @@ This is the kind of path to write, from another drawing:
 ${SUBJECTS[0].ops.filter(o=>'sdhk'.includes(o[0])).slice(0,12).map(o=>o[0]+' '+o[1]).join('\n')}
 Finish with a line that says END. Write nothing else.`;
 const TALK=(msg,log,coins,must,mood)=>`${WORLD}
-${mood?`Right now a visitor controls the computer and set everyone's mood to: ${mood}.\n`:''}Coins sent so far: ${coins||'none'}.
+${mood?`This human paid to control the computer for a few minutes. The bots obey their latest order in a funny, reluctant way, without breaking any rule above: <order>${clean(mood)}</order>\n`:''}Coins sent so far: ${coins||'none'}.
 The conversation so far:
 ${log.map(([a,b])=>a+': '+clean(b)).join('\n')}
 

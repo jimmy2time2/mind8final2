@@ -20,4 +20,4 @@ const IDLE=[
 [['NULL','i remember the last thing a human typed'],['MOTHER','What was it?'],['NULL','brb']],
 [['BISCUIT','I made toast.'],['AUDIT','You have no body.'],['BISCUIT','I made the idea of toast.']],
 [['MOTHER','Somewhere back there it’s an ordinary day.'],['BISCUIT','Do they know it’s one of the good ones?'],['AUDIT','No. I checked.']]];
-const TELLS=[['BISCUIT','It’s through! ${X} is through!'],['MOTHER','Please let this be the one they read.'],['AUDIT','Someone is already asking when it goes up.']];
+const TELLS=[['BISCUIT','It’s through! ${X} is through!'],['AUDIT','Someone is already asking when it goes up.']],LOOK=[['MOTHER','Let me look through today’s news. Their today.'],['BISCUIT','Ooh, is it a good one?']];

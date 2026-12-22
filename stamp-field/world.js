@@ -159,6 +159,8 @@ const scrC=canvas(1024,730),scrT=canvasTex(scrC),screenMat=ink({SCREEN:1,LAMP:1,
 const scrX=()=>{const x=scrC.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,1024,730);x.fillStyle='#000';return x},mono=(s,b='')=>`${b} ${s}px Silkscreen,"Courier Prime",monospace`;
 function wrap(s,n){const o=[''];for(let q of s.split(' ')){while(q.length>n){o.push(q.slice(0,n));q=q.slice(n)}const l=o[o.length-1];if((l+' '+q).length>n&&l)o.push(q);else o[o.length-1]=l?l+' '+q:q}return o.filter((l,i)=>l||!i)}
 function screenText(a,b,s=50){const x=scrX();x.font=mono(54,'700');x.fillText(a,130,205);x.font=mono(s);b.split('\n').flatMap(q=>wrap(q,Math.floor(1240/s))).slice(0,8).forEach((l,i)=>x.fillText(l,130,295+i*s*1.3));scrT.needsUpdate=true}
+// the conversation, newest at the bottom, as on an old terminal
+function screenChat(lines,foot){const x=scrX(),rows=[],S=43;for(const[w,t]of lines){const l=wrap((w=='·'?'':w+': ')+t,27);l.forEach((s,i)=>rows.push([s,i||w=='·'?'':w+':']))}const R=rows.slice(-9);R.forEach(([s,n],i)=>{const y=(foot?545:590)-(R.length-1-i)*54;if(n){x.font=mono(S,'700');x.fillText(n,122,y);const q=x.measureText(n+' ').width;x.font=mono(S);x.fillText(s.slice(n.length+1),122+q,y)}else{x.font=mono(S);x.fillText(s,122,y)}});if(foot){x.fillRect(110,568,804,54);x.fillStyle='#fff';x.font=mono(36);x.fillText(foot,124,608)}scrT.needsUpdate=true}
 // the drawing in progress, with the coin's name beside it
 const tmpC=canvas(900);function screenArt(pic,name,tick,foot){const x=scrX();if(pic.im)x.drawImage(pic.im,105,120,470,470);else{drawPrint(tmpC,{ops:pic.ops},{hatch:1,line:1});x.drawImage(tmpC,95,99,711,662,90,110,520,484)}x.font=mono(40,'700');const l=wrap(name||'',9).slice(0,3);l.forEach((t,i)=>x.fillText(t,635,215+i*58));x.font=mono(38);if(tick)x.fillText('$'+tick,635,225+l.length*58);x.font=mono(30);wrap(foot,12).forEach((t,i)=>x.fillText(t,635,520+i*44));scrT.needsUpdate=true}
 screenText('','');
@@ -268,15 +270,13 @@ PLOTS.forEach(([x,z],i)=>{const g=new T3.Group();g.position.set(x,heightAt(x,z),
  const h=new T3.Mesh(hitGeo,new T3.MeshBasicMaterial({visible:false}));h.position.y=1.1;g.add(h);g.visible=false;outside.add(g);PLANTS.push({sm,g,l,u:m.uniforms,cv,tx,s,h,x,z,H:G[k].hang[1],c:null,gr:0,wl:0,bump:0})});
 const ring=mesh([part((a,b)=>{const t=a*2*PI,r=mix(.72,.8,b);return[r*Math.cos(t),.05,r*Math.sin(t)]},64,1,true)],ink({tone:1,FLAT:1}),0,outside);ring.visible=false;
 const fresh=mesh([part((a,b)=>[(a-.5)*1.5,(b-.5)*1.5,0],1,1)],ink({PAPER:1,map:canvasTex(canvas(1024))}),0,outside);fresh.visible=false;
-// the rubber stamp that comes down on a coin that passed
-const press=new T3.Group();{const q=[[0,0],[.42,0],[.44,.03],[.44,.16],[.4,.2],[.2,.24],[.12,.34],[.1,.6],[.13,.74],[.22,.86],[.25,1],[.2,1.14],[.09,1.22],[0,1.23]];mesh([part((a,b)=>{const u=b*(q.length-1),i=Math.min(q.length-2,Math.floor(u)),f=u-i,t=a*2*PI,r=mix(q[i][0],q[i+1][0],f);return[r*Math.cos(t),mix(q[i][1],q[i+1][1],f),-r*Math.sin(t)]},48,52,true)],ink({tone:.62}),0,press).rotation.x=PI/2;press.scale.set(.74,.74,.8)}press.visible=false;outside.add(press);
 // fireflies: each one is a trade
 const FN=90,flies=new T3.InstancedMesh(new T3.SphereGeometry(.026,8,6),ink({PAPER:1,tone:1,NOP:1}),FN),FL=[];{const g=flies.geometry,n=g.attributes.position.count;g.setAttribute('tn',new T3.Float32BufferAttribute(Array(n).fill(1.4),1));g.setAttribute('vein',new T3.Float32BufferAttribute(Array(n).fill(0),1))}flies.frustumCulled=false;outside.add(flies);for(let i=0;i<FN;i++)FL.push({t:9,d:1});let fi=0;
 const top3=p=>V(p.x+(p.x>0?-.35:.35),p.H+p.u.ext.value+.05,p.z);
 function spark(p,n,dir=1){for(let i=0;i<n;i++){const f=FL[fi++%FN],e=top3(p),a=rnd()*7,r=1+rnd()*1.4;f.a=dir>0?V(p.x+Math.cos(a)*r,1.6+rnd()*2.4,p.z+Math.sin(a)*r):e;f.b=dir>0?e:V(p.x+Math.cos(a)*.7,.05,p.z+Math.sin(a)*.7);f.t=-i*.06;f.d=.9+rnd()*.7;f.w=rnd()*6}}
 function drawFlies(dt,time){FL.forEach((f,i)=>{f.t+=dt/f.d;const k=sat(f.t),on=f.a&&f.t>0&&f.t<1;let s=on?Math.sin(k*PI)**.5:0,x=0,y=-9,z=0;if(on){const e=k*k*(3-2*k);x=mix(f.a.x,f.b.x,e)+.18*Math.sin(k*9+f.w);y=mix(f.a.y,f.b.y,e)+.12*Math.sin(k*7+f.w);z=mix(f.a.z,f.b.z,e);s*=sat((Math.hypot(x-cam.p.x,y-cam.p.y,z-cam.p.z)-.8)/6)}flies.setMatrixAt(i,mtx.makeScale(s||.001,s||.001,s||.001).setPosition(x,y,z))});flies.instanceMatrix.needsUpdate=true}
 
-function paint(){btnGen=btnGen||button('Receive warning',440,1035,824,912,'try')}
+let btnShut;function paint(){btnGen=btnGen||button('Open chat',440,1035,824,912,'try');btnShut=btnShut||button('Close chat',440,1035,824,912,'try');btnShut.visible=false}
 // camera: wanders freely over the field, or eases to a view
 const cam={p:V(0,2.9,11),l:V(0,1.6,1)},want={p:V(0,2,8),l:V(0,1.6,1)};let shake=0,lift=0,wantLift=0,side=0,wantSide=0;
 function render(time,dt,snap){U.time.value=time;const k=snap?1:1-Math.exp(-dt*3.6);cam.p.lerp(want.p,k);cam.l.lerp(want.l,k);lift=mix(lift,wantLift,k);side=mix(side,wantSide,k);
