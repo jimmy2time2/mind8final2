@@ -84,7 +84,7 @@ It needs Node 22.13 or later (`cd stamp-field/server && npm ci --ignore-scripts 
 |---|---|
 | `TREASURY` | your Solana address, where the SOL goes |
 | `RPC_URL` | a Solana RPC address. Whether it is mainnet or devnet is read from the network itself |
-| `ANTHROPIC_API_KEY` | pays for the bots. They use Claude Opus 5.6 with web search |
+| `ANTHROPIC_API_KEY` | pays for the bots. They use Claude with web search; the model is at the top of `brain.js` |
 | `SITE_URL` | the site's https address. Not needed on Render until you add your own domain. Coin pictures are served from it for good, so settle it before the first launch |
 | `BOT_COIN_MINUTES` | how often the bots make a coin of their own while someone is watching. 60 if unset |
 | `DATA_DIR`, `PORT` | where the database file lives, and the port |
