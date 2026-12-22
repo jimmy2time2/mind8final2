@@ -62,7 +62,7 @@ table{border-collapse:collapse;width:100%}td,th{border:2px solid var(--i);paddin
 .menu button:active,#strip:active,#tasks button:active,.file:active span{background:var(--i);color:var(--p)}.file:active img,.file:active canvas,.card button:active canvas{transform:translateY(2px)}.shut:active::before{background:var(--i)}
 @media(hover:hover){.menu button:hover:not(#timer),#tasks button:hover:not([aria-pressed=true]){background:#04190f24}#strip:hover{background:#c4efcb}.shut:hover::before{outline:2px solid var(--i)}.file:hover span{background:var(--i);color:var(--p)}.card button:hover:not(:disabled) span{text-decoration:underline;text-underline-offset:3px}}
 .win{outline:0}.tb{cursor:default}.tb b{font:400 22px/1 Rationale,sans-serif;padding:3px 10px}.file img{width:48px;height:48px}
-.duo{grid-template-columns:1fr 1fr}.two .plain,.two .green{padding:0 6px}.split .plain{margin-top:12px}.pair{grid-template-columns:1fr 1fr}.pair .file img{width:96px;height:96px}#term .brb{font:400 56px/1 Rationale,sans-serif}td img{width:80px;max-width:100%}
+.stack{display:grid;gap:8px;margin:4px 0}.pick{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none!important}.pick img{width:24px;height:24px;border-radius:5px}.addr{font-size:34px;line-height:1.1}#term .note{margin:8px 0 0;background:var(--i);color:var(--p);padding:6px 10px}#term .cutline{border-top:2px solid var(--i);margin:16px -14px 0;padding:14px 14px 0}.duo{grid-template-columns:1fr 1fr}.two .plain,.two .green{padding:0 6px}.split .plain{margin-top:12px}.pair{grid-template-columns:1fr 1fr}.pair .file img{width:96px;height:96px}#term .brb{font:400 56px/1 Rationale,sans-serif}td img{width:80px;max-width:100%}
 #idea{border-radius:6px}#idea:focus{outline:0;box-shadow:inset 0 0 0 2px var(--i)}
 #log{display:flex;flex-direction:column}#log>*{flex:none}#log>:first-child{margin-top:auto}#log .you{align-self:flex-end;max-width:88%}
 #strip{height:56px;white-space:normal;line-height:1.15}#strip span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -75,7 +75,7 @@ table{border-collapse:collapse;width:100%}td,th{border:2px solid var(--i);paddin
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body class="intro">
 <canvas id="gl" tabindex="0" aria-label="The last computer, in a dead field under a broken moon, with a ruined city behind it. The bots talk to each other on its screen. Drag to look around."></canvas>
-<header><button id="logo">2126</button><button id="list">Coins</button><button id="rules">Story</button><button id="wallet" title="Play SOL">◎10.00</button></header>
+<header><button id="logo">2126</button><button id="list">Coins</button><button id="rules">Story</button><button id="wallet" title="Wallet">Connect</button></header>
 <button id="tap" class="over" aria-label="Go up to the screen"></button>
 <button id="b1" class="over"></button><button id="b2" class="over"></button>
 <section id="intro" aria-label="A call from 2126"><div id="words"><div id="year" aria-hidden="true">2026</div><div id="line" aria-hidden="true"></div><div id="picks" hidden></div><p id="said" aria-live="polite"></p></div>
@@ -89,5 +89,5 @@ table{border-collapse:collapse;width:100%}td,th{border:2px solid var(--i);paddin
 <form id="ask"><div class="buy two"><button type="button" class="plain" data-buy="chat" aria-label="Chat with the bots for 5 minutes, 0.1 play SOL">Chat <i>◎0.1</i></button><button type="button" class="green" data-buy="control" aria-label="Take control for 3 minutes, 1 play SOL">Control <i>◎1</i></button></div>
 <div class="say"><input id="idea" maxlength="160" autocomplete="off" enterkeyhint="send"><button id="send" class="green">Send</button><button id="order" type="button" class="plain">Ask</button></div></form></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="prints.js"></script><script src="market.js"></script><script src="bots.js"></script><script src="ai.js"></script><script src="world.js"></script><script src="os.js"></script><script src="app.js"></script>
+<script src="prints.js"></script><script src="market.js"></script><script src="bots.js"></script><script src="ai.js"></script><script src="world.js"></script><script src="os.js"></script><script src="wallet.js"></script><script src="app.js"></script>
 </body></html>

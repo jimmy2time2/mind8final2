@@ -77,5 +77,6 @@ The AI and the news are real when the page is open in Claude; SOL, trading and t
 - `prints.js`: turns drawings into 56 by 56 bitmaps
 - `market.js`: prices, bonding curve and simulated traders. `ODDS` is the measured share of coins that bloom, so measure it again if you change `P`
 - `world.js`: the 3D scene, the computer's screen and the ink shaders
+- `wallet.js`: connecting a visitor's own Solana wallet. It reads the public address only. Wallets don't load inside an embedded page (such as a Claude artifact), so this needs the site on its own https address
 - `os.js`: the desktop itself: icons, windows and the bar of open windows (press a window's own name to put it away)
 - `app.js`: what is on the desktop, chat, control, coin making, camera and saving
