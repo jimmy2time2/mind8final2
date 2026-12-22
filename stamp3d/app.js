@@ -20,14 +20,14 @@ $('#dx').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target==dlg)dlg.close()};
 const html=s=>{const d=document.createElement('div');d.innerHTML=s;return[...d.children]};
 const kept=k=>store.includes(SUBJECTS[k].id),flip=k=>{const id=SUBJECTS[k].id;store=kept(k)?store.filter(i=>i!=id):[...store,id];save();click(620)};
 function showPrint(k){const s=SUBJECTS[k],lab=()=>kept(k)?'Remove from My prints':'Keep in My prints';
- show(s.name,[drawPrint(canvas(1024),k),...html(`<p>${s.note}. A live print shows its source here.</p><div class="row" style="margin-top:14px"><button class="main" id="keep">${lab()}</button></div>`)]);$('#keep').onclick=()=>{flip(k);$('#keep').textContent=lab()}}
+ show(s.name,[drawPrint(canvas(1024),k),...html(`<p>${s.src||s.note+'.'}</p><div class="row" style="margin-top:14px"><button class="main" id="keep">${lab()}</button></div>`)]);$('#keep').onclick=()=>{flip(k);$('#keep').textContent=lab()}}
 $('#mine').onclick=()=>{if(!store.length)return show('My prints',html('<p>Nothing here yet. Try a sample, then keep the ones you like.</p>'));
  const g=document.createElement('div');g.id='grid';for(const id of store){const k=SUBJECTS.findIndex(s=>s.id==id);if(k<0)continue;const b=document.createElement('button');b.append(drawPrint(canvas(400),k),SUBJECTS[k].name);b.onclick=()=>showPrint(k);g.append(b)}show('My prints',[g])};
 $('#help').onclick=()=>show('How it works',html('<dl>'+[['Coin','A live print takes SOL. Samples need no coin.'],['Subject','xAI looks for a meme online and keeps its source.'],['Drawing','Blueprint style, with fine technical lines and hatching. One image request per drawing.'],['Paper','Square, fluorescent chartreuse, dark ink, with a border and registration marks.'],['Mint','For a finished print you want to keep.'],['Hours','The screen shows when the machine opens. On this page the clock is a demo.']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')+'</dl>'));
 
 // samples: the panel stays put, its words and buttons follow the print
 let last=-1;const done=()=>sample&&now-sample.s>4.2;
-function run(){if(sample&&!done())return;const at=Math.round(page),to=at==0?0:N;if(at!=to)go(to);let k;do k=Math.floor(Math.random()*6);while(k==last);last=k;sample={k,s:now+(at==to?0:1.6),to};click(320);ui()}
+function run(){if(sample&&!done())return;const at=Math.round(page),to=at==0?0:N;if(at!=to)go(to);let k;do k=Math.floor(Math.random()*MEMES);while(k==last);last=k;sample={k,s:now+(at==to?0:1.6),to};click(320);ui()}
 $('#go').onclick=()=>done()?(flip(sample.k),ui()):run();
 $('#next').onclick=()=>done()?run():go(cur==N?0:cur+1);
 let dn=null;const cv=$('#gl');cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
@@ -35,7 +35,7 @@ cv.addEventListener('click',e=>{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1
 cv.addEventListener('pointermove',e=>{if(e.pointerType=='mouse'){tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1;cv.style.cursor=pick(e.clientX,e.clientY)?'pointer':''}});
 let cur=-1,uiKey='';
 function ui(){const r=done(),busy=!!sample&&!r,key=[cur,busy,r,r&&sample.k,r&&kept(sample.k)].join();if(key==uiKey)return;uiKey=key;
- if(r){const s=SUBJECTS[sample.k];$('#result h2').textContent=s.name;$('#result p').textContent=s.note+'. Tap the paper to see it up close.'}
+ if(r){const s=SUBJECTS[sample.k];$('#result h2').textContent=s.name;$('#result p').textContent=s.note+'. Tap the paper for its source.'}
  [...$('#caps').children].forEach((c,i)=>c.classList.toggle('on',r?i==N+1:i==cur));
  [...$('#steps').children].forEach((b,i)=>{b.classList.toggle('done',i<cur);i==cur?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')});
  $('#go').disabled=busy;$('#go').textContent=busy?'Printing':r?(kept(sample.k)?'Kept':'Keep it'):'Try a sample';$('#next').textContent=r?'Another':cur==N?'Restart':'Next'}

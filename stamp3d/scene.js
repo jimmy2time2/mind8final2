@@ -194,7 +194,7 @@ function plant(geo,list){const m=new T3.InstancedMesh(geo,lilyMat,list.length);l
 
 /* ---------- gallery ---------- */
 const printTex=[],PRINTS=[];const stampGeo=merge([part((a,b)=>[(a-.5)*1.75,(b-.5)*1.75,0],1,1)]);
-SUBJECTS.forEach((s,k)=>{printTex[k]=canvasTex(canvas(1536),true);const g=new T3.Group(),side=k%2?1:-1;g.position.set(side*1.28,1.62,28.2-k*3.6);g.rotation.y=-side*.42;outside.add(g);
+SUBJECTS.slice(0,MEMES).forEach((s,k)=>{printTex[k]=canvasTex(canvas(1536),true);const g=new T3.Group(),side=k%2?1:-1;g.position.set(side*1.28,1.62,28.2-k*3.6);g.rotation.y=-side*.42;outside.add(g);
  const m=mesh(stampGeo,ink({PAPER:1,PERF:1,map:printTex[k]}),0,g);mesh(stampGeo,ink({tone:.62,PERF:1}),[0,0,-.03],g);mesh([tube([V(0,-1.75,0),V(0,.6,0)],.035,2,8,.55)],lilyMat0(),[0,0,-.08],g);PRINTS.push(g);HIT.push([m,'print',k])});
 function lilyMat0(){return lilyMat0.m||(lilyMat0.m=ink({tone:.8}))}
 const fresh=mesh([part((a,b)=>[(a-.5)*1.5,(b-.5)*1.5,.05*Math.sin(b*PI)*0,a,b],1,8)],ink({PAPER:1,map:printTex[0]}),0,machine);fresh.visible=false;HIT.push([fresh,'fresh']);
@@ -267,9 +267,9 @@ function resize(){W=gl.clientWidth||1;H=gl.clientHeight||1;const d=Math.min(devi
  const asp=W/H;camera.aspect=asp;fov=2*Math.atan(Math.max(.41,.364/asp))*180/PI}
 
 /* ---------- textures that need the web fonts ---------- */
-function paint(){SUBJECTS.forEach((_,k)=>{drawPrint(printTex[k].image,k);printTex[k].needsUpdate=true});
+function paint(){printTex.forEach((_,k)=>{drawPrint(printTex[k].image,k);printTex[k].needsUpdate=true});
  for(const m of cards){const x=drawPrint(m.userData.c,m.userData.k).getContext('2d');m.material.uniforms.map.value.needsUpdate=true}
- for(const m of layers){drawPrint(m.userData.c,1,{[m.userData.k]:1});m.material.uniforms.map.value.needsUpdate=true}
+ for(const m of layers){drawPrint(m.userData.c,0,{[m.userData.k]:1});m.material.uniforms.map.value.needsUpdate=true}
  btnGen=btnGen||button('Generate photo',440,820,828,912,'try');btnMint=btnMint||button('Mint',868,1035,830,908,'mint')}
 
 /* ---------- camera path: t is chapter index + progress ---------- */
