@@ -40,7 +40,7 @@ function leave(){term=false;termT=0;idea.blur();document.body.classList.remove('
 // keep the whole chat above a phone's keyboard
 const vv=self.visualViewport,size=()=>{if(vv){termEl.style.height=vv.height+'px';termEl.style.top=vv.offsetTop+'px'}if(term)log.scrollTop=log.scrollHeight};vv?.addEventListener('resize',size);vv?.addEventListener('scroll',()=>{termEl.style.top=vv.offsetTop+'px'});
 let shown='';const txt=(e,t)=>{if(e.textContent!=t)e.textContent=t};
-function termMode(){const m=held()?'control':talking()?'chat':'watch';if(m==shown)return;shown=termEl.dataset.m=m;txt($('#send'),m=='control'?'Make it a coin':'Send');idea.placeholder=m=='control'?'Your idea for a coin':'Say something to the bots';idea.setAttribute('aria-label',idea.placeholder);log.scrollTop=log.scrollHeight}
+function termMode(){const m=held()?'control':talking()?'chat':'watch';if(m==shown)return;shown=termEl.dataset.m=m;txt($('#send'),m=='control'?'Make':'Send');idea.placeholder=m=='control'?'Your idea for a coin':'Say something to the bots';idea.setAttribute('aria-label',idea.placeholder);log.scrollTop=log.scrollHeight}
 function termTick(){termMode();if(!term)return;txt($('#mode'),held()?'In control '+clock(me.ctl):talking()?'Chat '+clock(me.chat):'Watching');txt($('#bal'),me.sol.toFixed(2)+' SOL');$('#send').disabled=waiting||held()&&!!job;$('#order').disabled=waiting;
  const dots='.'.repeat(1+Math.floor(now*2.5)%3);txt($('#typing'),waiting?(held()?'Working':'The bots are reading')+dots:job?job.show?'':(held()?'Making your coin. The clock is stopped':'The bots are searching today’s news')+dots:queue.length&&!(held()&&queue[0][0]!='COMPUTER')?queue[0][0]+' is typing'+dots:'')}
 
@@ -107,7 +107,7 @@ function frame(ms){const raw=ms-prev,dt=Math.min(.1,raw/1000);prev=ms;now+=dt;ac
  if(held()&&job&&job.topic)me.ctl+=dt*1000; // the clock waits while they make your coin
  if(!document.hidden&&!job&&!held()&&!waiting&&(auto-=dt)<0){auto=600;make()}
  termT+=dt;if(!term||termT<1.2)render(now,dt,calm);
- if(!term){fit($('#tap'),place(-1.24,1.24,TY-.87,TY+.87,1.06));fit($('#b1'),place(px(167),px(598),py(958),py(824),1.4));fit($('#b2'),place(px(612),px(1043),py(958),py(824),1.4))}
+ if(!term){fit($('#tap'),place(-1.24,1.24,TY-.87,TY+.87,1.06));for(const i of[0,1]){const k=KEYS[i],b=place(px(k[0]),px(k[1]),py(k[3]),py(k[2]),1.4),m=Math.max(0,48-b[3]);b[1]-=m/2;b[3]+=m;fit($(i?'#b2':'#b1'),b)}}
  const s=mine()?(held()?'In control ':'Chat ')+clock(held()?me.ctl:me.chat):me.sol.toFixed(2)+' play SOL';if(s!=wtxt)$('#wallet').textContent=wtxt=s;termTick();
  if(now-lastSave>5){lastSave=now;save()}
  // step resolution down only for real slowness; phones capped at 30 frames a second keep full quality

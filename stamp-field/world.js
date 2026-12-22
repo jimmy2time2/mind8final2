@@ -132,8 +132,6 @@ const px=x=>(x-605)/300,py=y=>(1110-y)/300;
  const R=(a,b,w,h,r)=>{const p=new Path2D();p.moveTo(a+r,b);p.arcTo(a+w,b,a+w,b+h,r);p.arcTo(a+w,b+h,a,b+h,r);p.arcTo(a,b+h,a,b,r);p.arcTo(a,b,a+w,b,r);p.closePath();return p};
  x.fillStyle='#fff';x.fillRect(65,60,1080,1050);let g=x.createLinearGradient(95,92,1115,1082);g.addColorStop(0,'#c9c9c9');g.addColorStop(.5,'#dadada');g.addColorStop(1,'#d2d2d2');x.fillStyle=g;x.fill(R(95,92,1020,990,46));
  x.lineWidth=2.1;x.strokeStyle='#4a4a4a';x.stroke(R(95,92,1020,990,46));
- x.lineWidth=1.9;x.strokeStyle='#444';x.stroke(R(151.2,807.7,907.6,167,24));
- x.fillStyle='#d6d6d6';x.fill(R(157,812,896,158,20));
  x.lineCap='round';for(let i=0;i<420;i++){const a=100+rnd()*1000,b=95+rnd()*980,l=8+rnd()*30;x.strokeStyle=rnd()<.5?'#00000012':'#ffffff30';x.lineWidth=.5+rnd()*.6;x.beginPath();x.moveTo(a,b);x.lineTo(a+l,b-l*.9);x.stroke()}
  const uf=(a,b)=>[(a+1.8)/3.6,b/3.5];
  mesh([strip([[i1,1.3],[rec,1.3]],1,uf)],ink({tone:.8,map:canvasTex(c)}),0,machine);
@@ -144,9 +142,7 @@ const px=x=>(x-605)/300,py=y=>(1110-y)/300;
   strip(Array.from({length:7},(_,i)=>{const k=i/6;return[outline(mix(2.93,2.74,k),mix(2.07,1.94,k),mix(.21,.3,k),.03*k,0,TY),mix(1.27,1.0,k)]}),1.05),
   strip(Array.from({length:15},(_,i)=>{const a=i/14*PI,q=.095*(1-Math.cos(a));return[outline(2.74-q,1.94-q,.3-q*.1,.03+.02*i/14,0,TY),1.0+.07*Math.sin(a)]}),.34),
   strip([[outline(2.55,1.75,.28,.05,0,TY),1.0],[outline(2.5,1.7,.27,.05,0,TY),1.02]],.12),
-  // raised rims: control panel
   ...[-1.3,1.3].flatMap(a=>[.9,-.9].flatMap(z=>[tube([V(a,.05,z),V(a,-.1,z)],b=>.13-.02*b,6,32,.6)]))],M,0,machine);
- mesh([rim(3.02,.557,.075,.022,1.298,.014,px(605),py(891),1.1)],ink({tone:.84,FLAT:1}),0,machine);
  for(let i=0;i<12;i++)for(const k of[-1,1]){const v=mesh([round(.9,.045,.022,0,.012,.012,0,0,.3),cap(outline(.876,.021,.01),.012,.12)],M,[k*1.801,2.75-i*.1,-.2],machine);v.rotation.y=k*PI/2}
  mesh([strip([[outline(3.6,3.5,.31,0,0,1.75),-.7],[back,-1.35]],.7),cap(back,-1.35,.7)],M,0,machine).name='back';
  const sc=outline(2.53,1.76,.27,.05,0,TY);
@@ -164,12 +160,11 @@ function screenChat(lines,foot){const x=scrX(),rows=[],S=52;for(const[w,t]of lin
 // the drawing in progress, with the coin's name beside it
 const tmpC=canvas(900);function screenArt(pic,name,tick,foot){const x=scrX();if(pic.im)x.drawImage(pic.im,105,120,470,470);else{drawPrint(tmpC,{ops:pic.ops},{hatch:1,line:1});x.drawImage(tmpC,95,99,711,662,90,110,520,484)}x.font=mono(40,'700');const l=wrap(name||'',9).slice(0,3);l.forEach((t,i)=>x.fillText(t,635,215+i*58));x.font=mono(38);if(tick)x.fillText('$'+tick,635,225+l.length*58);x.font=mono(30);wrap(foot,12).forEach((t,i)=>x.fillText(t,635,520+i*44));scrT.needsUpdate=true}
 screenText('','');
-// keycaps: rounded shoulders, a dished inner face and engraved lettering, sitting in a dark collar
-function button(label,x0,x1,y0,y1,act,lime=0,fs=.118){const w=(x1-x0)/300,h=(y1-y0)/300,W=2048,H=Math.round(W*h/w),u=W/w,c=canvas(W,H),g=c.getContext('2d'),rr2=(i,r)=>{const p=new Path2D(),a=i*u,b=W-a,t=i*u,m=H-t;r*=u;p.moveTo(a+r,t);p.arcTo(b,t,b,m,r);p.arcTo(b,m,a,m,r);p.arcTo(a,m,a,t,r);p.arcTo(a,t,b,t,r);p.closePath();return p};
- g.fillStyle='#fff';g.fillRect(0,0,W,H);const f=g.createLinearGradient(0,0,W*.25,H);f.addColorStop(0,'#cfcfcf');f.addColorStop(.55,'#e2e2e2');f.addColorStop(1,'#efefef');g.fillStyle=f;g.fill(rr2(.045,.022));g.lineWidth=.0055*u;g.strokeStyle='#5a5a5a';g.stroke(rr2(.045,.022));g.lineWidth=.006*u;g.strokeStyle='#fff';g.stroke(rr2(.054,.018));
- g.textAlign='center';g.textBaseline='middle';g.font=`700 ${fs*u}px Rationale`;g.lineJoin='round';g.lineWidth=.0045*u;const N=label.toUpperCase().split('\n');N.forEach((s,i)=>{const T=s.split('').join('\u200a'),y=H/2+(i-(N.length-1)/2)*fs*u*1.02;g.fillStyle='#fff';g.fillText(T,W/2+.005*u,y+.011*u);g.fillStyle=g.strokeStyle='#1c1c1c';g.fillText(T,W/2,y+.004*u);g.strokeText(T,W/2,y+.004*u)});
- const q=box01(w,h),m=mesh([strip([[outline(w,h,.036),-.1],[outline(w,h,.036),.03]],.62,q),round(w,h,.036,.03,.075,.034,0,0,1.06,q,12),cap(outline(w-.068,h-.068,.036-.034*.6),.075,1,q)],ink({tone:.9,map:canvasTex(c),...(lime?{GREEN:1}:{})}),[px((x0+x1)/2),py((y0+y1)/2),1.36],machine);
- mesh([rim(w+.05,h+.05,.055,.022,1.299,.012,m.position.x,m.position.y,.5)],ink({tone:.8,FLAT:1}),0,machine);HIT.push([m,act]);return m}
+// two plain rounded keys: a word, then its price beside the Solana sign
+function button(word,price,x0,x1,y0,y1,lime){const w=(x1-x0)/300,h=(y1-y0)/300,W=1536,H=Math.round(W*h/w),u=W/w,c=canvas(W,H),g=c.getContext('2d'),big=`700 ${.17*u}px Rationale`,small=`${.15*u}px Rationale`;
+ g.fillStyle='#ececec';g.fillRect(0,0,W,H);g.fillStyle=g.strokeStyle='#141414';g.textBaseline='middle';const r=.043*u,p=.075*u;g.font=small;const b=g.measureText(price).width;g.font=big;const a=g.measureText(word).width;let x=(W-(a+p*1.3+r*2+p*.45+b))/2,y=H/2+.006*u;
+ g.fillText(word,x,y);x+=a+p*1.3+r;g.lineWidth=.011*u;g.beginPath();g.arc(x,H/2,r,0,7);g.stroke();g.beginPath();g.arc(x,H/2,r*.38,0,7);g.fill();g.font=small;g.fillText(price,x+r+p*.45,y);
+ const q=box01(w,h),R=h/2-.002,m=mesh([strip([[outline(w,h,R),-.1],[outline(w,h,R),.02]],.62,q),round(w,h,R,.02,.06,.03,0,0,1.04,q,12),cap(outline(w-.06,h-.06,R-.018),.06,1,q)],ink({tone:.9,map:canvasTex(c),...(lime?{GREEN:1}:{})}),[px((x0+x1)/2),py((y0+y1)/2),1.36],machine);return m}
 let btnGen;
 
 /* ---------- stickers: die-cut, slightly thick ---------- */
@@ -263,7 +258,7 @@ const LILIES=[];{const G=[lilyGeo(1.55,.95,.5),lilyGeo(1.3,1.0,.45),lilyGeo(1.75
 // fireflies wander from lily to lily
 const FN=90,flies=new T3.InstancedMesh(new T3.SphereGeometry(.026,8,6),ink({PAPER:1,tone:1,NOP:1}),FN),FL=[];{const g=flies.geometry,n=g.attributes.position.count;g.setAttribute('tn',new T3.Float32BufferAttribute(Array(n).fill(1.4),1));g.setAttribute('vein',new T3.Float32BufferAttribute(Array(n).fill(0),1))}flies.frustumCulled=false;outside.add(flies);for(let i=0;i<FN;i++)FL.push({t:9,d:1});let fi=0;
 function drawFlies(dt,time){FL.forEach((f,i)=>{f.t+=dt/f.d;if(!(f.t<1)){const n=()=>LILIES[Math.floor(Math.random()*LILIES.length)].clone().add(V((Math.random()-.5)*1.6,Math.random()*1.3,(Math.random()-.5)));f.a=f.b||n();f.b=n();f.t=f.on?-Math.random()*2:-Math.random()*9;f.on=1;f.d=5+Math.random()*6;f.w=Math.random()*6}const k=sat(f.t),on=f.a&&f.t>0&&f.t<1;let s=on?Math.sin(k*PI)**.5:0,x=0,y=-9,z=0;if(on){const e=k*k*(3-2*k);x=mix(f.a.x,f.b.x,e)+.18*Math.sin(k*9+f.w);y=mix(f.a.y,f.b.y,e)+.12*Math.sin(k*7+f.w);z=mix(f.a.z,f.b.z,e);s*=sat((Math.hypot(x-cam.p.x,y-cam.p.y,z-cam.p.z)-.8)/6)}flies.setMatrixAt(i,mtx.makeScale(s||.001,s||.001,s||.001).setPosition(x,y,z))});flies.instanceMatrix.needsUpdate=true}
-let btnChat;function paint(){btnChat=btnChat||button(`Chat ${CHAT_MIN} min\n${CHAT} SOL`,167,598,824,958,'try',0,.165);btnGen=btnGen||button(`Take control\n${CONTROL} SOL`,612,1043,824,958,'try',1,.165)}
+const KEYS=[[195,590,846,938],[620,1015,846,938]];let btnChat;function paint(){btnChat=btnChat||button('Chat',''+CHAT,...KEYS[0],0);btnGen=btnGen||button('Control',''+CONTROL,...KEYS[1],1)}
 // camera: wanders freely over the field, or eases to a view
 const cam={p:V(0,2.9,11),l:V(0,1.6,1)},want={p:V(0,2,8),l:V(0,1.6,1)};let shake=0,lift=0,wantLift=0,side=0,wantSide=0;
 function render(time,dt,snap){U.time.value=time;const k=snap?1:1-Math.exp(-dt*3.6);cam.p.lerp(want.p,k);cam.l.lerp(want.l,k);lift=mix(lift,wantLift,k);side=mix(side,wantSide,k);

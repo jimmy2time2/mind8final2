@@ -47,7 +47,7 @@ Coins sent so far: ${coins||'none'}.
 This session so far:
 ${log.map(([a,b])=>a+': '+clean(b)).join('\n')}
 The human typed this order: <order>${clean(msg)}</order>
-Carry it out in the story and report in one or two lines, each at most 110 characters, each starting with COMPUTER: . You can open old files, search the ruins, read sensors, ping dead satellites. If they want a coin, tell them to press Make it a coin. Never pretend to move real money, never predict prices, never give out private facts about real people, and refuse anything hateful, sexual or dangerous in one dry line. If the person seems in real distress, drop the act and kindly suggest talking to someone they trust or a local helpline.`;
+Carry it out in the story and report in one or two lines, each at most 110 characters, each starting with COMPUTER: . You can open old files, search the ruins, read sensors, ping dead satellites. If they want a coin, tell them to press Make. Never pretend to move real money, never predict prices, never give out private facts about real people, and refuse anything hateful, sexual or dangerous in one dry line. If the person seems in real distress, drop the act and kindly suggest talking to someone they trust or a local helpline.`;
 let claudeAsk=null;const asking=(async()=>{try{claudeAsk=await self.claude?.use?.('sample')||null}catch{}return claudeAsk})();
 const getAsk=()=>Promise.race([asking,new Promise(r=>setTimeout(r,9000))]);
 async function invent(topic,used,on,signal){const ask=await getAsk();if(!ask)throw{code:'none'};let web=false;try{web=(await ask.limits()).webSearch}catch{}if(!web)throw{code:'nonews'};
