@@ -40,14 +40,14 @@ function screenNow(dt){const c=clock(),l=c.open?'Machine open':'Opens in '+c.s;i
  let a='',b='';const e=sample?now-sample.s:0;
  if(sample&&e>0){a=e<1.6?'DRAWING':e<4?'PRINTING':'DONE';b=`${SUBJECTS[sample.k].name}\n`+(e<1.6?'#'.repeat(Math.floor(e*9)):e<4?'Mind the slot.':'Tap the paper.');type=99}
  else if(t>.72&&t<5.4||t>10.6){type+=dt*26;a=c.open?'MACHINE OPEN':'MACHINE CLOSED';b=(c.open?'Press\nGenerate photo.':`Opens ${c.at}\n(in ${c.s}).`)}else type=0;
- if(calm&&a)type=99;const cut=Math.floor(type);const x=a.slice(0,cut),y=b.slice(0,Math.max(0,cut-a.length))+(a&&(calm||now%1<.5)?' \u2588':'');if(x+y!=shownTxt){shownTxt=x+y;screenText(x,y)}}
+ if(calm&&a)type=99;const cut=Math.floor(type);const cur=a&&(calm||now%1<.5)?' \u2588':'',ti=cut<a.length,x=a.slice(0,cut)+(ti?cur:''),y=ti?'':b.slice(0,cut-a.length)+cur;if(x+y!=shownTxt){shownTxt=x+y;screenText(x,y)}}
 
 // sound: wind in the field, a low hum inside
 let ac,wind,hum;function click(f){if(!ac||ac.state!='running')return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.12);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.13)}
 $('#sound').onclick=async()=>{try{if(!ac){ac=new AudioContext;const b=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),d=b.getChannelData(0);let v=0;for(let i=0;i<d.length;i++){v=v*.97+(Math.random()*2-1)*.03;d[i]=v*4}const s=ac.createBufferSource();s.buffer=b;s.loop=true;const f=ac.createBiquadFilter();f.frequency.value=520;wind=ac.createGain();wind.gain.value=0;s.connect(f).connect(wind).connect(ac.destination);s.start();const o=ac.createOscillator();o.type='triangle';o.frequency.value=55;hum=ac.createGain();hum.gain.value=0;o.connect(hum).connect(ac.destination);o.start();held=true}else{held=!held;held?await ac.resume():await ac.suspend()}}catch{held=false}$('#sound').textContent=held?'Sound on':'Sound off';$('#sound').setAttribute('aria-pressed',held)};
 
-let prev=0,slow=0,n=0,deep=false,cur=-1;
-function frame(ms,force){const dt=Math.min(.05,(ms-prev)/1000);const raw=ms-prev;prev=ms;now+=dt;
+let prev=0,slow=0,n=0,before=0,was=1,fixed=false,deep=false,cur=-1;
+function frame(ms,force){const dt=Math.min(.12,(ms-prev)/1000);const raw=ms-prev;prev=ms;now+=dt;
  t=force!=null?force:calm?goal:Math.abs(goal-t)>2.5?mix(t,goal,1-Math.exp(-dt*2.4)):mix(t,goal,1-Math.exp(-dt*6));mx=mix(mx,calm?0:tx,.06);my=mix(my,calm?0:ty,.06);
  screenNow(dt);const d=render(t,now,mx,my);if(d!=deep){deep=d;document.body.classList.toggle('deep',d)}
  const hero=secs[0].firstElementChild.firstElementChild;hero.style.opacity=1-ss(.12,.42,t);
@@ -55,7 +55,9 @@ function frame(ms,force){const dt=Math.min(.05,(ms-prev)/1000);const raw=ms-prev
  if(wind){wind.gain.value=mix(wind.gain.value,d?.02:.16,.05);hum.gain.value=mix(hum.gain.value,d?.07:0,.05)}
  if(sample&&!sample.shown&&now-sample.s>6&&!dlg.open){sample.shown=true;showPrint(sample.k)}
  $$('.try').forEach(b=>{if(b.disabled!=!!sample)b.disabled=!!sample});
- if(!manual&&++n>30&&raw<200){slow=mix(slow,raw,.05);if(slow>26&&quality>.5){quality*=.8;slow=16;n=0;resize()}}}
+ // Only step down for real slowness: phones in low power mode are capped at 30 frames a second (33ms) and must keep full quality.
+ // If a step down does not help, undo it for good.
+ if(!manual&&!fixed&&raw<400){slow+=raw;if(++n==50){const avg=slow/50;slow=n=0;if(before&&avg>before*.85){quality=was;fixed=true;resize()}else if(avg>44&&quality>.7){before=avg;was=quality;quality*=.84;resize()}else before=0}}}
 function loop(ms){if(!manual){frame(ms);requestAnimationFrame(loop)}}
 addEventListener('scroll',read,{passive:true});addEventListener('resize',measure);
 window.stamp3d={drive(p,sec){manual=true;prev=sec*1000-33;now=sec-.033;frame(sec*1000,p)},sample(k,s){sample={k,s,shown:false}},run,at:()=>t}; // frame-by-frame control, used to record the film
