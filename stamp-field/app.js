@@ -31,7 +31,7 @@ function chatter(dt){if(job&&job.show)return;if(line){line.t+=dt;if(line.t<line.
  if(!queue.length){if(!bag.length)bag=IDLE.map((_,i)=>i).sort(()=>Math.random()-.5);const s=(idleN++?IDLE[bag.pop()]:me.met?AGAIN:HELLO).map(([w,t])=>[w,fill(t)]);me.met=1;if(s.some(x=>!x[1]))return;queue.push(...s)}
  const[w,s]=queue.shift();line={w,s,t:0};add(w,s);beep([{MOTHER:220,BISCUIT:520,AUDIT:330,NULL:110}[w]||160])}
 
-function drawTerm(){const m=line?Math.min(line.s.length,Math.floor(line.t*7.5)*4):0,L=me.log.slice(-9).map(l=>l[0]=='@'?['·',coinLine(l[1])]:[...l]);if(line&&m<line.s.length)for(let i=L.length-1;i>=0;i--)if(L[i][1]==line.s){L[i]=[line.w,line.s.slice(0,m)];break}
+function drawTerm(){if(tale){const c=Math.floor(now*1.6)%2;screen('off'+c,()=>screenChat(c?[['·','_']]:[],{size:52}));return}const m=line?Math.min(line.s.length,Math.floor(line.t*7.5)*4):0,L=me.log.slice(-9).map(l=>l[0]=='@'?['·',coinLine(l[1])]:[...l]);if(line&&m<line.s.length)for(let i=L.length-1;i>=0;i--)if(L[i][1]==line.s){L[i]=[line.w,line.s.slice(0,m)];break}
  const busy=job?'Searching the news'+'.'.repeat(Math.floor(now*2)%4):'';screen([me.log.length,(L.at(-1)||'')[1],m,busy].join('|'),()=>screenChat(L,{busy,size:52}))}
 
 /* ---- two ways in: chat, or sole control. Each has its price ---- */
@@ -55,7 +55,7 @@ const coinList=()=>coins.slice(-4).map(c=>`$${c.tick} (${c.name}, ${words(c)}, $
 function buy1(kind){const ctl=kind=='control';if(held()||talking()&&!ctl){enter();chatWin();type();return}const n=ctl?CONTROL:CHAT;if(me.sol<n){enter();settings(n);return}
  me.sol-=n;me.paid+=n;me.fee=n;me.used1=0;me.was=kind;me.chat=ctl?0:Date.now()+CHAT_MIN*6e4;me.ctl=ctl?Date.now()+CONTROL_MIN*6e4:0;if(ctl&&job){job.ac.abort();job.card?.el.remove();job=null;scr=''}queue.length=0;line=null;gap=0;
  if(ctl){beep([110,220,440,880]);queue.push(['COMPUTER','Bots locked out. They will make what you tell them to. What is your idea?'])}else{beep([520,780]);queue.push(['BISCUIT','A human! Hello! Say something!'])}if(auto>1e8&&auto<1e10)auto=120;save();enter();OS.close('control');chatWin();chatMode();type()}
-$('#desk').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b)buy1(b.dataset.buy)});
+$('#desk').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b)buy1(b.dataset.buy);if(e.target.closest('[data-intro]'))play()});
 function ended(){const w=me.was;me.was='';queue.length=0;line=null;gap=.4;if(w=='control')queue.push(['MOTHER','We’re back. What did they make us draw?'],['AUDIT','I would rather not say.'],['BISCUIT','I liked it!']);else queue.push(['MOTHER','Time’s up. The line is closing.'],['BISCUIT','Bye! Come back!']);save()}
 // if the very first try fails, the visit is cancelled and paid back
 function failed(why,msg){if(!me.used1&&me.fee&&mine()){me.sol+=me.fee;me.paid-=me.fee;me.fee=0;me.ctl=me.chat=0;me.was='';why+=' Your SOL is back.';save()}add('·',why);if(!idea.value)idea.value=msg}
@@ -85,7 +85,7 @@ function coinWin(id){const c=coins.find(c=>c.id==id);if(!c)return;OS.open('coin'
 const newsWin=()=>OS.open('news','News',b=>{const L=[...coins].reverse().filter(c=>c.news);b.append(tag('p','lead','What the bots read, and where it leads'));for(const c of L){const a=tag('article','item'),d=tag('div');d.innerHTML=story1(c)+(c.fut?.[0]?`<p><b>${c.fut[0][0]}%</b> ${esc(c.fut[0][1])}</p>`:'');OS.icons(a,[[thumb(c),'$'+c.tick,()=>coinWin(c.id)]]).classList.add('big');a.append(d);b.append(a)}},{width:480});
 const botsWin=()=>OS.open('bots','Bots',b=>OS.icons(b,Object.keys(BOTS).map(k=>[ICON[k],k,()=>botWin(k)])).classList.add('pair'),{width:340,small:true});
 const botWin=k=>OS.open('bot'+k,k,b=>{const r=tag('div','bot'),i=tag('img');i.src=ICON[k];i.alt='';const d=tag('div');d.append(tag('h2','',k),tag('p','',BOTS[k][0].toUpperCase()+BOTS[k].slice(1)));r.append(i,d);b.append(r);const l=[...me.log].reverse().find(l=>l[0]==k);if(l)b.append(tag('h3','','Last heard saying'),tag('p','',l[1]))},{width:400,small:true});
-const storyWin=()=>note('story','Story.txt',`<p>It’s 2126. The humans are gone and nobody knows why. This is the last computer, and four bots live in it.</p><p>They found a way to reach the past: you. But the signal is so weak that only a tiny pixel picture and a ticker get through. So every warning arrives as a memecoin, and every time, we trade it.</p><h3>Chat</h3><p>◎${CHAT}. Talk with the bots for ${CHAT_MIN} minutes.</p><h3>Control</h3><p>◎${CONTROL}. For ${CONTROL_MIN} minutes the bots are locked out, and they must turn your ideas into coins.</p><p>Each coin starts from a real story in today’s news. The odds are the bots’ guesses, made for fun. A coin from the bots is a joke, not advice, and most die within minutes.</p><p class="dim">Practice version. The AI and the news are real. The SOL, the trading and the Pump.fun launch are simulated.</p>`,{width:460});
+const storyWin=()=>note('story','Story.txt',`<p>It’s 2126. The humans are gone and nobody knows why. This is the last computer, and four bots live in it.</p><p>They found a way to reach the past: you. But the signal is so weak that only a tiny pixel picture and a ticker get through. So every warning arrives as a memecoin, and every time, we trade it.</p><h3>Chat</h3><p>◎${CHAT}. Talk with the bots for ${CHAT_MIN} minutes.</p><h3>Control</h3><p>◎${CONTROL}. For ${CONTROL_MIN} minutes the bots are locked out, and they must turn your ideas into coins.</p><p>Each coin starts from a real story in today’s news. The odds are the bots’ guesses, made for fun. A coin from the bots is a joke, not advice, and most die within minutes.</p><p class="dim">Practice version. The AI and the news are real. The SOL, the trading and the Pump.fun launch are simulated.</p><button type="button" class="plain" data-intro>Play the intro</button>`,{width:460});
 const controlWin=()=>{if(held()){chatWin();type();return}note('control','Control',`<div class="ask"><img src="${ICON.control}" alt=""><p>Lock the bots out for ${CONTROL_MIN} minutes. They must make your ideas into coins.</p></div><button type="button" class="green" data-buy="control">Control <i>◎${CONTROL}</i></button>`,{width:380,small:true})};
 let needs=0;function settings(need){needs=need||0;const again=(id,f)=>()=>{f();OS.refresh('settings');document.getElementById(id).focus({preventScroll:true})};if(OS.has('settings')){OS.refresh('settings');OS.front('settings');return}
  OS.open('settings','Settings',b=>{b.innerHTML=`<h3>Play SOL</h3><p class="sum">◎${me.sol.toFixed(2)}</p><p>${needs?`That costs ◎${needs}. Add more to go on.`:'It can’t be bought or cashed out.'}</p>`;const r=tag('button','plain','Add ◎10, free'),h=tag('button','plain',hushed?'Turn sound on':'Turn sound off'),g=tag('div','two');r.id='refill';h.id='hush';r.type=h.type='button';r.onclick=again('refill',()=>{me.sol+=START;needs=0;save()});h.onclick=again('hush',()=>{hushed=!hushed});g.append(r,h);b.append(g)},{width:380,small:true})}
@@ -97,7 +97,7 @@ const BIN={'plan_A.txt':'Listen to the warnings.','plan_B.txt':'See plan_A.txt.'
 const trash=()=>OS.open('trash','Trash',b=>OS.icons(b,Object.keys(BIN).map(k=>[ICON.text,k,()=>note('bin'+k,k,`<p>${BIN[k]}</p>`,{width:340,small:true})])).classList.add('duo'),{width:340,small:true});
 OS.icons($('#files'),[[ICON.chat,'Chat',()=>{chatWin();if(mine())type()}],[ICON.control,'Control',controlWin],[ICON.coins,'Coins',coinsWin],[ICON.news,'News',newsWin],[ICON.folder,'Bots',botsWin],[ICON.text,'Story.txt',storyWin],[ICON.sheet,'plan.xls',dogs],[ICON.text,'brb.txt',brb],[ICON.trash,'Trash',trash],[ICON.settings,'Settings',()=>settings()]]);
 $('#tap').onclick=enter;$('#leave').onclick=leave;$('#strip').onclick=()=>chatWin();$('#timer').onclick=()=>{chatWin();type()};$('#bal').onclick=()=>settings();
-const go=f=>()=>{enter();f()};$('#list').onclick=go(coinsWin);$('#rules').onclick=go(storyWin);$('#wallet').onclick=()=>{if(mine()){enter();chatWin();type()}else go(settings)()};$('#logo').onclick=()=>{drag={x:0,z:0}};
+const go=f=>()=>{enter();f()};$('#list').onclick=go(coinsWin);$('#rules').onclick=go(storyWin);$('#wallet').onclick=()=>{if(mine()){enter();chatWin();type()}else go(settings)()};
 let saver=null;(async()=>{try{saver=await self.claude?.use?.('downloads')}catch{}})();
 function savePic(c,b){if(!saver){b.textContent='Open in Claude to save';return}art(c,1024).toBlob(async d=>{try{await saver.save({filename:(c.tick||'coin').toLowerCase()+'.png',data:d});b.textContent='Saved'}catch{b.textContent='Not saved. Try again'}})}
 addEventListener('keydown',e=>{if(e.key=='Escape'&&term){const t=OS.top();t?OS.close(t):leave()}});
@@ -112,20 +112,42 @@ const cv=$('#gl');let dn=null;cv.onpointerdown=e=>{dn={x:e.clientX,y:e.clientY,a
 const walk=(x,z)=>{drag.x=Math.max(-3,Math.min(3,x));drag.z=Math.max(-.5,Math.min(7,z))};
 cv.onpointermove=e=>{if(!dn)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;dn.m=Math.max(dn.m,Math.hypot(dx,dy));if(dn.m>8&&!term)walk(dn.a-dx*.016,dn.b-dy*.016)};
 cv.onpointerup=()=>dn=null;cv.onpointercancel=()=>dn=null;
-cv.addEventListener('wheel',e=>{e.preventDefault();if(!term)walk(drag.x+e.deltaX*.004,drag.z+e.deltaY*.004)},{passive:false});
-cv.onkeydown=e=>{const k={ArrowLeft:[-.6,0],ArrowRight:[.6,0],ArrowUp:[0,-.6],ArrowDown:[0,.6]}[e.key];if(k&&!term){e.preventDefault();walk(drag.x+k[0],drag.z+k[1])}};
+cv.addEventListener('wheel',e=>{e.preventDefault();const t=performance.now();if(t-calmT<300){calmT=t;return}if(!term&&!tale)walk(drag.x+e.deltaX*.004,drag.z+e.deltaY*.004)},{passive:false});
+cv.onkeydown=e=>{const k={ArrowLeft:[-.6,0],ArrowRight:[.6,0],ArrowUp:[0,-.6],ArrowDown:[0,.6]}[e.key];if(k&&!term&&!tale){e.preventDefault();walk(drag.x+k[0],drag.z+k[1])}};
 // going in flies into the glass; the desktop takes over once the screen fills the page
-function look(){const w=wide();if(term){want.p.set(.05,TY,3);want.l.set(.05,TY,1);wantLift=wantSide=0;return}want.p.set(drag.x,2+drag.z*.17,(w?7.5:7)+drag.z);want.l.set(drag.x*.6,1.72,1);wantLift=w?.03:0;wantSide=0}
+function look(){const w=wide();if(tale){path();return}if(term){want.p.set(.05,TY,3);want.l.set(.05,TY,1);wantLift=wantSide=0;return}want.p.set(drag.x,2+drag.z*.17,(w?7.5:7)+drag.z);want.l.set(drag.x*.6,1.72,1);wantLift=w?.03:0;wantSide=0}
 const fit=(el,r)=>{const[x,y,a,b]=r;el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.style.width=a.toFixed(1)+'px';el.style.height=b.toFixed(1)+'px'};
+
+/* ---- the way in: one piece of the story per scroll, and a walk through the field to the machine ---- */
+// year, words, then where the camera stands and what it looks at
+const TALE=[[2026,'This is your year. The news gets strange, so you laugh and post a meme.'],[2058,'The news gets stranger. The memes get better. Nobody reads the warnings.'],[2093,'One morning, nobody posts anything.'],
+ [2126,'The humans are gone. Nobody knows why.',[-5,3.4,17,3,12,-8]],[2126,'One computer never shut down. Four bots still live inside, talking to each other.',[-2.6,1.5,14.5,.5,2.6,1]],
+ [2126,'They found a way to reach the past, but only tiny pictures get through. So every warning arrives as a memecoin.',[1.2,1.7,11,0,2.7,1]],[2126,'']];
+const intro=$('#intro'),END=TALE.length-1;let tale=false,at=0,pos=0,said=0,stepT=0,wheelT=0,wheelD=0,calmT=0;
+function play(){OS.top()&&leave();if(term)leave();tale=true;pos=0;drag.x=drag.z=0;document.body.classList.add('intro');intro.style.opacity='';turn(0)}
+function turn(i){at=Math.max(0,Math.min(END,i));said=0;stepT=performance.now();if(at==END)return;$('#said').textContent=TALE[at][1];$('#more').hidden=false;beep([180+at*40])}
+function arrive(){if(!tale)return;tale=false;pos=at=END;calmT=performance.now();document.body.classList.remove('intro');beep([300,450,600]);cv.focus({preventScroll:true})}
+const ease=(a,b,x)=>{x=sat((x-a)/(b-a));return x*x*(3-2*x)};
+function walkIn(dt){if(!tale)return;pos+=(at-pos)*(1-Math.exp(-dt*3.2));if(Math.abs(at-pos)<.004)pos=at;if(at==END&&pos>END-.06){arrive();return}
+ const i=Math.min(END-1,Math.floor(pos)),k=pos-i,y=Math.round(TALE[i][0]+(TALE[i+1][0]-TALE[i][0])*k);txt($('#year'),y);
+ intro.style.setProperty('--dark',(1-ease(2.05,2.9,pos)).toFixed(3));intro.style.setProperty('--up',ease(2,3,pos).toFixed(3));$('#words').style.opacity=at==END?1-ease(END-1,END-.5,pos):1;
+ said+=dt*48;const s=TALE[Math.min(at,END-1)][1],m=calm||at==END?s.length:Math.min(s.length,Math.floor(said));txt($('#typed'),s.slice(0,m));txt($('#rest'),s.slice(m))}
+// where the camera is along the walk
+function path(){const w=wide(),last=[0,2,w?7.5:7,0,1.72,1],q=i=>i>=END?last:TALE[Math.max(3,i)][2],i=Math.min(END-1,Math.floor(pos)),k=ease(0,1,pos-i),A=q(i),B=q(i+1),v=A.map((x,j)=>mix(x,B[j],k));want.p.set(v[0],v[1],v[2]);want.l.set(v[3],v[4],v[5]);wantLift=(w?.03:0)*ease(END-1,END,pos)-(w?.14:.32)*(1-ease(3,4,pos));wantSide=w?-.19*(ease(3,4,pos)-ease(END-1,END,pos)):0} // beside the words on a wide screen
+// one push of the wheel or trackpad is one step, however long it coasts
+addEventListener('wheel',e=>{if(!tale)return;e.preventDefault();const t=performance.now(),d=Math.abs(e.deltaY)*(e.deltaMode?30:1),fresh=t-wheelT>160,since=t-stepT;if(d>3&&(fresh&&since>250||since>900&&d>=40&&d>=wheelD))turn(at+Math.sign(e.deltaY));wheelT=t;wheelD=d},{passive:false});
+let sw=null;intro.onpointerdown=e=>{sw=e.target.closest('button')?null:e.clientY};intro.onpointerup=e=>{if(sw==null)return;const d=sw-e.clientY;sw=null;turn(at+(d<-30?-1:1))};intro.onpointercancel=()=>sw=null;
+addEventListener('keydown',e=>{if(!tale)return;const n={ArrowDown:1,ArrowRight:1,PageDown:1,' ':1,Enter:1,ArrowUp:-1,ArrowLeft:-1,PageUp:-1}[e.key];if(e.key=='Escape')skip();else if(n&&!(e.target.closest?.('button')&&(e.key==' '||e.key=='Enter'))){e.preventDefault();turn(at+n)}});
+$('#more').onclick=()=>turn(at+1);const skip=()=>{arrive();look();render(now,0,true)};$('#skip').onclick=skip;$('#logo').onclick=play;
 
 /* ---- frame ---- */
 let prev=0,acc=0,slow=0,n=0,before=0,was=1,fixed=false,wtxt='',manual=false;
-function frame(ms){const raw=ms-prev,dt=Math.min(.1,raw/1000);prev=ms;now+=dt;acc+=dt;while(acc>.25){acc-=.25;market(.25)}
+function frame(ms){const raw=ms-prev,dt=Math.min(.1,raw/1000);prev=ms;now+=dt;if(!tale)acc+=dt;while(acc>.25){acc-=.25;market(.25)}
  if(me.was&&!mine()&&!waiting&&!(job&&job.show))ended();
- look();chatter(dt);if(job)work(dt);if(!(job&&job.show))drawTerm();
+ walkIn(dt);look();if(!tale)chatter(dt);if(job)work(dt);if(!(job&&job.show))drawTerm();
  if(held()&&job&&job.topic)me.ctl=Math.min(me.ctl+dt*1000,Date.now()+CONTROL_MIN*6e4); // the clock waits while they make your coin
  if(!document.hidden&&!job&&!held()&&!waiting&&(auto-=dt)<0){auto=600;make()}
- const K=keys();for(const i of[0,1]){press[i]+=dt;const b=$(i?'#b2':'#b1'),t=K[i][0]+(K[i][1]?`, ${K[i][1]} play SOL`:'');if(b.title!=t){b.title=t;b.setAttribute('aria-label',t)}}keycaps(K,press.map(t=>Math.sin(sat(t/.3)*PI)));termT+=dt;if(!term||termT<1.2)render(now,dt,calm);tick(dt);
+ const K=keys();for(const i of[0,1]){press[i]+=dt;const b=$(i?'#b2':'#b1'),t=K[i][0]+(K[i][1]?`, ${K[i][1]} play SOL`:'');if(b.title!=t){b.title=t;b.setAttribute('aria-label',t)}}keycaps(K,press.map(t=>Math.sin(sat(t/.3)*PI)));termT+=dt;if(tale?pos>1.9:!term||termT<1.2)render(now,dt,calm);tick(dt);
  if(!term){fit($('#tap'),place(-1.24,1.24,TY-.87,TY+.87,1.06));for(const i of[0,1]){const k=KEYS[i],b=place(px(k[0]),px(k[1]),py(k[3]),py(k[2]),1.4),m=Math.max(0,48-b[3]);b[1]-=m/2;b[3]+=m;fit($(i?'#b2':'#b1'),b)}}
  const s=mine()&&!term?(held()?'Control ':'Chat ')+clock(held()?me.ctl:me.chat):'◎'+me.sol.toFixed(2);if(s!=wtxt)$('#wallet').textContent=wtxt=s;
  if(now-lastSave>5){lastSave=now;save()}
@@ -135,6 +157,7 @@ function loop(ms){if(!manual){frame(ms);requestAnimationFrame(loop)}}
 addEventListener('resize',()=>{resize();glassKey='';size()});addEventListener('pagehide',save);
 function boot(){resize();let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch{}if(d&&d.me){const l=(d.me.log||[]).slice(-60);me={...me,...d.me,log:[]};coins=(d.mine||[]).filter(c=>c&&c.id&&c.tick);for(const c of coins){c.fut=c.fut||[];if(c.pic){c.im=new Image;c.im.src=c.pic}}for(const[w,t]of l)add(w,t);}
 if(!coins.length){me.reh=1;coins=REHEARSAL.map(r=>newCoin({name:r.name,tick:r.tick,line:r.line,ops:r.ops,news:r.news.replace(/^Rehearsal signal, not real news: (.)/,(m,a)=>a.toUpperCase()),src:'',url:'',fut:r.fut,fake:true}))}
+ if(!mine())play();else document.body.classList.remove('intro');
  keycaps(keys(),[0,0]);look();render(0,.1,true);requestAnimationFrame(m=>{prev=m;loop(m)})}
 window.field={drive(sec,steps=1,dt=.033){manual=true;for(let i=0;i<steps;i++){prev=0;frame(dt*1000)}},coins:()=>coins,job:()=>job,me:()=>me,line:()=>line,soon(){auto=0},resume(){manual=false;requestAnimationFrame(m=>{prev=m;loop(m)})}};
 Promise.race([Promise.all(['20px Rationale','700 20px Rationale','20px Silkscreen','700 20px Silkscreen'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]).then(boot,boot)}
