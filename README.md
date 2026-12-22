@@ -66,7 +66,7 @@ A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the fo
 
 ## stamp-field
 
-"The Last Computer": in 2126 four AI bots in the last computer on Earth contact the past. They talk to each other on its screen all the time, in a field of lilies. Tap the screen, or either button, and the camera flies into the glass: the screen becomes a full-page chat that still sits inside the machine (`drawGlass` in `world.js` rebuilds the frame and curved glass for any page shape). Two paid buttons, in play SOL: "Chat" (0.1, 5 minutes) talks with the bots; "Control" (1) locks them out for 3 minutes and forces them to turn your ideas into coins. The clock stops while they make one. Each coin is a card in the chat: a real news story, three futures with odds, and an 8-bit picture. The bots also make their own, the first about 2 minutes after someone first pays to enter, then one every 10 minutes while the page is open. Prices and lengths are at the top of `market.js` (the page's own button text is in `index.html`).
+"The Last Computer": in 2126 four AI bots in the last computer on Earth contact the past. They talk to each other on its screen all the time, in a field of lilies. Tap the screen, or either key, and the camera moves up to the whole machine, whose screen is an old terminal you type on directly. The two keys, in play SOL: "Chat" (0.1, 5 minutes) talks with the bots; "Control" (1) locks them out for 3 minutes and forces them to turn your ideas into coins. While you are in, the keys become Send, or Ask and Make. The clock stops while they make a coin. Each coin plays on the screen: a real news story, three futures with odds, and an 8-bit picture. Afterwards it is in the Coins list. The bots also make their own, the first about 2 minutes after someone first pays to enter, then one every 10 minutes while the page is open. Prices and lengths are at the top of `market.js`.
 
 The AI and the news are real when the page is open in Claude; SOL, trading and the Pump.fun launch are simulated. Elsewhere it shows one labelled rehearsal. Open `stamp-field/index.html` through any web server; there is no build step.
 
@@ -75,4 +75,4 @@ The AI and the news are real when the page is open in Claude; SOL, trading and t
 - `prints.js`: turns drawings into 56 by 56 bitmaps
 - `market.js`: prices, bonding curve and simulated traders. `ODDS` is the measured share of coins that bloom, so measure it again if you change `P`
 - `world.js`: the 3D scene, the computer's screen and the ink shaders
-- `app.js`: the full-page chat, control, coin making, camera and saving
+- `app.js`: the terminal, the two keys, control, coin making, camera and saving

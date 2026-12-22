@@ -18,29 +18,9 @@ header{position:fixed;inset:0 0 auto;display:flex;align-items:center;padding:8px
 #wallet{color:var(--lime)}
 h2{font-weight:400;line-height:1;margin:0}
 .over{position:fixed;left:0;top:0;padding:0;min-height:0;touch-action:none;border-radius:10px;-webkit-tap-highlight-color:transparent}body.busy .over{visibility:hidden}
-/* inside the glass: the whole page is the computer's screen */
-#term{position:fixed;left:0;right:0;top:0;height:100%;z-index:2;display:grid;grid-template-rows:auto 1fr auto auto;color:#04190f;background:#5c9c7c;padding:calc(var(--t,30px) + 6px) var(--x,30px) calc(var(--b,36px) + 4px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
-body.term #term{opacity:1;visibility:visible;transition:opacity .35s .3s}
-#term>*{position:relative;width:100%;max-width:760px;margin:0 auto;padding-left:16px;padding-right:16px}
-#term>#glass{position:absolute;inset:0;width:100%;height:100%;max-width:none;padding:0}
-/* the tube: scan lines and a slow roll over everything on the glass */
-#term::before,#term::after{content:"";position:absolute;z-index:1;left:var(--x);right:var(--x);top:var(--t);bottom:var(--b);border-radius:var(--r);pointer-events:none}
-#term::before{background:repeating-linear-gradient(#04190f1f 0 1px,#04190f00 1px 3px);box-shadow:inset 0 0 26px #04190f40}
-#term::after{background:linear-gradient(#eaffea00,#eaffea17 50%,#eaffea00) 0 0/100% 34% no-repeat;animation:roll 7s linear infinite}
-@keyframes roll{from{background-position:0 -60%}to{background-position:0 160%}}
-#log,.bar,#ask{text-shadow:0 0 5px #04190f40}
-#term :focus-visible{outline-color:#04190f}
-.bar{display:flex;align-items:center;border-bottom:2px solid #04190f;min-height:54px}h1{font:700 19px/1 Silkscreen,monospace;margin:0 auto 0 0;white-space:nowrap}#leave{margin-right:-14px;text-decoration:underline;text-underline-offset:4px}#bal{white-space:nowrap}
-#log{overflow:auto;overscroll-behavior:contain;padding-top:18px;padding-bottom:8px;outline-offset:-2px;font-size:22px;line-height:1.22}
-.m{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;margin:0 0 16px;max-width:600px}.m img{width:40px;height:40px;image-rendering:pixelated;grid-row:1/3}.m b{font:700 13px/1.3 Silkscreen,monospace}.m p{margin:0;overflow-wrap:anywhere}
-.m.me{display:block;width:fit-content;max-width:82%;margin-left:auto;background:#04190f;color:#d8fbdc;padding:9px 14px}.m.sys{display:block;margin-left:52px;color:#0d3a27;font-size:19px}
-.card{margin:0 0 18px 52px;max-width:460px;border:2px solid #04190f;padding:12px 14px}.card h3{font:700 13px/1.3 Silkscreen,monospace;margin:0 0 6px}.card p{margin:0 0 10px}.card a{color:inherit}.card .fu,.card .top1,.card .top1 b{color:inherit}.card .fu i,.card .top1 i{background:#04190f}.card button{display:grid;grid-template-columns:1fr auto;width:100%;padding:0;text-align:left;font-size:24px;align-items:end}.card canvas{grid-column:1/-1;width:100%;display:block;margin:4px 0 6px;aspect-ratio:1}.card small{font-size:19px}
-#typing{height:30px;font-size:19px;color:#0d3a27}
-#ask{padding-bottom:12px}.say{display:flex;gap:8px}#idea{flex:1;height:56px;font-size:22px;background:#d3f5d8;border:2px solid #04190f;border-radius:28px;padding:0 20px;color:#04190f;}#term #idea:focus{outline:1px solid #04190f;outline-offset:0}#idea::placeholder{color:#2c6148;opacity:1}
-.green,.plain{border-radius:28px;height:56px;padding:0 20px;white-space:nowrap}.green{background:#1fe065}.green:hover{background:#4bf085}.plain{background:#d3f5d8}.plain:hover{background:#eafdeb}#ask i{font-style:normal;opacity:.75;margin-left:4px}#ask button:disabled{opacity:.5;cursor:default}
-.buy{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:24px}
-#term:not([data-m=watch]) .buy,#term[data-m=watch] .say,#term:not([data-m=control]) #order{display:none}
-@media(max-width:560px){h1{font-size:17px}#term:not([data-m=watch]) #bal{display:none}.m,.card{margin-left:0}.say{gap:6px}#idea{padding:0 16px;font-size:20px}.say button{padding:0 14px}}
+#ask{position:fixed;left:12%;top:120px;margin:0;pointer-events:none}#idea{width:200px;height:30px;font-size:16px;opacity:.01;border:0;padding:0;background:none;color:transparent;caret-color:transparent;outline:0}
+#log{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body:not(.term) #leave,body.term #logo,body.term #rules{display:none}#leave{margin-right:auto;padding-left:0}
 .sig{margin-bottom:12px}.sig p{margin:0 0 10px}.sig a{color:var(--lime)}.fu{display:grid;grid-template-columns:52px 1fr;gap:8px;margin-bottom:7px;line-height:1.15;color:var(--soft)}.fu b{font-weight:400;font-size:22px}.fu i{display:block;height:5px;background:var(--soft);margin-top:4px}.top1{color:var(--pale)}.top1 b{color:var(--lime);font-size:27px}.top1 i{background:var(--lime);height:8px}
 #view>p{margin:0 0 12px}
 #panel li b{font-weight:400;color:var(--lime)}[hidden]{display:none!important}
@@ -54,20 +34,14 @@ body.term #term{opacity:1;visibility:visible;transition:opacity .35s .3s}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px}.gal button{padding:0;text-align:left;display:grid;grid-template-columns:1fr auto;line-height:1.2}.gal canvas,#big{grid-column:1/-1;width:100%;height:auto;display:block;margin-bottom:5px}#big{margin-bottom:12px}.gal small{font-size:17px;color:var(--soft)}.gal .up{color:var(--lime)}.gal .down{color:#ff9d7a}.sum{font-size:56px;line-height:1;color:var(--lime)}
 #panel ul{margin:0;padding:0;list-style:none}#panel li{padding:9px 0;border-top:1px solid var(--line)}
 @media(min-width:760px){header{padding:14px 22px 18px 36px}#panel{left:auto;right:24px;bottom:24px;width:390px;max-height:calc(100% - 110px);border:1.5px solid var(--line);transform:translateX(110%)}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}#term::after{animation:none;content:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <canvas id="gl" tabindex="0" aria-label="The last computer, in a dead field under a broken moon, with a ruined city behind it. The bots talk to each other on its screen. Drag to look around."></canvas>
-<header><button id="logo">2126</button><button id="list">Coins</button><button id="rules">Story</button><button id="wallet">10.00 play SOL</button></header>
-<button id="tap" class="over" aria-label="Open the screen and read what the bots are saying"></button>
-<button id="b1" class="over" data-buy="chat" aria-label="Chat with the bots for 5 minutes, 0.1 play SOL"></button>
-<button id="b2" class="over" data-buy="control" aria-label="Take control for 3 minutes, 1 play SOL"></button>
-<main id="term" aria-label="The computer’s screen">
-<canvas id="glass" aria-hidden="true"></canvas>
-<div class="bar"><h1 id="mode">Watching</h1><button id="bal"></button><button id="leave">Leave</button></div>
-<div id="log" role="log" aria-label="Conversation" tabindex="0"></div>
-<div id="typing" aria-hidden="true"></div>
-<form id="ask"><div class="buy"><button type="button" class="plain" data-buy="chat" aria-label="Chat with the bots for 5 minutes, 0.1 play SOL">Chat <i>◎0.1</i></button><button type="button" class="green" data-buy="control" aria-label="Take control for 3 minutes, 1 play SOL">Control <i>◎1</i></button></div>
-<div class="say"><input id="idea" maxlength="160" autocomplete="off" enterkeyhint="send"><button id="send" class="green">Send</button><button id="order" type="button" class="plain">Ask</button></div></form></main>
+<header><button id="leave">Leave</button><button id="logo">2126</button><button id="list">Coins</button><button id="rules">Story</button><button id="wallet">10.00 play SOL</button></header>
+<button id="tap" class="over" aria-label="Go up to the screen"></button>
+<button id="b1" class="over"></button><button id="b2" class="over"></button>
+<form id="ask"><input id="idea" maxlength="160" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" aria-label="Type on the computer’s screen"></form>
+<div id="log" role="log" aria-label="Conversation"></div>
 <div id="panel" role="dialog" aria-labelledby="ph"><div id="view"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="prints.js"></script><script src="market.js"></script><script src="bots.js"></script><script src="ai.js"></script><script src="world.js"></script><script src="app.js"></script>
