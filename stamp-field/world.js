@@ -289,6 +289,7 @@ let rig,rigScreen,rigPlate;function drawGlass(to,w,h){const was=quality;quality=
  outside.visible=false;rig.visible=true;smooth.uniforms.ash.value=0;const d=6+1.3*f;camera.clearViewOffset();camera.fov=FV;camera.position.set(0,300,d);camera.rotation.set(0,0,0);camera.updateProjectionMatrix();camera.updateMatrixWorld();
  R.setRenderTarget(rt);R.clear();R.render(scene,camera);glow();R.setRenderTarget(rt2);R.render(qs,qc);R.setRenderTarget(null);R.render(fs,qc);
  const p=gl.width/W;to.width=Math.round(w*p);to.height=Math.round(h*p);to.getContext('2d').drawImage(gl,(W-w)/2*p,(H-h)/2*p,w*p,h*p,0,0,to.width,to.height);outside.visible=true;rig.visible=false;smooth.uniforms.ash.value=.22;quality=was;if(was!=1)resize();
- return{x:(m+.22)*S,t:(m+.22)*S,b:(mb+.22)*S,r:.3*S}}
+ const z=6/(6+.28*f),e=(half,v)=>half-(half-(v+.235)*S)*z; // the glass lies deeper than the plate, so it looks a little smaller
+ return{x:e(w/2,m),t:e(h/2,m),b:e(h/2,mb),r:.27*S}}
 // where a flat piece of the machine sits on the page, so real buttons can lie over it
 const tv=V(0,0,0);function place(x0,x1,y0,y1,z){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const x of[x0,x1])for(const y of[y0,y1]){machine.localToWorld(tv.set(x,y,z)).project(camera);const X=(tv.x+1)/2*W,Y=(1-tv.y)/2*H;a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);d=Math.max(d,Y)}return[a,c,b-a,d-c]}

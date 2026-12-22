@@ -75,5 +75,5 @@ The AI and the news are real when the page is open in Claude; SOL, trading and t
 - `prints.js`: turns drawings into 56 by 56 bitmaps
 - `market.js`: prices, bonding curve and simulated traders. `ODDS` is the measured share of coins that bloom, so measure it again if you change `P`
 - `world.js`: the 3D scene, the computer's screen and the ink shaders
-- `os.js`: the desktop itself: icons, windows and the bar of open windows
+- `os.js`: the desktop itself: icons, windows and the bar of open windows (press a window's own name to put it away)
 - `app.js`: what is on the desktop, chat, control, coin making, camera and saving

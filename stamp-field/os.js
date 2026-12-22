@@ -14,19 +14,23 @@ const ICON=(()=>{const P='#e6fbe6',I='#04190f',G='#1fe065',D={
  const F={MOTHER:'.########.#........##.##..##.##........##.##..##.##..##..##.#........#.########....####...##########',BISCUIT:'..######...########.##########.########..#.####.#..########..##.##.##..###..###..########..########.',AUDIT:'########..#......#..#.####.#..#......#..########..#.#..#.#..########..#.#..#.#..########............',NULL:'##..####.##.....#..#..#....#.##..#......#..##.##.........#..#..#.#..##...#....#..#..#..#.#.###..##.#'};
  for(const k in F){const c=canvas(12),x=c.getContext('2d');x.fillStyle=P;x.fillRect(0,0,12,12);x.fillStyle=I;[...F[k]].forEach((q,i)=>q=='#'&&x.fillRect(1+i%10,1+(i/10|0),1,1));o[k]=c.toDataURL()}return o})();
 
-const OS=(()=>{const $=s=>document.querySelector(s),desk=$('#desk'),tasks=$('#tasks'),wins=new Map,el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};let z=1,n=0;
- const wide=()=>innerWidth>=760,top=()=>[...wins.values()].sort((a,b)=>b.z-a.z)[0];
- function front(id){const w=wins.get(id);if(!w)return;w.z=++z;w.el.style.zIndex=z;for(const q of wins.values()){q.el.classList.toggle('front',q==w);q.task.setAttribute('aria-pressed',q==w)}}
- function close(id){const w=wins.get(id);if(!w)return;w.end&&w.end();w.el.remove();w.task.remove();wins.delete(id);const t=top();if(t)front(t.id);OS.onchange&&OS.onchange()}
+const OS=(()=>{const $=s=>document.querySelector(s),desk=$('#desk'),tasks=$('#tasks'),wins=new Map,el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e};let z=1;
+ const wide=()=>innerWidth>=760,top=()=>[...wins.values()].filter(w=>!w.el.hidden).sort((a,b)=>b.z-a.z)[0];
+ function front(id){const w=wins.get(id);if(!w)return;w.el.hidden=false;w.z=++z;w.el.style.zIndex=z;for(const q of wins.values()){q.el.classList.toggle('front',q==w);q.task.setAttribute('aria-pressed',q==w)}tasks.scrollTo({left:w.task.offsetLeft-tasks.offsetLeft-40})}
+ // pressing the open window's own name puts it away, like on any desktop
+ function hide(id){const w=wins.get(id),t=(w.el.hidden=true,w.el.classList.remove('front'),w.task.setAttribute('aria-pressed',false),top());if(t)front(t.id)}
+ function close(id){const w=wins.get(id);if(!w)return;w.end&&w.end();w.el.remove();w.task.remove();wins.delete(id);const t=top();if(t)front(t.id);if(w.from?.isConnected&&w.from.offsetParent)w.from.focus({preventScroll:true})}
  function place(w,x,y){const mx=Math.max(0,desk.clientWidth-w.el.offsetWidth),my=Math.max(0,desk.clientHeight-w.el.offsetHeight);w.x=Math.max(0,Math.min(mx,x));w.y=Math.max(0,Math.min(my,y));w.el.style.left=w.x+'px';w.el.style.top=w.y+'px'}
  // build(body) fills the window; at 'right' it sits beside the icons at full height
- function open(id,title,build,{width=440,right=false,end}={}){if(wins.has(id)){front(id);return wins.get(id)}
-  const w={id,build,end,z:0,el:el('section','win'+(right?' tall':'')),task:el('button','',title)};w.el.setAttribute('role','dialog');w.el.setAttribute('aria-label',title);w.el.style.width=width+'px';
+ function open(id,title,build,{width=440,right=false,small=false,end}={}){if(wins.has(id)){front(id);return wins.get(id)}
+  const w={id,build,end,z:0,el:el('section','win'+(right?' tall':'')+(small?' small':'')),task:el('button','',title)};w.from=document.activeElement;w.el.tabIndex=-1;w.el.setAttribute('role','dialog');w.el.setAttribute('aria-label',title);(w.size=()=>{w.el.style.width=(wide()?Math.min(width,Math.max(300,desk.clientWidth-(right?212:224))):width)+'px'})();
   const bar=el('div','tb'),x=el('button','shut');w.title=el('b','',title);x.setAttribute('aria-label','Close '+title);x.type='button';bar.append(w.title,x);w.body=el('div','body');w.el.append(bar,w.body);desk.append(w.el);tasks.append(w.task);wins.set(id,w);build(w.body);
-  x.onclick=()=>close(id);w.task.onclick=()=>front(id);w.el.addEventListener('pointerdown',()=>front(id),true);
+  x.onclick=()=>close(id);w.task.onclick=()=>top()==w?hide(id):front(id);w.el.addEventListener('pointerdown',()=>front(id),true);
   let d=null;bar.onpointerdown=e=>{if(!wide()||e.target==x)return;d=[e.clientX-w.x,e.clientY-w.y];bar.setPointerCapture(e.pointerId)};bar.onpointermove=e=>{if(d)place(w,e.clientX-d[0],e.clientY-d[1])};bar.onpointerup=bar.onpointercancel=()=>d=null;
-  if(right)place(w,1e5,0);else{const k=n++%6;place(w,230+k*34,14+k*30)}front(id);OS.onchange&&OS.onchange();return w}
+  if(right)place(w,1e5,0);else{ // in the free space between the icons and the chat, each a step lower than the last
+   const L=216,c=wins.get('chat'),r=c&&!c.el.hidden?c.x:desk.clientWidth,k=([...wins.values()].filter(q=>q!=w&&!q.el.classList.contains('tall')).length)%5,free=(r-L-w.el.offsetWidth)/2;place(w,L+Math.max(8,free)+k*26,Math.min(60,Math.max(8,(desk.clientHeight-w.el.offsetHeight)/3))+k*30)}
+  front(id);w.el.focus({preventScroll:true});return w}
  const refresh=id=>{const w=wins.get(id);if(w){const s=w.body.scrollTop;w.body.textContent='';w.build(w.body);w.body.scrollTop=s}};
  function icons(to,list){const g=el('div','icons');for(const[src,name,act,sub]of list){const b=el('button','file');b.type='button';if(typeof src=='string'){const i=el('img');i.src=src;i.alt='';b.append(i)}else b.append(src);b.append(el('span','',name));if(sub){const s=el('small',sub[1]||'',sub[0]);if(sub[2])s.dataset.pct=sub[2];b.append(s)}b.onclick=act;g.append(b)}to.append(g);return g}
- addEventListener('resize',()=>wins.forEach(w=>place(w,w.el.classList.contains('tall')?1e5:w.x,w.y)));
- return{open,close,front,refresh,icons,el,top:()=>top()?.id,has:id=>wins.has(id),title:(id,t)=>{const w=wins.get(id);if(w&&w.title.textContent!=t){w.title.textContent=t;w.task.textContent=t}},each:f=>wins.forEach(f)}})();
+ const fit=()=>wins.forEach(w=>{w.size();place(w,w.el.classList.contains('tall')?1e5:w.x,w.y)}); // whenever the glass changes size
+ return{fit,open,close,front,refresh,icons,el,top:()=>top()?.id,has:id=>wins.has(id),seen:id=>!!wins.get(id)&&!wins.get(id).el.hidden}})();
