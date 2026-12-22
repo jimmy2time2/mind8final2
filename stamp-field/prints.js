@@ -69,18 +69,20 @@ const EARLIER=[
 EARLIER.forEach(e=>SUBJECTS.push({...e,ops:[...e.s.map(p=>['s',p]),...e.h.map(p=>['h',p]),...e.d.map(p=>['d',p])]}));
 const MEMES=6;
 // the signal only carries 56 by 56 dots, each one on or off, so every drawing is squeezed into that
+// A drawing becomes 56 by 56 dots in the four colours the computer's screen can make: 1 ink, 2 light, 3 shade, 4 glow. 0 is bare glass.
 const PX=56,maskC=[document.createElement('canvas')];function pixels(ops){const m=maskC[0];if(m.width!=PX)m.width=m.height=PX;const y=maskC[1]=maskC[1]||m.getContext('2d',{willReadFrequently:true}),g=new Uint8Array(PX*PX),z=PX/100;y.lineJoin=y.lineCap='round';
   const hit=(f,t)=>{y.setTransform(1,0,0,1,0,0);y.clearRect(0,0,PX,PX);y.setTransform(z,0,0,z,0,0);f();const d=y.getImageData(0,0,PX,PX).data,o=[];for(let i=0;i<g.length;i++)if(d[i*4+3]>t)o.push(i);return o};
-  for(const[k,q]of ops){if(k=='t')continue;const P=new Path2D(q);if(k!='d')for(const i of hit(()=>y.fill(P),k=='k'?90:127)){if(k=='k')g[i]=1;else if(k=='h'){if((i%PX+(i/PX|0))%2)g[i]=1}else g[i]=0}
-   if(k=='s'||k=='d')for(const i of hit(()=>{y.lineWidth=k=='s'?2:1.7;y.stroke(P)},112))g[i]=1}return g}
-function drawPrint(c,k,L){ // L: which layers to draw; missing L draws all
-  const s=typeof k=='object'?k:SUBJECTS[k],x=c.getContext('2d'),z=c.width/100,A=!L;L=L||{};
-  x.setTransform(z,0,0,z,0,0);x.clearRect(0,0,100,100);x.lineJoin=x.lineCap='round';x.strokeStyle=x.fillStyle=INK;
-  const base=()=>x.setTransform(z,0,0,z,0,0);
-  if(A||L.paper){x.fillStyle=PAPER;x.fillRect(0,0,100,100);x.fillStyle=INK;x.globalAlpha=.13;x.lineWidth=.15;x.beginPath();for(let i=10;i<=90;i+=5){x.moveTo(i,10);x.lineTo(i,90);x.moveTo(10,i);x.lineTo(90,i)}x.stroke();x.globalAlpha=1}
-  const G=pixels(s.ops),X=i=>Math.round((13+i*74/PX)*z),Y=i=>Math.round((10.6+i*73/PX)*z);
-  if(A||L.line){x.setTransform(1,0,0,1,0,0);x.fillStyle=INK;for(let v=0;v<PX;v++)for(let u=0;u<PX;u++)if(G[v*PX+u])x.fillRect(X(u),Y(v),X(u+1)-X(u),Y(v+1)-Y(v));base()}
-  if(A||L.border){x.lineWidth=.9;x.strokeRect(8,8,84,84);x.lineWidth=.35;x.strokeRect(9.8,9.8,80.4,80.4);x.fillRect(9.8,84.4,80.4,.35);x.font='3.5px Silkscreen,monospace';x.fillText(s.name,12,88.6);x.textAlign='right';x.fillText(s.note,88,88.6);x.textAlign='left'}
-  if(A||L.marks){x.lineWidth=.4;for(const[a,b]of[[4.5,4.5],[95.5,4.5],[4.5,95.5],[95.5,95.5]]){x.beginPath();x.arc(a,b,1.7,0,7);x.moveTo(a-3,b);x.lineTo(a+3,b);x.moveTo(a,b-3);x.lineTo(a,b+3);x.stroke()}for(let i=0;i<4;i++)x.fillRect(42+i*4.3,94,3,2.4-i*.5)}
-  return c}
+  for(const[k,q]of ops){if(k=='t')continue;const P=new Path2D(q);if(k!='d')for(const i of hit(()=>y.fill(P),k=='k'?90:127))g[i]={k:1,h:3,g:4}[k]||2;
+   if(k=='s'||k=='d')for(const i of hit(()=>{y.lineWidth=k=='s'?2.4:1.9;y.stroke(P)},112))g[i]=1}return g}
+// just the dots, for the glass of the 3D machine: it only knows ink, so shade is every other dot and glow is one in four
+function drawDots(c,ops,x0,y0,w){const x=c.getContext('2d'),G=pixels(ops),z=w/PX,X=i=>Math.round(x0+i*z),Y=i=>Math.round(y0+i*z);x.fillStyle='#000';for(let v=0;v<PX;v++)for(let u=0;u<PX;u++){const q=G[v*PX+u];if(q==1||q==3&&(u+v)%2||q==4&&u%2&&v%2){x.fillRect(X(u),Y(v),X(u+1)-X(u),Y(v+1)-Y(v))}}}
+// The coin: a photo of the last computer with the drawing on its screen. FRAME is the real machine, rendered once by world.js
+let FRAME=null;const setFrame=i=>FRAME=i,GLASS=[.5,.494,.352],TONE=['','#04190f','#f1fff0','#5cae86','#dbff45'];
+function drawPrint(c,s){const x=c.getContext('2d'),W=c.width,G=pixels(s.ops),[cx,cy,R]=GLASS;x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.fillStyle='#a9dcb8';x.fillRect(0,0,W,W);if(FRAME)x.drawImage(FRAME,0,0,W,W);
+ // the glass bulges, so straight rows bend a little towards the edges
+ const at=(u,v)=>{const a=u/PX*2-1,b=v/PX*2-1;return[(cx+R*a*(1-.045*b*b))*W,(cy+R*b*(1-.045*a*a))*W]};
+ for(let q=1;q<5;q++){x.fillStyle=TONE[q];if(q==4){x.shadowColor='#dbff45';x.shadowBlur=W*.03}x.beginPath();for(let v=0;v<PX;v++)for(let u=0;u<PX;u++)if(G[v*PX+u]==q){let e=u+1;while(e<PX&&G[v*PX+e]==q)e++;const n=[];for(let i=u;i<=e;i++)n.push(at(i,v));for(let i=e;i>=u;i--)n.push(at(i,v+1.06));n.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();u=e-1}x.fill();x.shadowBlur=0;x.shadowColor='#0000'}
+ // scan lines, and the light on the glass in front of it all
+ const L=(cx-R)*W-W*.016,T=(cy-R)*W-W*.012,Q=(R*2+.032)*W;x.save();x.beginPath();x.roundRect(L,T,Q,Q,W*.075);x.clip();if(W>=300){x.fillStyle='rgba(4,25,15,.09)';const h=Q/112;for(let i=0;i<112;i+=2)x.fillRect(L,T+i*h,Q,h)}
+ const g=x.createLinearGradient(L+Q,T,L+Q*.45,T+Q*.55);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(.32,'rgba(255,255,255,.1)');g.addColorStop(.34,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(L,T,Q,Q);x.restore();return c}
 const canvas=(w,h=w)=>Object.assign(document.createElement('canvas'),{width:w,height:h});

@@ -168,7 +168,7 @@ let rowsN=0;function screenChat(lines,o){const x=scrX(),S=o.size,lh=Math.round(S
  if(T){x.font=B;T.forEach((s,i)=>{x.fillText(s,X,y);if(i==T.length-1&&o.cur)x.fillRect(X+x.measureText(s+(s=='>'?' ':'')).width+S*.12,y-S*.72,S*.55,S*.78);y+=lh})}
  scrT.needsUpdate=true}
 // the drawing in progress, with the coin's name beside it
-const tmpC=canvas(900);function screenArt(pic,name,tick,foot){const x=scrX();if(pic.im)x.drawImage(pic.im,105,120,470,470);else{drawPrint(tmpC,{ops:pic.ops},{hatch:1,line:1});x.drawImage(tmpC,95,99,711,662,90,110,520,484)}x.font=mono(40,'700');const l=wrap(name||'',9).slice(0,3);l.forEach((t,i)=>x.fillText(t,635,215+i*58));x.font=mono(38);if(tick)x.fillText('$'+tick,635,225+l.length*58);x.font=mono(30);wrap(foot,12).forEach((t,i)=>x.fillText(t,635,520+i*44));scrT.needsUpdate=true}
+function screenArt(pic,name,tick,foot){const x=scrX();if(pic.im)x.drawImage(pic.im,105,120,470,470);else{drawDots(scrC,pic.ops,95,95,530)}x.font=mono(40,'700');const l=wrap(name||'',9).slice(0,3);l.forEach((t,i)=>x.fillText(t,635,215+i*58));x.font=mono(38);if(tick)x.fillText('$'+tick,635,225+l.length*58);x.font=mono(30);wrap(foot,12).forEach((t,i)=>x.fillText(t,635,520+i*44));scrT.needsUpdate=true}
 screenText('','');
 // two plain rounded keys: a word, then its price beside the Solana sign
 function button(word,price,x0,x1,y0,y1,lime){const w=(x1-x0)/300,h=(y1-y0)/300,W=1536,H=Math.round(W*h/w),u=W/w,c=canvas(W,H),g=c.getContext('2d'),big=`700 ${.17*u}px Rationale`,small=`${.15*u}px Rationale`;
