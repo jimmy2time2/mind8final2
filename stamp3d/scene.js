@@ -153,7 +153,7 @@ function button(label,x0,x1,y0,y1,act){const w=(x1-x0)/300,h=(y1-y0)/300,W=2048,
 let btnGen,btnMint;
 mesh([rim(.1,.36,.045,.016,1.3,.014,px(309),py(872),.9),cap(outline(.07,.33,.034,0,px(309),py(872)),1.303,1)],ink({tone:.03}),0,machine);
 const coin=new T3.Group();coin.position.set(px(307),py(884),1.42);machine.add(coin);
-{const o=[];for(let i=0;i<NO;i++)o.push([.16*Math.cos(i/NO*2*PI),.16*Math.sin(i/NO*2*PI)]);const o2=o.map(p=>p.map(v=>v*.78));const f=[1,-1].flatMap(s=>[strip([[o,s*.022],[o2,s*.022]],1.1),strip([[o2,s*.022],[o2,s*.012]],.6),cap(o2,s*.012,.9)]);const m=mesh([strip([[o,-.022],[o,.022]],.8),part((a,b)=>{const k=1+.012*(Math.round(a*192)%2),t=a*2*PI;return[.1605*k*Math.cos(t),.1605*k*Math.sin(t),mix(-.016,.016,b),a,b,Math.round(a*192)%2?1.05:.6]},192,1,true),...f],ink({tone:.95}),0,coin);m.rotation.y=PI/2}
+{const o=[];for(let i=0;i<NO;i++)o.push([.16*Math.cos(i/NO*2*PI),.16*Math.sin(i/NO*2*PI)]);const o2=o.map(p=>p.map(v=>v*.78));const f=[1,-1].flatMap(s=>[strip([[o,s*.022],[o2,s*.022]],1.1),strip([[o2,s*.022],[o2,s*.012]],.6),cap(o2,s*.012,.9)]);const m=mesh([strip([[o,-.022],[o,.022]],.8),part((a,b)=>{const k=1+.012*(Math.round(a*192)%2),t=a*2*PI;return[.1605*k*Math.cos(t),.1605*k*Math.sin(t),mix(-.016,.016,b),a,b,Math.round(a*192)%2?1.05:.6]},192,1,true),...f],ink({tone:.95}),0,coin);m.rotation.y=PI/2;HIT.push([m,'try'])}
 
 /* ---------- stickers: die-cut, slightly thick ---------- */
 {const face='M42 46v6M58 46v6M42 60Q50 69 58 60',star='M50 10L62 36L90 39L69 58L76 87L50 71L24 87L31 58L10 39L38 36Z';
@@ -279,18 +279,23 @@ const OFF=-72,KEYS=[[0,0,1.95,8.3,0,1.72,1.3],[3,0,2.05,5.5,0,1.0,1.3],[4.1,0,1.
 const camv=Array(6);
 function pathAt(t){t=Math.min(11,Math.max(0,t));let i=0;while(i<KEYS.length-2&&t>KEYS[i+1][0])i++;const a=KEYS[i],b=KEYS[i+1],p=KEYS[i-1]||a,n=KEYS[i+2]||b,h=b[0]-a[0],s=(t-a[0])/h,s2=s*s,s3=s2*s;
  for(let k=1;k<7;k++){const d1=(b[k]-a[k])/h,d0=p===a?0:(a[k]-p[k])/(a[0]-p[0]),d2=n===b?0:(n[k]-b[k])/(n[0]-b[0]),lim=(x,y)=>x*y<=0?0:2*x*y/(x+y),m0=lim(d0,d1)*h,m1=lim(d1,d2)*h;camv[k-1]=(2*s3-3*s2+1)*a[k]+(s3-2*s2+s)*m0+(3*s2-2*s3)*b[k]+(s3-s2)*m1}return camv}
+const COIN=1.5; // seconds from pressing Generate to the coin being swallowed; drawing starts then
 let sample=null; // {k, s: start time}
 const tagEls=L5.map(([,n])=>{const e=document.createElement('div');e.className='tag';e.textContent=n;gl.parentElement.append(e);return e}),pv=V(0,0,0);
 function render(t,time,mx=0,my=0){U.time.value=time;const deep0=t>5.52;
- const c=pathAt(t);camera.position.set(c[0]+mx*.12,c[1]-my*.06,c[2]);camera.lookAt(c[3],c[4],c[5]);
+ const c=pathAt(t),e=sample?time-sample.s:99;
+ // lean in to watch the coin go into its slot, then back out
+ if(U.sway.value&&(t<.5||t>10.5)){const k=ss(0,.55,e)*(1-ss(1.35,2.1,e)),o=t>9?OFF:0;[-.6,1.62,4.1+o,-.62,.86,1.3+o].forEach((v,i)=>c[i]=mix(c[i],v,k))}
+camera.position.set(c[0]+mx*.12,c[1]-my*.06,c[2]);camera.lookAt(c[3],c[4],c[5]);
  camera.fov=fov*(1+.24*ss(7.7,8.12,t)*(1-ss(8.5,8.9,t)));camera.updateProjectionMatrix();camera.updateMatrixWorld();
  const z=c[2],deep=deep0&&z<4&&z>END-.2;
  inside.visible=t>5&&z>END-1.2;outside.visible=z>.55||z<-14;outside.position.z=z<-14?OFF:0;
  U.dissolve.value=t<8?ss(5.42,5.72,t):0;machine.getObjectByName('back').visible=!U.dissolve.value;U.clip.value=z<-14?END-.4:1e3;
- coin.position.z=mix(1.42,1.2,ss(3.15,3.6,t)*(1-ss(8,9,t)))+.0;coin.rotation.x=t*4;coin.visible=coin.position.z>1.215;
- let pr3=ss(3.7,3.9,t)*(1-ss(4,4.2,t)),pr4=0,e=sample?time-sample.s:9;if(e<.5)pr3=Math.max(pr3,Math.sin(e*2*PI));
+ {const k=Math.max(ss(3.15,3.6,t)*(1-ss(8,9,t)),e<COIN+3.9?ss(.6,1.25,e):0),back=ss(COIN+3.9,COIN+4.5,e); // a fresh coin drops into place after the print
+ coin.position.z=mix(1.42,1.12,k);coin.position.y=py(884)+(sample?.45*(1-back)*(e>=COIN+3.9?1:0):0);coin.rotation.x=t*4-k*5;coin.visible=k<.98}
+ let pr3=ss(3.7,3.9,t)*(1-ss(4,4.2,t)),pr4=0;if(e>=0&&e<.4)pr3=Math.max(pr3,Math.sin(e/.4*PI));
  if(btnGen){btnGen.position.z=1.36-.07*pr3;btnMint.position.z=1.36-.07*pr4}
- fresh.visible=!!sample&&e>1.6;if(fresh.visible){fresh.material.uniforms.map.value=printTex[sample.k];const a=ss(1.6,3,e),b=ss(2.9,4.1,e);fresh.position.set(0,mix(.47,1.85,b),mix(.55,2.1,a)+b*.6);fresh.rotation.x=mix(-PI/2,0,b)+.04*Math.sin(time*1.4)*b;fresh.rotation.y=.12*Math.sin(time*.9)*b}
+ const f=e-COIN;fresh.visible=!!sample&&f>1.6;if(fresh.visible){fresh.material.uniforms.map.value=printTex[sample.k];const a=ss(1.6,3,f),b=ss(2.9,4.1,f);fresh.position.set(0,mix(.47,1.85,b),mix(.55,2.1,a)+b*.6);fresh.rotation.x=mix(-PI/2,0,b)+.04*Math.sin(time*1.4)*b;fresh.rotation.y=.12*Math.sin(time*.9)*b}
  PRINTS.forEach((g,k)=>{g.rotation.z=.025*Math.sin(time*.9+k*2)*U.sway.value});
  for(const[m,s,rx]of spin)rx?m.rotation.x=t*s*5:m.rotation.z=t*s*3+time*.15*s*U.sway.value;
  cards.forEach((m,k)=>{const a=k*2.4+(t-6)*1.5,r=1.55+.4*(k%3);m.position.set(Math.cos(a)*r,Math.sin(a)*r*.86,-5.6-k*.55);m.rotation.set(-Math.sin(a)*.25,-Math.cos(a)*.45,.15*Math.sin(a*2))});lens.rotation.z=(t-6.4)*.8;
