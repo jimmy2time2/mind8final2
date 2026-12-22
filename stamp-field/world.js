@@ -6,7 +6,7 @@ const canvasTex=(c,wrap)=>{const t=new T3.CanvasTexture(c);t.anisotropy=16;if(wr
 
 /* ---------- material ---------- */
 function ink(o={}){
-  const d={};for(const k of['SWAY','GRASS','GROUND','SCREEN','PAPER','CUT','REVEAL','INSIDE','PERF','BELT','FLAT','LILY','LAMP','GREEN'])if(o[k])d[k]=1;if(o.map)d.MAP=1;
+  const d={};for(const k of['SWAY','GRASS','GROUND','SCREEN','PAPER','CUT','REVEAL','INSIDE','PERF','BELT','FLAT','LILY','LAMP','GREEN','PAGE'])if(o[k])d[k]=1;if(o.map)d.MAP=1;
   return new T3.ShaderMaterial({defines:d,side:T3.DoubleSide,uniforms:{...U,tone:{value:o.tone??.8},map:{value:o.map||null},off:{value:V(0,0,0)}},
   vertexShader:`attribute float tn,vein;uniform float time,sway,ext,wilt,seed;uniform vec2 hang;varying float bell;varying vec3 wq;varying vec2 u;varying vec3 vn,wn,vp,wp;varying float t,ve;
   void main(){u=uv;t=tn;ve=vein;vec4 p=vec4(position,1.);vec3 n=normal;
@@ -75,6 +75,9 @@ function ink(o={}){
   #endif
   #ifdef LILY
    b*=mix(1.,.36,wilt);if(bell>.5&&hot>.5){b=clamp(b*b*.95+.02,.0,.96)+2.;}
+  #endif
+  #ifdef PAGE
+   b=mix(b,.64,b<.64?.72:.5); // files and text sit on this glass, so it stays bright and even
   #endif
   #ifdef LAMP
    b=1.3*b+.12;
@@ -174,6 +177,7 @@ function button(word,price,x0,x1,y0,y1,lime){const w=(x1-x0)/300,h=(y1-y0)/300,W
  const q=box01(w,h),R=h/2-.002,m=mesh([strip([[outline(w,h,R),-.1],[outline(w,h,R),.02]],.62,q),round(w,h,R,.02,.06,.03,0,0,1.04,q,12),cap(outline(w-.06,h-.06,R-.018),.06,1,q)],ink({tone:.9,map:canvasTex(c),...(lime?{GREEN:1}:{})}),[px((x0+x1)/2),py((y0+y1)/2),1.36],machine);return m}
 
 /* ---------- stickers: die-cut, slightly thick ---------- */
+const STICK=[];
 {const face='M42 46v6M58 46v6M42 60Q50 69 58 60',star='M50 10L62 36L90 39L69 58L76 87L50 71L24 87L31 58L10 39L38 36Z';
  const fl=Array.from({length:8},(_,i)=>{const a=i*PI/4;return`M${50+27*Math.cos(a)+13} ${50+27*Math.sin(a)}a13 13 0 1 0 -26 0a13 13 0 1 0 26 0`}).join('|')+'|M69 50a19 19 0 1 0 -38 0a19 19 0 1 0 38 0';
  const St=[[fl,face,165,152,170],[star,'M43 42v7M57 42v7M46 58Q50 66 55 58Z',315,120,92],['M78 47a27 27 0 1 0 -54 0a27 27 0 1 0 54 0M26 58Q4 78 12 84Q24 88 60 62Q96 34 90 22Q84 16 72 28Q88 24 82 34Q70 50 46 64Q24 76 22 72Z','M36 32Q32 38 32 46M42 28l3-2',965,120,175],['M88 50a38 38 0 1 0 -76 0a38 38 0 1 0 76 0','M38 36v12M58 44l10-5l-1 10M32 58Q48 78 68 60M60 84Q62 68 84 62',1068,250,118],
@@ -183,7 +187,7 @@ function button(word,price,x0,x1,y0,y1,lime){const w=(x1-x0)/300,h=(y1-y0)/300,W
  [star,'M43 42v7M57 42v7M45 58Q50 62 56 57Q52 70 45 58',946,1045,105],['M42 70a17 17 0 1 0 -34 0a17 17 0 1 0 34 0M84 74a17 17 0 1 0 -34 0a17 17 0 1 0 34 0M22 54L34 14Q70 -2 92 20Q70 34 40 20L62 58L56 60L38 26L28 54Z','M16 66q2-6 8-6M58 70q2-6 8-6M46 16Q66 10 82 20',1066,955,112]];
  for(const[o,d,X,Y,s]of St){const mk=f=>{const c=canvas(768),x=c.getContext('2d');x.scale(6.6,6.6);x.translate(8.2,8.2);x.lineJoin=x.lineCap='round';f(x,o.split('|').map(q=>new Path2D(q)),new Path2D(d));return ink({tone:.92,map:canvasTex(c),CUT:1})};
   const side=mk((x,P)=>{x.strokeStyle=x.fillStyle='#777';x.lineWidth=13;for(const p of P){x.stroke(p);x.fill(p)}}),top=mk((x,P,q)=>{x.lineWidth=13;x.strokeStyle='#444';P.forEach(p=>x.stroke(p));x.lineWidth=10;x.strokeStyle='#ccc';P.forEach(p=>x.stroke(p));x.fillStyle='#fff';x.strokeStyle='#333';x.lineWidth=2.6;for(const p of P){x.fill(p);x.stroke(p)}x.lineWidth=2.8;x.stroke(q)});
-  const w=s/300*1.08,g=merge([part((a,b)=>[(a-.5)*w,(b-.5)*w,0],1,1)]);for(let i=0;i<9;i++)mesh(g,i<8?side:top,[px(X),py(Y),1.304+i*.0035],machine)}}
+  const w=s/300*1.08,g=merge([part((a,b)=>[(a-.5)*w,(b-.5)*w,0],1,1)]);STICK.push([g,side,top]);for(let i=0;i<9;i++)mesh(g,i<8?side:top,[px(X),py(Y),1.304+i*.0035],machine)}}
 
 function lilyGeo(H,S,lean,lo){const top=V(lean*.55,H,0),hang=V(lean,H-.32*S,0),R=.42*S,L=.78*S,hi=lo===2,nu=hi?96:lo?18:48,nv=hi?36:lo?4:14;if(hi)lo=0;
  const st=tube([V(0,-.1,0),V(-.04,H*.45,0),V(.06*lean,H*.82,.02),top,V(lean*.94,H-.1*S,0),hang],b=>mix(.05,.026,b)*S,hi?64:lo?8:26,hi?20:lo?4:9,.72);
@@ -223,15 +227,15 @@ const post=new T3.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{
 const qs=new T3.Scene(),qc=new T3.OrthographicCamera(-1,1,1,-1,0,1);qs.add(new T3.Mesh(new T3.PlaneGeometry(2,2),post));qs.children[0].frustumCulled=false;
 const rt2=new T3.WebGLRenderTarget(4,4,{minFilter:T3.LinearFilter,magFilter:T3.LinearFilter,depthBuffer:false});
 const smooth=new T3.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:rt2.texture},px:post.uniforms.px},vertexShader:post.vertexShader,
- fragmentShader:`uniform sampler2D t,g;uniform float time;uniform vec2 px;varying vec2 u;float L(vec3 c){return dot(c,vec3(.3,.59,.11));}
+ fragmentShader:`uniform sampler2D t,g;uniform float time,ash;uniform vec2 px;varying vec2 u;float L(vec3 c){return dot(c,vec3(.3,.59,.11));}
  void main(){vec3 m=texture2D(t,u).rgb;float a=L(texture2D(t,u+vec2(-1,1)*px).rgb),b=L(texture2D(t,u+px).rgb),c=L(texture2D(t,u-px).rgb),d=L(texture2D(t,u+vec2(1,-1)*px).rgb),l=L(m),lo=min(l,min(min(a,b),min(c,d))),hi=max(l,max(max(a,b),max(c,d)));
  vec2 r=vec2(-((a+b)-(c+d)),(a+c)-(b+d));r=clamp(r/(min(abs(r.x),abs(r.y))+max((a+b+c+d)*.03,.008)),-8.,8.)*px;
- vec3 A=.5*(texture2D(t,u-r/6.).rgb+texture2D(t,u+r/6.).rgb),B=A*.5+.25*(texture2D(t,u-r*.5).rgb+texture2D(t,u+r*.5).rgb);float k=L(B);vec3 o=hi-lo<.04?m:(k<lo||k>hi)?A:B;o+=texture2D(g,u).rgb*.55;for(int i=0;i<3;i++){float k=float(i),sc=9.+k*7.;vec2 q=(u-.5)*vec2(px.y/px.x,1.)*sc+vec2(time*(.25+.1*k)+sin(time*.4+k)*.4,time*(.5+.12*k));vec2 id=floor(q);float r=fract(sin(dot(id,vec2(12.9,78.2))+k)*43758.5);vec2 f=fract(q)-.5-.35*vec2(sin(r*40.),cos(r*70.));o+=.22*step(.8,r)*smoothstep(.05,.015,length(f*vec2(1.,1.6)));}o*=1.-.35*smoothstep(.45,.95,length((u-.5)*vec2(.9,1.)));gl_FragColor=vec4(o,1.);}`});
+ vec3 A=.5*(texture2D(t,u-r/6.).rgb+texture2D(t,u+r/6.).rgb),B=A*.5+.25*(texture2D(t,u-r*.5).rgb+texture2D(t,u+r*.5).rgb);float k=L(B);vec3 o=hi-lo<.04?m:(k<lo||k>hi)?A:B;o+=texture2D(g,u).rgb*.55;for(int i=0;i<3;i++){float k=float(i),sc=9.+k*7.;vec2 q=(u-.5)*vec2(px.y/px.x,1.)*sc+vec2(time*(.25+.1*k)+sin(time*.4+k)*.4,time*(.5+.12*k));vec2 id=floor(q);float r=fract(sin(dot(id,vec2(12.9,78.2))+k)*43758.5);vec2 f=fract(q)-.5-.35*vec2(sin(r*40.),cos(r*70.));o+=ash*step(.8,r)*smoothstep(.05,.015,length(f*vec2(1.,1.6)));}o*=1.-.35*smoothstep(.45,.95,length((u-.5)*vec2(.9,1.)));gl_FragColor=vec4(o,1.);}`});
 const ga=new T3.WebGLRenderTarget(4,4,{depthBuffer:false}),gb=new T3.WebGLRenderTarget(4,4,{depthBuffer:false});
 const pickGlow=new T3.ShaderMaterial({depthTest:false,uniforms:{t:{value:rt.texture},px:post.uniforms.px},vertexShader:post.vertexShader,fragmentShader:`uniform sampler2D t;uniform vec2 px;varying vec2 u;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++)for(int j=0;j<4;j++){vec4 s=texture2D(t,u+(vec2(float(i),float(j))-1.5)*px*2.);c+=s.x>3.5?vec3(.1,1.,.3)*(s.x-4.):s.x>1.5?vec3(.8,1.,.25)*(s.x-2.):vec3(.5,1.,.7)*max(0.,s.x-.93)*4.;}gl_FragColor=vec4(c/16.,1.);}`});
 const blurM=new T3.ShaderMaterial({depthTest:false,uniforms:{t:{value:null},d:{value:new T3.Vector2}},vertexShader:post.vertexShader,fragmentShader:`uniform sampler2D t;uniform vec2 d;varying vec2 u;void main(){vec3 c=texture2D(t,u).rgb*.16;for(int i=1;i<8;i++){float f=float(i);float w=.13*exp(-f*f/18.);c+=w*(texture2D(t,u+d*f).rgb+texture2D(t,u-d*f).rgb);}gl_FragColor=vec4(c,1.);}`});
 const ps=new T3.Scene(),pq=new T3.Mesh(new T3.PlaneGeometry(2,2),pickGlow);pq.frustumCulled=false;ps.add(pq);
-smooth.uniforms.g={value:gb.texture};smooth.uniforms.time=U.time;
+smooth.uniforms.g={value:gb.texture};smooth.uniforms.time=U.time;smooth.uniforms.ash={value:.22};
 function glow(){pq.material=pickGlow;R.setRenderTarget(ga);R.render(ps,qc);pq.material=blurM;for(const k of[1,2.2]){blurM.uniforms.t.value=ga.texture;blurM.uniforms.d.value.set(k/ga.width,0);R.setRenderTarget(gb);R.render(ps,qc);blurM.uniforms.t.value=gb.texture;blurM.uniforms.d.value.set(0,k/ga.height);R.setRenderTarget(ga);R.render(ps,qc)}smooth.uniforms.g.value=ga.texture}
 const fs=new T3.Scene();fs.add(new T3.Mesh(new T3.PlaneGeometry(2,2),smooth));fs.children[0].frustumCulled=false;
 let W=1,H=1,quality=1,fov=50;
@@ -271,5 +275,20 @@ function render(time,dt,snap){U.time.value=time;const k=snap?1:1-Math.exp(-dt*3.
  shake*=Math.exp(-dt*9);camera.position.copy(cam.p);camera.position.y+=shake*Math.sin(time*70);camera.position.x+=shake*Math.cos(time*57);camera.lookAt(cam.l);camera.fov=fov;camera.setViewOffset(W,H,side*W,lift*H,W,H);camera.updateProjectionMatrix();camera.updateMatrixWorld();
  drawFlies(dt,time);
  R.setRenderTarget(rt);R.clear();R.render(scene,camera);glow();R.setRenderTarget(rt2);R.render(qs,qc);R.setRenderTarget(null);R.render(fs,qc)}
+// the machine seen from its own desktop: the same plate, lip, rubber and curved glass, rebuilt to fit any page shape.
+// Drawn once into a picture behind the desktop. Returns how far the glass starts from each edge, in pixels
+let rig,rigScreen,rigPlate;function drawGlass(to,w,h){const was=quality;quality=1;resize(); // always sharp, it is drawn only once
+ const big=w>=760,S=big?120:62,m=big?.2:.1,mb=big?.24:.14,FV=30,vis=2*6*Math.tan(FV*PI/360),f=vis/(H/S);
+ if(!rig){rig=new T3.Group();rig.position.set(0,300,0);scene.add(rig);const c=canvas(8),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,8,8);rigScreen=ink({SCREEN:1,LAMP:1,PAGE:1,map:canvasTex(c)});rigPlate=ink({tone:.8})}
+ rig.children.slice().forEach(o=>{if(!o.userData.keep)o.geometry.dispose();rig.remove(o)});rig.scale.set(f,f,f);
+ const rw=w/S-2*m,rh=h/S-m-mb,cy=(mb-m)/2,o=(k,r)=>outline(rw-2*k,rh-2*k,r,0,0,cy);
+ mesh([strip([[outline(w/S+3,h/S+3,.4),1.3],[o(0,.3),1.3]],1),strip(Array.from({length:9},(_,i)=>{const a=i/8*PI/2;return[o(.025*Math.sin(a),.3),1.3-.03*(1-Math.cos(a))]}),1.1),strip(Array.from({length:7},(_,i)=>{const k=i/6;return[o(mix(.025,.12,k),mix(.3,.32,k)),mix(1.27,1,k)]}),1.05),strip(Array.from({length:15},(_,i)=>{const a=i/14*PI,q=.0475*(1-Math.cos(a));return[o(.12+q,.32-q*.2),1+.07*Math.sin(a)]}),.34),strip([[o(.213,.3),1],[o(.235,.29),1.02]],.12)],rigPlate,0,rig);
+ const gw=rw-.44,gh=rh-.44,sc=o(.22,.3);mesh([part((a,b)=>{const p=sc[Math.round(a*NO)%NO],X=p[0]*b,Y=mix(cy,p[1],b);return[X,Y,1.03+.06*(1-b*b),X/(gw*1.04)+.5,(Y-cy)/(gh*1.04)+.5]},NO,24,true)],rigScreen,0,rig);
+ // the same stickers, holding on to the corners
+ const L=-w/S/2,T=h/S/2,q=big?.3:.21,k=big?1:.72;for(const[n,x,y,s]of[[0,L+q,T-q,1],[2,-L-q,T-q,1],[6,L+q,q-T,1],[8,-L-q,q-T,1],...(big?[[1,L+1.05,T-.17,.9],[4,L+.17,T-1.5,.9],[3,-L-.18,T-1.3,.9],[7,-L-1.2,.2-T,.9],[5,L+.18,-.4,.9]]:[])]){const[g,side,top]=STICK[n];for(let i=0;i<9;i++){const e=mesh(g,i<8?side:top,[x,y,1.304+i*.0035],rig);e.scale.set(s*k,s*k,1);e.userData.keep=1}}
+ outside.visible=false;rig.visible=true;smooth.uniforms.ash.value=0;const d=6+1.3*f;camera.clearViewOffset();camera.fov=FV;camera.position.set(0,300,d);camera.rotation.set(0,0,0);camera.updateProjectionMatrix();camera.updateMatrixWorld();
+ R.setRenderTarget(rt);R.clear();R.render(scene,camera);glow();R.setRenderTarget(rt2);R.render(qs,qc);R.setRenderTarget(null);R.render(fs,qc);
+ const p=gl.width/W;to.width=Math.round(w*p);to.height=Math.round(h*p);to.getContext('2d').drawImage(gl,(W-w)/2*p,(H-h)/2*p,w*p,h*p,0,0,to.width,to.height);outside.visible=true;rig.visible=false;smooth.uniforms.ash.value=.22;quality=was;if(was!=1)resize();
+ return{x:(m+.22)*S,t:(m+.22)*S,b:(mb+.22)*S,r:.3*S}}
 // where a flat piece of the machine sits on the page, so real buttons can lie over it
 const tv=V(0,0,0);function place(x0,x1,y0,y1,z){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const x of[x0,x1])for(const y of[y0,y1]){machine.localToWorld(tv.set(x,y,z)).project(camera);const X=(tv.x+1)/2*W,Y=(1-tv.y)/2*H;a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);d=Math.max(d,Y)}return[a,c,b-a,d-c]}
