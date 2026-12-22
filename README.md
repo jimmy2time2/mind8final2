@@ -63,3 +63,12 @@ through it → OPERATORS. / REGISTER NOW.
 A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the folder over HTTP).
 `scene.js` holds the geometry, the pencil-and-ink shader and the camera path (`KEYS`: place, position, target; the six scenes stop at `STOPS` in `app.js`);
 `prints.js` the sample drawings; `app.js` scrolling, samples, the demo opening clock (`clock()`), dialogs and sound.
+
+## stamp-field
+
+"Plant a meme": a play-money memecoin game in a 3D lily field. Open `stamp-field/index.html` through any web server; there is no build step.
+
+- `prints.js`: the meme drawings
+- `market.js`: bonding curve and simulated traders (no wallet, no chain). `ODDS` is the measured share of coins that bloom, so measure it again if you change `P`
+- `world.js`: the 3D scene and ink shaders
+- `app.js`: planting, trading, camera and saving
