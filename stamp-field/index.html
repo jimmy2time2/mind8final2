@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>The Last Computer</title>
-<meta name="claude:search" content="A post-apocalyptic story toy around the last computer on Earth. Four AI bots in 2126 talk to each other on its screen. Touch the screen to type to them for five minutes, or pay one play SOL to lock them out and command the machine. They turn today's real news into 8-bit pixel memecoins with three possible futures and odds. A satirical chatbot and memecoin generator drawn in green ink.">
+<meta name="claude:search" content="A post-apocalyptic story toy around the last computer on Earth. Four AI bots in 2126 talk to each other on its screen. Pay a little play SOL to chat with them for five minutes, or more to take control and make them turn your idea into a coin. They turn today's real news into 8-bit pixel memecoins with three possible futures and odds. A satirical chatbot and memecoin generator drawn in green ink.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Rationale&family=Silkscreen:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -18,12 +18,26 @@ header{position:fixed;inset:0 0 auto;display:flex;align-items:center;padding:8px
 #wallet{color:var(--lime)}
 h2{font-weight:400;line-height:1;margin:0}
 .over{position:fixed;left:0;top:0;padding:0;min-height:0;touch-action:none;border-radius:10px;-webkit-tap-highlight-color:transparent}body.busy .over{visibility:hidden}
-#ask{position:fixed;left:12%;top:120px;margin:0;pointer-events:none}#idea{width:200px;height:30px;font-size:16px;opacity:.01;border:0;padding:0;background:none;color:transparent;caret-color:transparent;outline:0}
-#log{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* inside the glass: the whole page is the computer's screen */
+#term{position:fixed;left:0;right:0;top:0;height:100%;z-index:2;display:grid;grid-template-rows:auto 1fr auto auto;color:#04190f;background:radial-gradient(120% 90% at 50% 45%,#b4e6c0,#8ccba3 60%,#5c9c7c);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+body.term #term{opacity:1;visibility:visible;transition:opacity .35s .3s}
+#term>*{width:100%;max-width:760px;margin:0 auto;padding-left:18px;padding-right:18px}
+#term :focus-visible{outline-color:#04190f}
+.bar{display:flex;align-items:center;border-bottom:2px solid #04190f;min-height:60px}h1{font:700 19px/1 Silkscreen,monospace;margin:0 auto 0 0;white-space:nowrap}#leave{margin-right:-14px;text-decoration:underline;text-underline-offset:4px}#bal{white-space:nowrap}
+#log{overflow:auto;overscroll-behavior:contain;padding-top:18px;padding-bottom:8px;outline-offset:-2px;font-size:22px;line-height:1.22}
+.m{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;margin:0 0 16px;max-width:600px}.m img{width:40px;height:40px;image-rendering:pixelated;grid-row:1/3}.m b{font:700 13px/1.3 Silkscreen,monospace}.m p{margin:0;overflow-wrap:anywhere}
+.m.me{display:block;width:fit-content;max-width:82%;margin-left:auto;background:#04190f;color:#d8fbdc;padding:9px 14px}.m.sys{display:block;margin-left:52px;color:#0d3a27;font-size:19px}
+.card{margin:0 0 18px 52px;max-width:460px;border:2px solid #04190f;padding:12px 14px}.card h3{font:700 13px/1.3 Silkscreen,monospace;margin:0 0 6px}.card p{margin:0 0 10px}.card a{color:inherit}.card .fu,.card .top1,.card .top1 b{color:inherit}.card .fu i,.card .top1 i{background:#04190f}.card button{display:grid;grid-template-columns:1fr auto;width:100%;padding:0;text-align:left;font-size:24px;align-items:end}.card canvas{grid-column:1/-1;width:100%;display:block;margin:4px 0 6px;aspect-ratio:1}.card small{font-size:19px}
+#typing{height:30px;font-size:19px;color:#0d3a27}
+#ask{padding-bottom:16px}.say{display:flex;gap:8px}#idea{flex:1;height:56px;font-size:22px;background:#d3f5d8;border:2px solid #04190f;border-radius:0;padding:0 14px;color:#04190f;outline-offset:0}#idea::placeholder{color:#2c6148;opacity:1}
+.green{background:#1fe065;color:#04190f;border:2px solid #04190f}.green:hover{background:#4bf085}.plain{background:#d3f5d8;border:2px solid #04190f}.plain:hover{background:#eafdeb}#ask button:disabled{opacity:.5;cursor:default}.say button{height:56px;padding:0 18px;white-space:nowrap}
+.buy{display:grid;grid-template-columns:1fr 1fr;gap:10px}.buy button{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;padding:12px 14px;font-size:24px;line-height:1.1}.buy b{font-weight:400}.buy small{grid-column:1/-1;font-size:18px}#up{width:100%;text-decoration:underline;text-underline-offset:4px}
+#term:not([data-m=watch]) .buy,#term[data-m=watch] .say,#term:not([data-m=chat]) #up,#term:not([data-m=control]) #order{display:none}
+@media(max-width:560px){[data-m=control] .say{flex-wrap:wrap}[data-m=control] #idea{flex:1 0 100%}[data-m=control] .say button{flex:1}.buy button{grid-template-columns:1fr}.m,.card{margin-left:0}.m.sys{margin-left:52px}}
 .sig{margin-bottom:12px}.sig p{margin:0 0 10px}.sig a{color:var(--lime)}.fu{display:grid;grid-template-columns:52px 1fr;gap:8px;margin-bottom:7px;line-height:1.15;color:var(--soft)}.fu b{font-weight:400;font-size:22px}.fu i{display:block;height:5px;background:var(--soft);margin-top:4px}.top1{color:var(--pale)}.top1 b{color:var(--lime);font-size:27px}.top1 i{background:var(--lime);height:8px}
 #view>p{margin:0 0 12px}
 #panel li b{font-weight:400;color:var(--lime)}[hidden]{display:none!important}
-#panel{position:fixed;left:0;right:0;bottom:0;max-height:72%;overflow:auto;background:var(--deep);border-top:1.5px solid var(--line);padding:16px 20px 20px;transform:translateY(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
+#panel{position:fixed;z-index:3;left:0;right:0;bottom:0;max-height:72%;overflow:auto;background:var(--deep);border-top:1.5px solid var(--line);padding:16px 20px 20px;transform:translateY(105%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
 #panel.on{transform:none;visibility:visible}
 .top{display:flex;align-items:center;gap:14px;margin-bottom:12px}.top h2{font-size:30px;flex:1}.top canvas{width:64px;height:64px;flex:none}.top p{margin:3px 0 0;color:var(--soft)}
 .x{margin:-6px -14px -6px 0}
@@ -37,10 +51,16 @@ h2{font-weight:400;line-height:1;margin:0}
 </style></head><body>
 <canvas id="gl" tabindex="0" aria-label="The last computer, in a dead field under a broken moon, with a ruined city behind it. The bots talk to each other on its screen. Drag to look around."></canvas>
 <header><button id="logo">2126</button><button id="list">Coins</button><button id="rules">Story</button><button id="wallet">10.00 play SOL</button></header>
-<button id="tap" class="over" aria-label="Chat with the bots for 5 minutes. Then type on the screen."></button>
-<button id="green" class="over" aria-label="Take control of the computer for 3 minutes, 1 play SOL"></button>
-<form id="ask"><input id="idea" maxlength="160" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" aria-label="Type on the computer screen"></form>
-<div id="log" role="log" aria-label="What the bots are saying"></div>
+<button id="tap" class="over" aria-label="Open the screen and read what the bots are saying"></button>
+<button id="b1" class="over" data-buy="chat" aria-label="Chat with the bots for 5 minutes, 0.1 play SOL"></button>
+<button id="b2" class="over" data-buy="control" aria-label="Take control for 3 minutes, 1 play SOL"></button>
+<main id="term" aria-label="The computer’s screen">
+<div class="bar"><h1 id="mode">Watching</h1><button id="bal"></button><button id="leave">Leave</button></div>
+<div id="log" role="log" aria-label="Conversation" tabindex="0"></div>
+<div id="typing" aria-hidden="true"></div>
+<form id="ask"><div class="buy"><button type="button" class="plain" data-buy="chat"><b>Chat 5 min</b><span>0.1 SOL</span><small>Talk with the bots</small></button><button type="button" class="green" data-buy="control"><b>Take control</b><span>1 SOL</span><small>They make your idea</small></button></div>
+<div class="say"><input id="idea" maxlength="160" autocomplete="off" enterkeyhint="send"><button id="send" class="green">Send</button><button id="order" type="button" class="plain">Just ask</button></div>
+<button type="button" id="up" data-buy="control">Take control instead, 1 SOL</button></form></main>
 <div id="panel" role="dialog" aria-labelledby="ph"><div id="view"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="prints.js"></script><script src="market.js"></script><script src="bots.js"></script><script src="ai.js"></script><script src="world.js"></script><script src="app.js"></script>
