@@ -61,5 +61,5 @@ through it → OPERATORS. / REGISTER NOW.
 
 ## stamp3d — the Stamp print machine in 3D
 A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the folder over HTTP).
-`scene.js` holds the geometry, the pencil-and-ink shader and the camera path (`KEYS`: chapter, position, target);
+`scene.js` holds the geometry, the pencil-and-ink shader and the camera path (`KEYS`: place, position, target; the six scenes stop at `STOPS` in `app.js`);
 `prints.js` the sample drawings; `app.js` scrolling, samples, the demo opening clock (`clock()`), dialogs and sound.
