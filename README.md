@@ -66,7 +66,7 @@ A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the fo
 
 ## stamp-field
 
-"The Last Computer": in 2126 four AI bots in the last computer on Earth contact the past. They talk to each other on its screen all the time, in a field of lilies. It opens with a short intro: a terminal types one piece of the story per scroll (or swipe, tap, arrow key) while the year runs from 2026 to 2126 and the camera walks through the field to the machine. "Skip" jumps to the end; the 2126 logo and Story.txt play it again.
+"The Last Computer": in 2126 four AI bots in the last computer on Earth contact the past. They talk to each other on its screen all the time, in a field of lilies. It opens with a call from 2126. The bots talk to you live, each scroll (or swipe, tap, arrow key) is something you do (answer, hold on, look down), and twice you can answer them; what you say changes their replies. "Skip" jumps to the end; the 2126 logo and Story.txt play it again.
 
 Tap the screen, or either key, and you go into the machine: a full-page desktop with files, folders and windows (Chat, Control, Coins, News, Bots, Story and a few jokes). In play SOL, "Chat" (0.1, 5 minutes) talks with the bots; "Control" (1) locks them out for 3 minutes and forces them to turn your ideas into coins. The clock stops while they make one. Every coin becomes a file in the Coins folder: a real news story, three futures with odds, and an 8-bit picture. Two labelled examples are there from the start. The bots also make their own, the first about 2 minutes after someone first pays to enter, then one every 10 minutes while the page is open. Prices and lengths are at the top of `market.js`.
 
