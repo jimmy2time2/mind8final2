@@ -156,7 +156,11 @@ const px=x=>(x-605)/300,py=y=>(1110-y)/300;
  const sc=outline(2.53,1.76,.27,.05,0,TY);
  mesh([part((a,b)=>{const p=sc[Math.round(a*NO)%NO],X=p[0]*b,Y=mix(TY,p[1],b);return[X,Y,1.03+.13*(1-b*b),X/2.63+.5,(Y-TY)/1.86+.5]},NO,20,true)],null,0,machine).name='screen'}
 const scrC=canvas(2048,1460),scrT=canvasTex(scrC),screenMat=ink({SCREEN:1,LAMP:1,map:scrT});const screenMesh=machine.getObjectByName('screen');screenMesh.material=screenMat;HIT.push([screenMesh,'try']);
-function screenText(a,b){const x=scrC.getContext('2d');x.fillStyle='#fff';x.setTransform(2,0,0,2,0,0);x.fillRect(0,0,1024,730);x.fillStyle='#000';x.font='700 62px "Courier Prime",monospace';x.fillText(a,140,270);x.font='84px "Courier Prime",monospace';b.split('\n').forEach((l,i)=>x.fillText(l,140,375+i*96,760));scrT.needsUpdate=true}
+const scrX=()=>{const x=scrC.getContext('2d');x.setTransform(2,0,0,2,0,0);x.fillStyle='#fff';x.fillRect(0,0,1024,730);x.fillStyle='#000';return x},mono=(s,b='')=>`${b} ${s}px "Courier Prime",monospace`;
+function wrap(s,n){const o=[''];for(let q of s.split(' ')){while(q.length>n){o.push(q.slice(0,n));q=q.slice(n)}const l=o[o.length-1];if((l+' '+q).length>n&&l)o.push(q);else o[o.length-1]=l?l+' '+q:q}return o.filter((l,i)=>l||!i)}
+function screenText(a,b){const x=scrX();x.font=mono(62,'700');x.fillText(a,130,215);x.font=mono(66);wrap(b,18).slice(-5).forEach((l,i)=>x.fillText(l,130,320+i*78));scrT.needsUpdate=true}
+// the drawing in progress, with the coin's name beside it
+const tmpC=canvas(900);function screenArt(pic,name,tick,foot){const x=scrX();if(pic.im)x.drawImage(pic.im,105,120,470,470);else{drawPrint(tmpC,{ops:pic.ops},{hatch:1,line:1});x.drawImage(tmpC,95,99,711,662,90,110,520,484)}x.font=mono(50,'700');const l=wrap(name||'',9).slice(0,3);l.forEach((t,i)=>x.fillText(t,635,215+i*58));x.font=mono(46);if(tick)x.fillText('$'+tick,635,225+l.length*58);x.font=mono(38);wrap(foot,12).forEach((t,i)=>x.fillText(t,635,520+i*44));scrT.needsUpdate=true}
 screenText('','');
 // keycaps: rounded shoulders, a dished inner face and engraved lettering, sitting in a dark collar
 function button(label,x0,x1,y0,y1,act){const w=(x1-x0)/300,h=(y1-y0)/300,W=2048,H=Math.round(W*h/w),u=W/w,c=canvas(W,H),g=c.getContext('2d'),rr2=(i,r)=>{const p=new Path2D(),a=i*u,b=W-a,t=i*u,m=H-t;r*=u;p.moveTo(a+r,t);p.arcTo(b,t,b,m,r);p.arcTo(b,m,a,m,r);p.arcTo(a,m,a,t,r);p.arcTo(a,t,b,t,r);p.closePath();return p};
@@ -164,7 +168,7 @@ function button(label,x0,x1,y0,y1,act){const w=(x1-x0)/300,h=(y1-y0)/300,W=2048,
  g.textAlign='center';g.textBaseline='middle';g.font=`700 ${.118*u}px Rationale`;const T=label.toUpperCase().split('').join('\u200a');g.lineJoin='round';g.lineWidth=.0045*u;g.fillStyle='#fff';g.fillText(T,W/2+.005*u,H/2+.011*u);g.fillStyle=g.strokeStyle='#1c1c1c';g.fillText(T,W/2,H/2+.004*u);g.strokeText(T,W/2,H/2+.004*u);
  const q=box01(w,h),m=mesh([strip([[outline(w,h,.036),-.1],[outline(w,h,.036),.03]],.62,q),round(w,h,.036,.03,.075,.034,0,0,1.06,q,12),cap(outline(w-.068,h-.068,.036-.034*.6),.075,1,q)],ink({tone:.9,map:canvasTex(c)}),[px((x0+x1)/2),py((y0+y1)/2),1.36],machine);
  mesh([rim(w+.05,h+.05,.055,.022,1.299,.012,m.position.x,m.position.y,.5)],ink({tone:.8,FLAT:1}),0,machine);HIT.push([m,act]);return m}
-let btnGen,btnMint;
+let btnGen;
 mesh([rim(.1,.36,.045,.016,1.3,.014,px(309),py(872),.9),cap(outline(.07,.33,.034,0,px(309),py(872)),1.303,1)],ink({tone:.03}),0,machine);
 const coin=new T3.Group();coin.position.set(px(307),py(884),1.42);machine.add(coin);
 {const o=[];for(let i=0;i<NO;i++)o.push([.16*Math.cos(i/NO*2*PI),.16*Math.sin(i/NO*2*PI)]);const o2=o.map(p=>p.map(v=>v*.78));const f=[1,-1].flatMap(s=>[strip([[o,s*.022],[o2,s*.022]],1.1),strip([[o2,s*.022],[o2,s*.012]],.6),cap(o2,s*.012,.9)]);const m=mesh([strip([[o,-.022],[o,.022]],.8),part((a,b)=>{const k=1+.012*(Math.round(a*192)%2),t=a*2*PI;return[.1605*k*Math.cos(t),.1605*k*Math.sin(t),mix(-.016,.016,b),a,b,Math.round(a*192)%2?1.05:.6]},192,1,true),...f],ink({tone:.95}),0,coin);m.rotation.y=PI/2;HIT.push([m,'try'])}
@@ -253,17 +257,19 @@ PLOTS.forEach(([x,z],i)=>{const g=new T3.Group();g.position.set(x,heightAt(x,z),
  const h=new T3.Mesh(hitGeo,new T3.MeshBasicMaterial({visible:false}));h.position.y=1.1;g.add(h);g.visible=false;outside.add(g);PLANTS.push({sm,g,l,u:m.uniforms,cv,tx,s,h,x,z,H:G[k].hang[1],c:null,gr:0,wl:0,bump:0})});
 const ring=mesh([part((a,b)=>{const t=a*2*PI,r=mix(.72,.8,b);return[r*Math.cos(t),.05,r*Math.sin(t)]},64,1,true)],ink({tone:1,FLAT:1}),0,outside);ring.visible=false;
 const fresh=mesh([part((a,b)=>[(a-.5)*1.5,(b-.5)*1.5,0],1,1)],ink({PAPER:1,map:canvasTex(canvas(1024))}),0,outside);fresh.visible=false;
+// the rubber stamp that comes down on a coin that passed
+const press=new T3.Group();{const q=[[0,0],[.42,0],[.44,.03],[.44,.16],[.4,.2],[.2,.24],[.12,.34],[.1,.6],[.13,.74],[.22,.86],[.25,1],[.2,1.14],[.09,1.22],[0,1.23]];mesh([part((a,b)=>{const u=b*(q.length-1),i=Math.min(q.length-2,Math.floor(u)),f=u-i,t=a*2*PI,r=mix(q[i][0],q[i+1][0],f);return[r*Math.cos(t),mix(q[i][1],q[i+1][1],f),-r*Math.sin(t)]},48,52,true)],ink({tone:.62}),0,press).rotation.x=PI/2;press.scale.set(.74,.74,.8)}press.visible=false;outside.add(press);
 // fireflies: each one is a trade
 const FN=90,flies=new T3.InstancedMesh(new T3.SphereGeometry(.026,8,6),ink({PAPER:1,tone:1,NOP:1}),FN),FL=[];{const g=flies.geometry,n=g.attributes.position.count;g.setAttribute('tn',new T3.Float32BufferAttribute(Array(n).fill(1.4),1));g.setAttribute('vein',new T3.Float32BufferAttribute(Array(n).fill(0),1))}flies.frustumCulled=false;outside.add(flies);for(let i=0;i<FN;i++)FL.push({t:9,d:1});let fi=0;
 const top3=p=>V(p.x+(p.x>0?-.35:.35),p.H+p.u.ext.value+.05,p.z);
 function spark(p,n,dir=1){for(let i=0;i<n;i++){const f=FL[fi++%FN],e=top3(p),a=rnd()*7,r=1+rnd()*1.4;f.a=dir>0?V(p.x+Math.cos(a)*r,1.6+rnd()*2.4,p.z+Math.sin(a)*r):e;f.b=dir>0?e:V(p.x+Math.cos(a)*.7,.05,p.z+Math.sin(a)*.7);f.t=-i*.06;f.d=.9+rnd()*.7;f.w=rnd()*6}}
 function drawFlies(dt,time){FL.forEach((f,i)=>{f.t+=dt/f.d;const k=sat(f.t),on=f.a&&f.t>0&&f.t<1;let s=on?Math.sin(k*PI)**.5:0,x=0,y=-9,z=0;if(on){const e=k*k*(3-2*k);x=mix(f.a.x,f.b.x,e)+.18*Math.sin(k*9+f.w);y=mix(f.a.y,f.b.y,e)+.12*Math.sin(k*7+f.w);z=mix(f.a.z,f.b.z,e);s*=sat((Math.hypot(x-cam.p.x,y-cam.p.y,z-cam.p.z)-.8)/6)}flies.setMatrixAt(i,mtx.makeScale(s||.001,s||.001,s||.001).setPosition(x,y,z))});flies.instanceMatrix.needsUpdate=true}
 
-function paint(){btnGen=btnGen||button('Generate photo',440,820,828,912,'try');btnMint=btnMint||button('Mint',868,1035,830,908,'mint')}
+function paint(){btnGen=btnGen||button('Make my coin',440,1035,824,912,'try')}
 // camera: wanders freely over the field, or eases to a view
-const cam={p:V(0,3.05,13.2),l:V(0,1.75,1)},want={p:V(0,3.05,13.2),l:V(0,1.75,1)};let lift=0,wantLift=0,side=0,wantSide=0;
+const cam={p:V(0,2.9,11),l:V(0,1.6,1)},want={p:V(0,2,8),l:V(0,1.6,1)};let shake=0,lift=0,wantLift=0,side=0,wantSide=0;
 function render(time,dt,snap){U.time.value=time;const k=snap?1:1-Math.exp(-dt*3.6);cam.p.lerp(want.p,k);cam.l.lerp(want.l,k);lift=mix(lift,wantLift,k);side=mix(side,wantSide,k);
- camera.position.copy(cam.p);camera.lookAt(cam.l);camera.fov=fov;camera.setViewOffset(W,H,side*W,lift*H,W,H);camera.updateProjectionMatrix();camera.updateMatrixWorld();
+ shake*=Math.exp(-dt*9);camera.position.copy(cam.p);camera.position.y+=shake*Math.sin(time*70);camera.position.x+=shake*Math.cos(time*57);camera.lookAt(cam.l);camera.fov=fov;camera.setViewOffset(W,H,side*W,lift*H,W,H);camera.updateProjectionMatrix();camera.updateMatrixWorld();
  for(const p of PLANTS)if(p.g.visible)p.s.rotation.y=Math.atan2(cam.p.x-p.x,cam.p.z-p.z)*.75;drawFlies(dt,time);
  R.setRenderTarget(rt);R.clear();R.render(scene,camera);glow();R.setRenderTarget(rt2);R.render(qs,qc);R.setRenderTarget(null);R.render(fs,qc)}
-const ray=new T3.Raycaster();function cast(x,y){ray.setFromCamera({x:x/W*2-1,y:1-y/H*2},camera);const h=ray.intersectObjects([...PLANTS.filter(p=>p.g.visible).map(p=>p.h),screenMesh,btnGen,btnMint])[0];if(!h)return;return PLANTS.find(p=>p.h==h.object)||'machine'}
+const ray=new T3.Raycaster();function cast(x,y){ray.setFromCamera({x:x/W*2-1,y:1-y/H*2},camera);const h=ray.intersectObjects([...PLANTS.filter(p=>p.g.visible).map(p=>p.h),screenMesh,btnGen])[0];if(!h)return;return PLANTS.find(p=>p.h==h.object)||'machine'}

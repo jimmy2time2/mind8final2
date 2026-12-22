@@ -69,7 +69,7 @@ const EARLIER=[
 EARLIER.forEach(e=>SUBJECTS.push({...e,ops:[...e.s.map(p=>['s',p]),...e.h.map(p=>['h',p]),...e.d.map(p=>['d',p])]}));
 const MEMES=6;
 function drawPrint(c,k,L){ // L: which layers to draw; missing L draws all
-  const s=SUBJECTS[k],x=c.getContext('2d'),z=c.width/100,A=!L;L=L||{};
+  const s=typeof k=='object'?k:SUBJECTS[k],x=c.getContext('2d'),z=c.width/100,A=!L;L=L||{};
   x.setTransform(z,0,0,z,0,0);x.clearRect(0,0,100,100);x.lineJoin=x.lineCap='round';x.strokeStyle=x.fillStyle=INK;
   const base=()=>x.setTransform(z,0,0,z,0,0);
   if(A||L.paper){x.fillStyle=PAPER;x.fillRect(0,0,100,100);x.fillStyle=INK;x.globalAlpha=.13;x.lineWidth=.15;x.beginPath();for(let i=10;i<=90;i+=5){x.moveTo(i,10);x.lineTo(i,90);x.moveTo(10,i);x.lineTo(90,i)}x.stroke();x.globalAlpha=1}

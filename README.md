@@ -66,9 +66,10 @@ A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the fo
 
 ## stamp-field
 
-"Plant a meme": a play-money memecoin game in a 3D lily field. Open `stamp-field/index.html` through any web server; there is no build step.
+An AI coin machine with a stamp of inspection: type an idea, the AI draws it on the computer's screen, then launch it stock or stamped. The AI is real; SOL, trading, locks, stamps and the Pump.fun launch are simulated. Open `stamp-field/index.html` through any web server; there is no build step. Outside Claude the AI is unavailable and a ready-made drawing is used.
 
-- `prints.js`: the meme drawings
-- `market.js`: bonding curve and simulated traders (no wallet, no chain). `ODDS` is the measured share of coins that bloom, so measure it again if you change `P`
+- `ai.js`: the prompt, and the reader for the line-by-line answer
+- `prints.js`: the drawing style and ready-made drawings
+- `market.js`: prices, bonding curve and simulated traders. `ODDS` is the measured share of coins that bloom, so measure it again if you change `P`
 - `world.js`: the 3D scene and ink shaders
-- `app.js`: planting, trading, camera and saving
+- `app.js`: making, checks, stamping, launching, camera and saving
