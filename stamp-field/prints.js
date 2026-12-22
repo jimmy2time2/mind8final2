@@ -68,19 +68,19 @@ const EARLIER=[
 {id:'lily',name:'Field lily',note:'Specimen, half open',s:['M34 60Q34 34 52 32Q70 34 70 60L76 72Q66 72 61 62Q58 76 52 80Q46 76 43 62Q38 72 28 72Z','M49 32Q49 27 52 27Q55 27 55 32Z'],h:['M58 34Q70 38 70 60L76 72Q66 72 61 62Z'],d:['M52 34V78M42 38Q38 50 38 64M62 38Q66 50 66 64','M52 27Q50 14 36 14Q18 16 18 84M55 27Q53 11 36 11Q15 13 15 84','M18 84Q26 60 24 46Q14 62 15 84']}];
 EARLIER.forEach(e=>SUBJECTS.push({...e,ops:[...e.s.map(p=>['s',p]),...e.h.map(p=>['h',p]),...e.d.map(p=>['d',p])]}));
 const MEMES=6;
+// the signal only carries 56 by 56 dots, each one on or off, so every drawing is squeezed into that
+const PX=56,maskC=[document.createElement('canvas')];function pixels(ops){const m=maskC[0];if(m.width!=PX)m.width=m.height=PX;const y=maskC[1]=maskC[1]||m.getContext('2d',{willReadFrequently:true}),g=new Uint8Array(PX*PX),z=PX/100;y.lineJoin=y.lineCap='round';
+  const hit=(f,t)=>{y.setTransform(1,0,0,1,0,0);y.clearRect(0,0,PX,PX);y.setTransform(z,0,0,z,0,0);f();const d=y.getImageData(0,0,PX,PX).data,o=[];for(let i=0;i<g.length;i++)if(d[i*4+3]>t)o.push(i);return o};
+  for(const[k,q]of ops){if(k=='t')continue;const P=new Path2D(q);if(k!='d')for(const i of hit(()=>y.fill(P),k=='k'?90:127)){if(k=='k')g[i]=1;else if(k=='h'){if((i%PX+(i/PX|0))%2)g[i]=1}else g[i]=0}
+   if(k=='s'||k=='d')for(const i of hit(()=>{y.lineWidth=k=='s'?2:1.7;y.stroke(P)},112))g[i]=1}return g}
 function drawPrint(c,k,L){ // L: which layers to draw; missing L draws all
   const s=typeof k=='object'?k:SUBJECTS[k],x=c.getContext('2d'),z=c.width/100,A=!L;L=L||{};
   x.setTransform(z,0,0,z,0,0);x.clearRect(0,0,100,100);x.lineJoin=x.lineCap='round';x.strokeStyle=x.fillStyle=INK;
   const base=()=>x.setTransform(z,0,0,z,0,0);
   if(A||L.paper){x.fillStyle=PAPER;x.fillRect(0,0,100,100);x.fillStyle=INK;x.globalAlpha=.13;x.lineWidth=.15;x.beginPath();for(let i=10;i<=90;i+=5){x.moveTo(i,10);x.lineTo(i,90);x.moveTo(10,i);x.lineTo(90,i)}x.stroke();x.globalAlpha=1}
-  const art=want=>{const o=canvas(c.width),y=o.getContext('2d');y.setTransform(z*.78,0,0,z*.72,11*z,11.5*z);y.lineJoin=y.lineCap='round';y.strokeStyle=y.fillStyle=INK;y.beginPath();y.rect(0,0,100,99);y.clip();
-    for(const[k,p,...q]of s.ops){const P=k=='t'?0:new Path2D(p),wipe=()=>{y.globalCompositeOperation='destination-out';y.fill(P);y.globalCompositeOperation='source-over'};
-      if(k=='s'||k=='w')wipe();if(k=='s'&&want=='line'){y.lineWidth=1.15;y.stroke(P)}if(k=='d'&&want=='line'){y.lineWidth=.65;y.stroke(P)}if(k=='k'&&want=='line')y.fill(P);
-      if(k=='h'&&want=='hatch'){y.save();y.clip(P);y.lineWidth=.5;y.beginPath();for(let i=-100;i<200;i+=1.9){y.moveTo(i,0);y.lineTo(i-100,100)}y.stroke();y.restore()}
-      if(k=='t'&&want=='line'){const[b,f,t,r]=q;y.save();y.translate(p,b);y.rotate(r*Math.PI/180);y.font=`${f}px Rationale,sans-serif`;y.fillText(t,0,0);y.restore()}}
-    x.setTransform(1,0,0,1,0,0);x.drawImage(o,0,0);base()};
-  if(A||L.hatch)art('hatch');if(A||L.line)art('line');
-  if(A||L.border){x.lineWidth=.9;x.strokeRect(8,8,84,84);x.lineWidth=.35;x.strokeRect(9.8,9.8,80.4,80.4);x.fillRect(9.8,84.4,80.4,.35);x.font='4.4px Rationale,sans-serif';x.fillText(s.name,12,88.6);x.textAlign='right';x.fillText(s.note,88,88.6);x.textAlign='left'}
+  const G=pixels(s.ops),X=i=>Math.round((13+i*74/PX)*z),Y=i=>Math.round((10.6+i*73/PX)*z);
+  if(A||L.line){x.setTransform(1,0,0,1,0,0);x.fillStyle=INK;for(let v=0;v<PX;v++)for(let u=0;u<PX;u++)if(G[v*PX+u])x.fillRect(X(u),Y(v),X(u+1)-X(u),Y(v+1)-Y(v));base()}
+  if(A||L.border){x.lineWidth=.9;x.strokeRect(8,8,84,84);x.lineWidth=.35;x.strokeRect(9.8,9.8,80.4,80.4);x.fillRect(9.8,84.4,80.4,.35);x.font='3.5px Silkscreen,monospace';x.fillText(s.name,12,88.6);x.textAlign='right';x.fillText(s.note,88,88.6);x.textAlign='left'}
   if(A||L.marks){x.lineWidth=.4;for(const[a,b]of[[4.5,4.5],[95.5,4.5],[4.5,95.5],[95.5,95.5]]){x.beginPath();x.arc(a,b,1.7,0,7);x.moveTo(a-3,b);x.lineTo(a+3,b);x.moveTo(a,b-3);x.lineTo(a,b+3);x.stroke()}for(let i=0;i<4;i++)x.fillRect(42+i*4.3,94,3,2.4-i*.5)}
   return c}
 const canvas=(w,h=w)=>Object.assign(document.createElement('canvas'),{width:w,height:h});

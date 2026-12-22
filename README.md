@@ -66,10 +66,11 @@ A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the fo
 
 ## stamp-field
 
-An AI coin machine with a stamp of inspection: type an idea, the AI draws it on the computer's screen, then launch it stock or stamped. The AI is real; SOL, trading, locks, stamps and the Pump.fun launch are simulated. Open `stamp-field/index.html` through any web server; there is no build step. Outside Claude the AI is unavailable and a ready-made drawing is used.
+"The Last Computer": in 2126 four AI bots in the last computer on Earth contact the past. They read today's real news, guess three futures with odds, and send the likeliest one as an 8-bit memecoin. Visitors can chat with them or take control of the machine. The AI and the news are real when the page is open in Claude; SOL, trading, locks, timestamps and the Pump.fun launch are simulated. Elsewhere it shows a labelled rehearsal signal. Open `stamp-field/index.html` through any web server; there is no build step.
 
-- `ai.js`: the prompt, and the reader for the line-by-line answer
-- `prints.js`: the drawing style and ready-made drawings
+- `bots.js`: the characters, the world and their idle conversations
+- `ai.js`: the prompts for news and chat, the answer reader, and the rehearsal signals
+- `prints.js`: turns drawings into 56 by 56 bitmaps
 - `market.js`: prices, bonding curve and simulated traders. `ODDS` is the measured share of coins that bloom, so measure it again if you change `P`
 - `world.js`: the 3D scene and ink shaders
-- `app.js`: making, checks, stamping, launching, camera and saving
+- `app.js`: chat, control, receiving, checks, launching, camera and saving

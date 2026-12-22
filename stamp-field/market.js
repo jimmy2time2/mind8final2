@@ -1,5 +1,5 @@
 // Play market. A bonding curve like the real launchpads use, with simulated visitors. No wallet, no chain, no real money.
-const K0={vs:30,vt:1.073e9},FULL=85,FEE=.01,MAKE=.01,STAMP=.25,MAXOWN=3,P={a:.11,sd:2.2,fb:.021,sell:.5},ODDS=65;
+const K0={vs:30,vt:1.073e9},FULL=85,FEE=.01,MAKE=.01,ANSWER=.02,TOPIC=.1,CONTROL=1,STAMP=.25,MAXOWN=3,P={a:.11,sd:2.2,fb:.021,sell:.5},ODDS=65;
 const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random());
 function newCoin(o){return{id:Math.random().toString(36).slice(2,9),vs:K0.vs,vt:K0.vt,sol:0,age:0,quiet:0,att:P.a*Math.exp(gauss()*P.sd),state:'live',held:0,cost:0,back:0,maker$:0,hist:[27.96],ht:0,mine:false,...o}}
 const worth=c=>c.vs/c.vt*1e9,sold=c=>K0.vt-c.vt;

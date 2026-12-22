@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Stamp</title>
-<meta name="claude:search" content="An AI coin machine: a green retro computer in a field of glowing lilies. Type an idea or add a photo and the AI draws an original memecoin live on the computer's screen, names it and prints it. Launch it stock, or have it inspected and stamped first, then watch it grow as a lily. A practice memecoin launchpad and generator with play money.">
+<title>The Last Computer</title>
+<meta name="claude:search" content="A post-apocalyptic story game around the last computer on Earth. Four AI bots in 2126 talk to each other, chat with you, and turn today's real news into an 8-bit pixel memecoin showing three possible futures with odds. Take control of the machine, timestamp a coin, and watch lilies grow in a dead field. A satirical memecoin generator and chatbot with play money, drawn in green ink.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Rationale&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rationale&family=Silkscreen:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--deep:#06201a;--line:#2b6a52;--pale:#dcfbdd;--soft:#94c9ae;--lime:#dbff45;--ink:#0b2a1e}
 *{box-sizing:border-box;min-width:0}
@@ -16,14 +16,18 @@ button:focus-visible,input:focus-visible,#gl:focus-visible{outline:2px solid var
 header{position:fixed;inset:0 0 auto;display:flex;align-items:center;padding:8px 8px 18px 20px;pointer-events:none;background:linear-gradient(#06201ad9,#06201a99 55%,#06201a00);z-index:1}header>*{pointer-events:auto}
 #logo{font-size:30px;padding:0;margin-right:auto}
 #wallet{color:var(--lime)}
-h1,h2{font-weight:400;line-height:1;margin:0}h1{font-size:clamp(38px,5vw,56px)}#sub{margin:0 0 4px;font-size:20px;color:#c6efd2;text-align:center}
+h1,h2{font-weight:400;line-height:1;margin:0}h1{font-size:34px}
 body.busy #bar{opacity:0;visibility:hidden}body.busy #bar *{pointer-events:none}
-#bar{position:fixed;left:0;right:0;bottom:0;padding:0 20px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;transition:opacity .3s;padding-top:60px;background:linear-gradient(#06201a00,#06201ae6 45%)}
-#bar>*{pointer-events:auto}#news{min-height:26px;font-size:18px;color:var(--pale);text-shadow:0 0 6px #06201a,0 0 6px #06201a,0 0 3px #06201a;text-align:center}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:56px 20px 18px;display:grid;gap:8px;pointer-events:none;transition:opacity .3s;background:linear-gradient(#06201a00,#06201af2 20%)}#bar>*{pointer-events:auto}
+#log{height:158px;overflow:auto;overscroll-behavior:contain;font-size:19px;line-height:1.25}#log p{margin:0 0 5px}#log b{font:400 14px Silkscreen,monospace;color:#9fe3bd;margin-right:3px}#log .you{color:var(--lime)}#log .you b{color:var(--lime)}#log .sys{color:var(--soft)}
+.st{display:flex;align-items:center;min-height:24px;font-size:18px;color:var(--soft)}#force{color:var(--lime);padding:0;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.acts{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}.acts .go{font-size:23px}.in button{color:var(--lime);border-left:1.5px solid var(--line)}
+.sig{margin-bottom:12px}.sig p{margin:0 0 10px}.sig a{color:var(--lime)}.fu{display:grid;grid-template-columns:52px 1fr;gap:8px;margin-bottom:7px;line-height:1.15;color:var(--soft)}.fu b{font-weight:400;font-size:22px}.fu i{display:block;height:5px;background:var(--soft);margin-top:4px}.top1{color:var(--pale)}.top1 b{color:var(--lime);font-size:27px}.top1 i{background:var(--lime);height:8px}
+#stampit{position:sticky;bottom:0}#view>p{margin:0 0 12px}.lm{font-weight:400;color:var(--lime)}#topic{display:block;width:100%;height:50px;margin-top:4px;background:#0d3227;border:1.5px solid var(--line);padding:0 12px;color:var(--pale);font-size:20px}
 .go{background:var(--lime);color:var(--ink);font-size:25px;min-height:60px;width:100%;max-width:400px}
 .go:hover{background:#ecff94}.go:disabled{background:#4c7a5f;color:var(--deep);cursor:default}
 #ask{width:100%;max-width:560px;display:grid;gap:8px}.in{display:flex;background:#0d3227;border:1.5px solid var(--soft)}.in:focus-within{border-color:var(--lime)}#idea{flex:1;height:54px;background:none;border:0;outline:0;padding:0 14px;font-size:22px}#idea::placeholder{color:#7fb59a}#ask .go{max-width:none}
-#ownl{display:grid;place-items:center;padding:0 14px;border-left:1.5px solid var(--line);cursor:pointer;color:var(--soft);white-space:nowrap}#ownl.on{color:var(--lime)}#ownl:focus-within{outline:2px solid var(--lime)}#ownl input{position:absolute;width:1px;height:1px;opacity:0}
+
 #stop{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--deep);min-width:140px;display:none}body.making #stop{display:block}
 #panel #checks{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-bottom:12px;font-size:18px}#panel #checks li{padding:2px 0;border:0;display:flex;gap:6px;line-height:1.15}#checks i{font-style:normal;color:var(--lime);width:18px}#checks .no,#checks .no i{color:#ff9d7a}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .cert{border:1.5px solid var(--lime);padding:10px 14px;margin-bottom:12px}.cert b{display:block;font-weight:400;font-size:24px;color:var(--lime)}.cert span{color:var(--soft);font-size:18px}#panel li b{font-weight:400;color:var(--lime)}[hidden]{display:none!important}
@@ -40,21 +44,23 @@ body.busy #bar{opacity:0;visibility:hidden}body.busy #bar *{pointer-events:none}
 .bill{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0 0 12px}.bill b{font-weight:400;font-size:24px}.note{color:var(--soft);font-size:18px;margin:10px 0 0}
 .list button{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:7px 0;border-top:1px solid var(--line);line-height:1.15}.list canvas{width:48px;height:48px}.list small{display:block;font-size:17px;color:var(--soft)}.list span:last-child{text-align:right}
 #panel ul{margin:0;padding:0;list-style:none}#panel li{padding:9px 0;border-top:1px solid var(--line)}
-@media(min-width:760px){header{padding:14px 22px 18px 36px}#panel{left:auto;right:24px;bottom:24px;width:390px;max-height:calc(100% - 110px);border:1.5px solid var(--line);transform:translateX(110%)}}
+@media(min-width:760px){#bar{left:auto;right:24px;bottom:24px;top:86px;width:390px;padding:20px;background:#06201ae8;border:1.5px solid var(--line);grid-template-rows:auto 1fr auto auto auto}#log{height:auto}header{padding:14px 22px 18px 36px}#panel{left:auto;right:24px;bottom:24px;width:390px;max-height:calc(100% - 110px);border:1.5px solid var(--line);transform:translateX(110%)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<canvas id="gl" tabindex="0" aria-label="A retro computer in a field of lilies at dusk. It draws the coin you ask for. Each lily is a launched coin. Drag to step back and look around, tap a lily to open it. The Field list holds the same coins."></canvas>
-<header><button id="logo">Stamp</button><button id="list">Field</button><button id="rules">The stamp</button><button id="wallet">10.00 play SOL</button></header>
-<div id="bar"><h1>Dream up a coin</h1><p id="sub">The AI draws it. We inspect and stamp it. It launches on Pump.fun.</p>
-<form id="ask"><div class="in"><input id="idea" maxlength="90" autocomplete="off" aria-label="Your meme idea" placeholder="A frog late for work"><label id="ownl">Use a photo<input type="file" id="cfile" accept="image/*"></label></div><button class="go">Make my coin</button></form>
-<div id="news" role="status">Making costs 0.01 play SOL. No real money here.</div></div>
+<canvas id="gl" tabindex="0" aria-label="The last computer, in a dead field under a broken moon, with a ruined city behind it. Its screen shows what the bots are saying. Each lily is a launched coin. Drag to step back and look around, tap a lily to open it. The Field list holds the same coins."></canvas>
+<header><button id="logo">2126</button><button id="list">Field</button><button id="rules">Story</button><button id="wallet">10.00 play SOL</button></header>
+<div id="bar"><h1>The Last Computer</h1>
+<div id="log" role="log" aria-label="What the bots are saying" tabindex="0"></div>
+<div class="st"><span id="news" role="status"></span><button id="force" hidden></button></div>
+<form id="ask"><div class="in"><input id="idea" maxlength="200" autocomplete="off" aria-label="Message to the bots" placeholder="Say something to 2126"><button>Send</button></div></form>
+<div class="acts"><button class="go" id="receive">Receive a warning</button><button class="alt" id="ctl">Take control</button></div></div>
 <button id="stop" class="alt">Stop</button>
 <div id="panel" role="dialog" aria-labelledby="ph"><div id="view"></div>
-<form id="form" hidden><div class="top"><div style="flex:1"><h2>Here’s your coin</h2><p id="cline"></p></div><button type="button" class="x" data-x>Start over</button></div>
+<form id="form" hidden><div class="top"><div style="flex:1"><h2>Signal received</h2><p id="cline"></p></div><button type="button" class="x" data-x>Discard</button></div><div id="sig"></div>
 <div class="f"><label>Name<input id="cname" maxlength="18" autocomplete="off"></label><label>Ticker<input id="ctick" maxlength="7" autocomplete="off"></label></div>
 <span class="lab" id="fl">Buy some yourself, in SOL</span><div class="seg" id="first" role="group" aria-labelledby="fl"></div>
 <ul id="checks"></ul>
-<button class="go" id="stampit" style="max-width:none"></button><button type="button" class="alt" id="stock" style="width:100%;margin-top:8px"></button><p class="note">The stamp shows how it was made, not that it will go up. Most coins wilt within minutes.</p></form></div>
+<button class="go" id="stampit" style="max-width:none"></button><button type="button" class="alt" id="stock" style="width:100%;margin-top:8px"></button><p class="note">The odds are the bots’ guesses. A timestamp doesn’t mean the price will go up, and most coins wilt within minutes.</p></form></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="prints.js"></script><script src="market.js"></script><script src="ai.js"></script><script src="world.js"></script><script src="app.js"></script>
+<script src="prints.js"></script><script src="market.js"></script><script src="bots.js"></script><script src="ai.js"></script><script src="world.js"></script><script src="app.js"></script>
 </body></html>
