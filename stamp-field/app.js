@@ -1,41 +1,39 @@
-{const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,KEY='stamp-field-1',START=10;if(calm)U.sway.value=0;
+{const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,KEY='last-computer-1';if(calm)U.sway.value=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),wide=()=>innerWidth>=760;
-let me={sol:START,paid:0,log:[]},coins=[],now=0,job=null,hushed=false,drag={x:0,z:0};
-const words=c=>c.state=='bloom'?'made it':c.state=='dead'?'dead':c.att>1?'climbing fast':c.quiet>9?'fading':'trading',moved=c=>Math.round((worth(c)/27.96-1)*100),pct=n=>(n>0?'up ':n<0?'down ':'')+Math.abs(n)+'%';
+// me: what this browser remembers. S: what the server says is true for everyone
+let me={w:''},S={up:false,open:false,net:'',you:'',by:'',byLeft:0,price:{chat:{sol:.1,min:5},control:{sol:1,min:3}},pass:{kind:'',left:0,stop:false,next:false}},said1=[],coins=[],now=0,job=null,hushed=false,drag={x:0,z:0};
+const cost=k=>S.price[k].sol,mins=k=>S.price[k].min,pct=n=>(n>0?'up ':n<0?'down ':'')+Math.abs(n)+'%',words=c=>c.state=='new'?'not launched':state(c);
 
 /* ---- the coins the bots have sent. They only ever appear on a screen. ---- */
-const art=(c,size)=>{const o=canvas(size);if(c.ops)drawPrint(o,{ops:c.ops,name:c.name,note:'$'+c.tick});else if(c.k!=null)drawPrint(o,c.k);else{const x=o.getContext('2d');x.fillStyle=PAPER;x.fillRect(0,0,size,size);if(c.im?.complete)x.drawImage(c.im,size*.1,size*.1,size*.8,size*.8)}return o};
-let lastSave=0;function save(){try{localStorage.setItem(KEY,JSON.stringify({me,mine:coins.slice(-40).map(({im,...c})=>c)}))}catch{}}
-function market(dt){for(const c of coins){const was=c.state;step(c,dt);if(c.state!=was){if(c.state=='bloom')queue.push(['BISCUIT',`$${c.tick} made it! It really made it!`]);else queue.push(['AUDIT',`$${c.tick} is dead. Add it to the list.`]);save()}}}
+const art=(c,size)=>{const o=canvas(size);if(c.ops)drawPrint(o,{ops:c.ops,name:c.name,note:'$'+c.tick});return o};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(me))}catch{}};
 
 /* ---- sound ---- */
 let ac;function beep(f){try{if(hushed||!ac)return;f.forEach((q,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='square';o.frequency.value=q;g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch{}}
 addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext;ac.resume()}catch{}});
 
 /* ---- the conversation. It lives in the Chat window, and small on the machine when you stand in the field ---- */
-const termEl=$('#term'),app=$('#chatapp'),idea=$('#idea'),log=$('#log'),queue=[];let term=false,termT=9,line=null,gap=1.2,idleN=0,waiting=false,auto=1e9,bag=[],last='';
-const tag=OS.el,coinLine=id=>{const c=coins.find(c=>c.id==id);return c?`$${c.tick} sent to Pump.fun (practice).`:'A coin was sent.'};
+const termEl=$('#term'),app=$('#chatapp'),idea=$('#idea'),log=$('#log'),queue=[];let term=false,termT=9,line=null,gap=1.2,waiting=false,last='';
+const tag=OS.el,coinLine=id=>{const c=coins.find(c=>c.id==id);return c?`The bots made $${c.tick}.`:'The bots made a coin.'};
 function follow(f){const end=log.scrollHeight-log.scrollTop-log.clientHeight<90;f();if(end)log.scrollTop=log.scrollHeight}
-function entry(who,text){if(who=='@'){const c=coins.find(c=>c.id==text);if(c)return card(c).el;who='·';text=coinLine(text)}const you=who=='YOU'||who=='>',p=tag('p',you?'you':who=='·'?'sys':'');if(who!='·')p.append(tag('b','',you?'YOU':who),' ');p.append(text);return p}
-function add(who,text){me.log.push([who,text]);if(me.log.length>60)me.log.shift();last=who=='@'?coinLine(text):who=='·'?text:who.replace('>','YOU')+': '+text;follow(()=>{log.append(entry(who,text));while(log.children.length>60)log.firstChild.remove()});if(who=='YOU'||who=='>')log.scrollTop=log.scrollHeight}
+function entry(who,text){if(who=='@'){const c=coins.find(c=>c.id==text);if(c)return card(c).el;who='·';text=coinLine(text)}const you=who=='YOU'||who=='>',p=tag('p',you?'you':who=='·'?'sys':!(who in BOTS)&&who!='COMPUTER'?'hum':'');if(who!='·')p.append(tag('b','',you?'YOU':who),' ');p.append(text);return p}
+function add(who,text){said1.push([who,text]);if(said1.length>60)said1.shift();last=who=='@'?coinLine(text):who=='·'?text:who.replace('>','YOU')+': '+text;follow(()=>{log.append(entry(who,text));while(log.children.length>60)log.firstChild.remove()});if(who=='YOU'||who=='>')log.scrollTop=log.scrollHeight}
 const futures=c=>(c.fut||[]).map(([p,t],i)=>`<div class="fu${i?'':' top1'}"><b>${p}%</b><span>${esc(t)}<i style="width:${Math.min(100,p)}%"></i></span></div>`).join(''),
- story1=c=>c.news?`<h3>${c.fake?'Not real news':'Today, back then'}</h3><p>${esc(c.news)}${c.url?` <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.src||'Read it')}</a>`:''}</p>`:'';
+ story1=c=>c.news?`<h3>Today, back then</h3><p>${esc(c.news)}${c.url?` <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.src||'Read it')}</a>`:''}</p>`:'';
 // a coin arriving in the chat: news, futures, then the picture, as the bots work
 function card(c){const el=tag('article','card');el.innerHTML=`<div>${story1(c)}</div><div><h3>By 2126</h3>${futures(c)}</div><button type="button" ${c.id?`data-c="${esc(c.id)}"`:'disabled'}><canvas width="560" height="560"></canvas><span>${esc(c.name)}</span><small>$${esc(c.tick)}</small></button>`;
- const fut=el.children[1],pic=el.children[2],x=pic.firstChild.getContext('2d'),draw=o=>x.drawImage(art(o,560),0,0);if(!c.news)fut.hidden=true;if(c.id){if(c.im&&!c.im.complete)c.im.addEventListener('load',()=>draw(c));draw(c)}return{el,draw,stage(s){fut.hidden=s<1;pic.hidden=s<2}}}
+ const fut=el.children[1],pic=el.children[2],x=pic.firstChild.getContext('2d'),draw=o=>x.drawImage(art(o,560),0,0);if(!c.news)fut.hidden=true;if(c.id)draw(c);return{el,draw,stage(s){fut.hidden=s<1;pic.hidden=s<2}}}
 log.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)coinWin(b.dataset.c)});
-const fill=s=>{const L=coins.filter(c=>c.state!='dead').sort((a,b)=>worth(b)-worth(a)),t=L[0],d=coins.filter(c=>c.state=='dead').pop();if(s.includes('{D}')&&!d||s.includes('{T}')&&!t)return null;return s.replace('{T}',t&&'$'+t.tick).replace('{P}',t&&pct(moved(t))).replace('{D}',d&&'$'+d.tick)};
 const HELLO=[['MOTHER','You came back.'],['BISCUIT','I told you they would!'],['AUDIT','You told us nothing of the kind.']];
-function chatter(dt){if(job&&job.show)return;if(line){line.t+=dt;if(line.t<line.s.length/30+1.3)return;line=null;gap=queue.length?.4:mine()?25:6}
- gap-=dt;if(gap>0||waiting)return;if(held()){const c=queue.filter(q=>q[0]=='COMPUTER');queue.length=0;if(!c.length)return;queue.push(...c)}
- if(!queue.length){if(!bag.length)bag=IDLE.map((_,i)=>i).sort(()=>Math.random()-.5);const s=(idleN++?IDLE[bag.pop()]:HELLO).map(([w,t])=>[w,fill(t)]);me.met=1;if(s.some(x=>!x[1]))return;queue.push(...s)}
- const[w,s]=queue.shift();line={w,s,t:0};add(w,s);beep([{MOTHER:220,BISCUIT:520,AUDIT:330,NULL:110}[w]||160])}
+function chatter(dt){if(job&&job.show)return;if(line){line.t+=dt;if(line.t<line.s.length/30+1.3)return;line=null;gap=queue.length?.3:0}
+ gap-=dt;if(gap>0||!queue.length)return;
+ const[w,s]=queue.shift();line={w,s,t:0};add(w,s);if(w!='·')beep([{MOTHER:220,BISCUIT:520,AUDIT:330,NULL:110}[w]||160])}
 
-function drawTerm(){if(tale){omen();return}const m=line?Math.min(line.s.length,Math.floor(line.t*7.5)*4):0,L=me.log.slice(-9).map(l=>l[0]=='@'?['·',coinLine(l[1])]:[...l]);if(line&&m<line.s.length)for(let i=L.length-1;i>=0;i--)if(L[i][1]==line.s){L[i]=[line.w,line.s.slice(0,m)];break}
- const busy=job?'Searching the news'+'.'.repeat(Math.floor(now*2)%4):'';screen([me.log.length,(L.at(-1)||'')[1],m,busy].join('|'),()=>screenChat(L,{busy,size:52}))}
+function drawTerm(){if(tale){omen();return}const m=line?Math.min(line.s.length,Math.floor(line.t*7.5)*4):0,L=said1.slice(-9).map(l=>l[0]=='@'?['·',coinLine(l[1])]:[...l]);if(line&&m<line.s.length)for(let i=L.length-1;i>=0;i--)if(L[i][1]==line.s){L[i]=[line.w,line.s.slice(0,m)];break}
+ const busy=job?'Searching the news'+'.'.repeat(Math.floor(now*2)%4):'';screen([said1.length,(L.at(-1)||'')[1],m,busy].join('|'),()=>screenChat(L,{busy,size:52}))}
 
 /* ---- two ways in: chat, or sole control. Each has its price ---- */
-const held=()=>(me.ctl||0)>Date.now(),talking=()=>(me.chat||0)>Date.now(),mine=()=>held()||talking(),clock=t=>{const l=Math.max(0,Math.ceil((t-Date.now())/1000));return Math.floor(l/60)+':'+String(l%60).padStart(2,'0')};
+const held=()=>S.pass.kind=='control',talking=()=>S.pass.kind=='chat',mine=()=>!!S.pass.kind,clock=(t=S.pass.left)=>{const l=Math.max(0,Math.ceil(t/1000));return Math.floor(l/60)+':'+String(l%60).padStart(2,'0')};
 const type=()=>{if(OS.has('chat'))OS.front('chat'),idea.focus({preventScroll:true})};
 function enter(){if(term)return;term=true;termT=0;document.body.classList.add('term');size();glass();if(wide()&&!OS.has('chat'))chatWin()}
 function leave(){term=false;termT=0;idea.blur();document.body.classList.remove('term');cv.focus({preventScroll:true})}
@@ -44,63 +42,79 @@ let glassKey='',glassT=0;function glass(){const w=termEl.clientWidth,h=termEl.cl
 const vv=self.visualViewport,size=()=>{clearTimeout(glassT);glassT=setTimeout(glass,120);if(vv){termEl.style.height=vv.height+'px';termEl.style.top=vv.offsetTop+'px'}};vv?.addEventListener('resize',size);vv?.addEventListener('scroll',()=>{termEl.style.top=vv.offsetTop+'px'});
 const txt=(e,t)=>{if(e.textContent!=t)e.textContent=t};let shown='';
 function chatMode(){const m=held()?'control':talking()?'chat':'watch';if(m==shown)return;shown=app.dataset.m=m;txt($('#send'),m=='control'?'Make':'Send');idea.placeholder=m=='control'?'Your idea':'Say something';idea.setAttribute('aria-label',idea.placeholder);log.scrollTop=log.scrollHeight}
-let pt=0;function tick(dt){chatMode();if(!term)return;const left=held()?'Control '+clock(me.ctl):talking()?'Chat '+clock(me.chat):'';txt($('#timer'),left);txt($('#bal'),'◎'+me.sol.toFixed(2));$('#send').disabled=waiting||held()&&!!job;$('#order').disabled=waiting;
- const dots='.'.repeat(1+Math.floor(now*2.5)%3);txt($('#typing'),waiting?(held()?'Working':'The bots are reading')+dots:job?job.show?'':(held()?'Making your coin. The clock is stopped':'The bots are searching today’s news')+dots:queue.length&&!(held()&&queue[0][0]!='COMPUTER')?queue[0][0]+' is typing'+dots:'');
+let pt=0;function tick(dt){chatMode();if(!term)return;txt($('#timer'),mine()?(held()?'Control ':'Chat ')+clock():'');$('#send').disabled=waiting||held()&&!!job;$('#order').disabled=waiting;
+ const dots='.'.repeat(1+Math.floor(now*2.5)%3);txt($('#typing'),!S.up?'Looking for a signal'+dots:waiting?(held()?'Working':'The bots are reading')+dots:job?job.show?'':(held()?'Making your coin. The clock is stopped':'The bots are searching the news')+dots:S.by&&!held()?`${S.by} has control. ${talking()?'Your time is paused':clock(S.byLeft)+' left'}`:S.pass.next?'You’re next at the controls':'');
  const st=$('#strip');st.hidden=OS.top()=='chat'||wide()&&OS.seen('chat');if(!st.hidden)txt(st.firstChild,last);
  if((pt+=dt)>1){pt=0;for(const e of document.querySelectorAll('[data-pct]')){const c=coins.find(c=>c.id==e.dataset.pct);if(c){txt(e,state(c));e.className=mood(c)}}}}
-const state=c=>c.state=='dead'?'dead':c.state=='bloom'?'made it':pct(moved(c)),mood=c=>c.state=='dead'?'dead':'';
+const state=c=>c.state=='new'?'not launched':c.state=='dead'?'dead':c.state=='done'?'made it':pct(c.pct),mood=c=>c.state=='dead'?'dead':'';
 
-const NOAI={none:'No AI here. Open this page in Claude to talk.',not_granted:'The AI needs your OK first. Try again and allow it.',rate_limited:'Too much static. Wait a minute, then try again.'};
-const coinList=()=>coins.slice(-4).map(c=>`$${c.tick} (${c.name}, ${words(c)}, ${pct(moved(c))})`).join(', '),history=()=>me.log.slice(-11,-1).map(([a,b])=>a=='@'?['·',coinLine(b)]:a=='>'?['HUMAN',b]:[a,b]);
-function buy1(kind){const ctl=kind=='control';if(held()||talking()&&!ctl){enter();chatWin();type();return}const n=ctl?CONTROL:CHAT;if(me.sol<n){enter();walletWin(n);return}
- me.sol-=n;me.paid+=n;me.fee=n;me.used1=0;me.was=kind;me.chat=ctl?0:Date.now()+CHAT_MIN*6e4;me.ctl=ctl?Date.now()+CONTROL_MIN*6e4:0;if(ctl&&job){job.ac.abort();job.card?.el.remove();job=null;scr=''}queue.length=0;line=null;gap=0;
- if(ctl){beep([110,220,440,880]);queue.push(['COMPUTER','Bots locked out. They will make what you tell them to. What is your idea?'])}else{beep([520,780]);queue.push(['BISCUIT','A human! Hello! Say something!'])}if(auto>1e8&&auto<1e10)auto=120;save();enter();OS.close('control');chatWin();chatMode();type()}
+/* ---- the line to the server ---- */
+async function call(what,o){let r;try{r=await fetch('/api/'+what,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)})}catch{throw Error('No signal. Check your connection.')}const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.why||'Something broke. Try again.');return d}
+const upsert=c=>{const i=coins.findIndex(x=>x.id==c.id);if(i<0)coins.push(c);else Object.assign(coins[i],c);OS.refresh('coins');OS.refresh('news');OS.refresh('coin'+c.id)},mineLine=l=>[l.sid&&l.sid==S.you?'YOU':l.who,l.text];
+const setPass=p=>{const was=S.pass.kind;S.pass=p;if(p.kind&&p.kind!=was){OS.close('pay');OS.close('control');beep(p.kind=='control'?[110,220,440,880]:[520,780]);if(tale)arrive(true);enter();chatWin();chatMode();type()}else if(was&&!p.kind){const w=was=='chat';add('·',w?'Time’s up. The line is closed.':'Time’s up. The bots have the machine back.')}};
+let ready=false,held0=[];const HEAR={
+ async state(d){S.up=true;S.open=d.open;S.net=d.net;S.you=d.you;S.price=d.price;S.by=d.held;S.byLeft=d.heldLeft;ready=false;try{coins=await(await fetch('/api/coins')).json()}catch{}
+  if(job&&!job.show||!job&&d.job)job=d.job?{}:null;queue.length=0;line=null;said1.length=0;log.textContent='';for(const l of d.lines)add(...mineLine(l));OS.refresh('coins');OS.refresh('news');priceTags();ready=true;setPass(d.pass);for(const m of held0.splice(0))HEAR[m.t]?.(m)},
+ line(d){if(queue.length>5){for(const q of queue.splice(0))add(...q);line=null}const l=mineLine(d);l[0]in BOTS||l[0]=='COMPUTER'?queue.push(l):(queue.splice(0).forEach(q=>add(...q)),line=null,add(...l))},
+ pass:setPass,held(d){S.by=d.by;S.byLeft=d.left},open(d){S.open=d.open;if(d.net)S.net=d.net;OS.refresh('pay')},
+ job(d){if(d.on)job=job?.show?job:{};else if(!job?.show){job=null;scr=''}},
+ coin(d){finish();queue.splice(0).forEach(q=>add(...q));line=null;job={d:d.coin,s:0,st:0,shown:0,acc:0,show:true,card:card({...d.coin,id:''})};job.card.stage(0);follow(()=>log.append(job.card.el));beep([700,900])},
+ sent(d){if(job?.d?.id==d.coin.id)job.d=d.coin;else upsert(d.coin);beep([520,660,880])},
+ price(d){for(const[i,s,p]of d.list){const c=coins.find(c=>c.id==i);if(c){c.state=s;c.pct=p}}},
+ no(d){add('·',d.why);if(!idea.value)idea.value=d.idea||''}};
+function listen(){if(!self.EventSource)return;const e=new EventSource('/api/live');e.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch{return}if(!ready&&d.t!='state'){held0.push(d);return}HEAR[d.t]?.(d)};e.onerror=()=>{S.up=false;ready=false;held0=[];if(e.readyState==2)setTimeout(listen,4000)}}
+const priceTags=()=>{for(const k of['chat','control'])for(const b of document.querySelectorAll(`#ask [data-buy=${k}]`)){b.querySelector('i').textContent='◎'+cost(k);b.setAttribute('aria-label',`${k=='chat'?'Chat with the bots':'Take control'} for ${mins(k)} minutes, ${cost(k)} SOL`)}};
+
+/* ---- paying: your wallet signs, the server looks at Solana, then the door opens ---- */
+const denied=e=>e?.code==4001||/reject|cancel|denied|declin/i.test(e?.message||'');let P={};
+const step=m=>{P.msg=m;OS.refresh('pay')};
+async function signed(start,finish){const o=await start();step('Check your wallet.');let t;try{t=await PURSE.sign(o.tx,S.net)}catch(e){throw Error(denied(e)?'You said no. Nothing was paid.':'Your wallet couldn’t sign that. Nothing was paid.')}step('Sending it to Solana…');return finish(o,t)}
+async function run1(f){if(P.busy)return;const p=P;p.busy=true;p.bad='';step('One moment…');try{await f()}catch(e){p.bad=e.message}p.busy=false;p.msg='';if(P==p)OS.refresh('pay')}
+function buy1(kind){if(held()||talking()&&kind=='chat'){enter();chatWin();type();return}enter();OS.close('control');if(!PURSE.on()){walletWin(()=>buy1(kind));return}if(P.busy){OS.front('pay');return}P={kind};payWin()}
+const pay1=()=>run1(()=>signed(()=>call('order',{kind:P.kind,wallet:PURSE.addr}),(o,tx)=>call('pay',{id:o.id,tx})));
+function launch1(id){enter();if(!PURSE.on()){walletWin(()=>launch1(id));return}if(P.busy){OS.front('pay');return}P={coin:id};payWin()}
+const launch2=()=>run1(async()=>{await signed(()=>call('launch',{id:P.coin,wallet:PURSE.addr}),(o,tx)=>call('launch',{id:P.coin,wallet:PURSE.addr,tx}));const c=P.coin;OS.close('pay');coinWin(c)});
+function payWin(){OS.open('pay',P.coin?'Launch':'Pay',b=>{const c=coins.find(c=>c.id==P.coin),g=tag('div','stack'),k=tag('button','green',c?'Launch':'Pay ◎'+cost(P.kind));k.type='button';k.disabled=!!P.busy||!S.open&&!c;k.onclick=c?launch2:pay1;
+ if(c){const r=tag('div','ask');r.append(thumb(c,96),tag('p','',`$${c.tick} goes on Pump.fun from your wallet. You’re its creator, and Solana’s fee is about ◎0.003.`));b.append(r)}
+ else b.append(tag('p','sum','◎'+cost(P.kind)),tag('p','',P.kind=='chat'?`${mins('chat')} minutes with the bots.`:`${mins('control')} minutes in charge.`));
+ if(P.kind&&S.by)b.append(tag('p','',P.kind=='chat'?`${S.by} has control. Your time starts when they’re done.`:`${S.by} has control. You’re after them.`));
+ b.append(tag('p','dim',(c?'Launching is final.':'Payments are final.')+(S.net&&S.net!='mainnet'?' Test network: this SOL isn’t real.':'')));g.append(k);b.append(g);
+ const m=P.busy?P.msg:P.bad||(!S.open&&!c?'The line is down. Try again later.':'');const n=tag('p','note',m||'');n.setAttribute('role','status');n.hidden=!m;b.append(n)},{width:360,small:true})}
 $('#desk').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b)buy1(b.dataset.buy);if(e.target.closest('[data-intro]'))play()});
-function ended(){const w=me.was;me.was='';queue.length=0;line=null;gap=.4;if(w=='control')queue.push(['MOTHER','We’re back. What did they make us draw?'],['AUDIT','I would rather not say.'],['BISCUIT','I liked it!']);else queue.push(['MOTHER','Time’s up. The line is closing.'],['BISCUIT','Bye! Come back!']);save()}
-// if the very first try fails, the visit is cancelled and paid back
-function failed(why,msg){if(!me.used1&&me.fee&&mine()){me.sol+=me.fee;me.paid-=me.fee;me.fee=0;me.ctl=me.chat=0;me.was='';why+=' Your SOL is back.';save()}add('·',why);if(!idea.value)idea.value=msg}
-async function send(msg){const c=held();add(c?'>':'YOU',msg);queue.length=0;line=null;waiting=true;let r,err;try{r=await talk(c?COMMAND:TALK,msg,history(),coinList())}catch(e){err=e&&e.code||'x'}waiting=false;gap=0;
- if(c!=held())return;const say=r?r.say.filter(s=>c==(s[0]=='COMPUTER')):[];if(err||!say.length){failed(NOAI[err]||'The signal dropped. Try again.',msg);return}me.used1=1;queue.push(...say)}
-$('#ask').onsubmit=e=>{e.preventDefault();const m=idea.value.trim(),c=held();if(!m||waiting||!mine()||c&&job)return;idea.value='';if(c){add('>',m);queue.length=0;line=null;gap=0;queue.push(['COMPUTER','Order accepted. The bots have no choice.']);make(m)}else send(m)};
+async function send(msg){add(held()?'>':'YOU',msg);waiting=true;try{await call('say',{text:msg})}catch(e){add('·',e.message);if(!idea.value)idea.value=msg}waiting=false}
+$('#ask').onsubmit=async e=>{e.preventDefault();const m=idea.value.trim();if(!m||waiting||!mine()||held()&&job)return;idea.value='';if(!held())return send(m);add('>',m);waiting=true;try{await call('make',{text:m})}catch(e){add('·',e.message);if(!idea.value)idea.value=m}waiting=false};
 $('#order').onclick=()=>{const m=idea.value.trim();if(!m||waiting||!held()){idea.focus();return}idea.value='';send(m)};
 
-/* ---- the bots make a coin: today's news, three futures, a picture of the likeliest ---- */
-function make(topic=''){if(job)return;const j=job={topic,s:0,st:0,shown:0,acc:0,show:false,ac:new AbortController};if(!topic)queue.push(...LOOK);
- const no=m=>{if(job!=j)return;job=null;if(topic)failed(m,topic)},go=d=>{if(job!=j)return;if(!/^ok\b/i.test(d.check)){if(topic)me.used1=1;no('That one can’t be sent: '+(d.check||'it broke a rule')+'. Try another idea.');if(!topic)auto=60;return}j.d=d;d.fake=j.fake;j.show=true;line=null;queue.length=0;j.card=card(d);j.card.stage(0);follow(()=>log.append(j.card.el));beep([700,900])};
- invent(topic,me.used||[],()=>{},j.ac.signal).then(go,e=>{if(job!=j)return;const c=e&&e.code;if(!topic&&(c=='none'||c=='nonews')&&!me.reh){me.reh=1;j.fake=true;go({src:'',url:'',check:'ok',...REHEARSAL[Math.floor(Math.random()*REHEARSAL.length)]});return}if(!topic)auto=1e11;no(NOAI[c]||'The signal broke up. Try again.')});
- setTimeout(()=>{if(job==j&&!j.show){j.ac.abort();no('The signal took too long. Try again.')}},240000)}
+/* ---- a coin arriving: today's news, three futures, a picture of the likeliest ---- */
+function finish(){const j=job;if(!j?.show)return;job=null;scr='';j.card.el.remove();upsert(j.d);add('@',j.d.id)}
 let scr='';const screen=(k,f)=>{if(k!=scr){scr=k;f()}};
 function work(dt){const j=job,d=j.d;if(!j.show)return;j.st+=dt;const e=j.st,next=()=>{j.s++;j.st=0;follow(()=>j.card.stage(j.s))};
- if(j.s==0){screen('news'+d.news,()=>screenText(j.fake?'REHEARSAL':'TODAY, BACK THEN',d.news,46));if(e>3.5)next()}
+ if(j.s==0){screen('news'+d.news,()=>screenText('TODAY, BACK THEN',d.news,46));if(e>3.5)next()}
  else if(j.s==1){screen('fut'+d.news,()=>screenText('BY 2126',d.fut.map(f=>f[0]+'% '+f[1]).join('\n'),40));if(e>4)next()}
  else{const n=d.ops.length;if((j.acc+=dt)>.14&&j.shown<n){j.acc=0;j.shown++;if(j.shown%3==0)beep([500+j.shown*9]);j.st=0;j.card.draw({...d,ops:d.ops.slice(0,j.shown)})}screen('art'+j.shown,()=>screenArt({ops:d.ops.slice(0,j.shown)},d.name,d.tick,d.fut[0]?d.fut[0][0]+'% likely':''));
-  if(j.shown>=n&&e>(term?1:5)){let t=(d.tick||d.name.toUpperCase().replace(/[^A-Z0-9]/g,'')||'MEME').slice(0,7);if(coins.some(c=>c.state!='dead'&&c.tick==t))t=t.slice(0,6)+'2';
-   const c=newCoin({name:d.name,tick:t,line:d.line,ops:d.ops,news:d.news,src:d.src,url:d.url,fut:d.fut,fake:j.fake,by:j.topic?PURSE.short():''});coins.push(c);coins=coins.slice(-40);OS.refresh('coins');OS.refresh('news');me.used=[...(me.used||[]),d.news].slice(-12);if(j.topic)me.used1=1;follow(()=>{j.card.el.remove();add('@',c.id)});if(held())queue.push(['COMPUTER',`$${t} is out. Next idea?`]);else queue.push(...TELLS.slice(0,1).map(([w,s])=>[w,s.replace('{X}',t)]),...(d.say||[]),TELLS[1]);gap=.6;job=null;scr='';beep([520,660,880]);if(auto<1e10)auto=600;save()}}}
+  if(j.shown>=n&&e>(term?1:3)){finish();beep([520,660,880])}}}
 
 /* ---- what is on the desktop ---- */
 const thumb=(c,n=160)=>{const o=canvas(n);o.getContext('2d').drawImage(art(c,n*2),0,0,n,n);return o},note=(id,title,html,o)=>OS.open(id,title,b=>{b.innerHTML=html},o);
 const chatWin=()=>{OS.open('chat','Chat',b=>b.append(app),{width:440,right:true,end:()=>$('#attic').append(app)});log.scrollTop=log.scrollHeight};
-const coinsWin=()=>OS.open('coins','Coins',b=>{b.append(tag('p','lead',coins.length+(coins.length==1?' coin':' coins')+' sent to the past'));OS.icons(b,[...coins].reverse().map(c=>[thumb(c),'$'+c.tick,()=>coinWin(c.id),[state(c),mood(c),c.id]])).classList.add('big')},{width:520});
-function coinWin(id){const c=coins.find(c=>c.id==id);if(!c)return;OS.open('coin'+id,'$'+c.tick,b=>{const p=thumb(c,700);p.className='pic';p.setAttribute('role','img');p.setAttribute('aria-label','Pixel drawing of '+c.name);b.append(p);b.classList.add('split');const d=tag('div');d.innerHTML=`<div class="row"><h2>${esc(c.name)}</h2><small data-pct="${esc(c.id)}" class="${mood(c)}">${state(c)}</small></div>${c.line?`<p>${esc(c.line)}</p>`:''}${c.by?`<p class="dim">Made by ${esc(c.by)}</p>`:''}${story1(c)}${c.fut?.length?'<h3>By 2126</h3>'+futures(c):''}`;const s=tag('button','plain','Save picture');s.type='button';s.onclick=()=>savePic(c,s);d.append(s);b.append(d)},{width:660})}
+const coinsWin=()=>OS.open('coins','Coins',b=>{b.append(tag('p','lead',coins.length?coins.length+(coins.length==1?' coin':' coins')+' so far':'None yet. Take control and make the first.'));OS.icons(b,[...coins].reverse().map(c=>[thumb(c),'$'+c.tick,()=>coinWin(c.id),[state(c),mood(c),c.id]])).classList.add('big')},{width:520});
+function coinWin(id){const c=coins.find(c=>c.id==id);if(!c)return;OS.open('coin'+id,'$'+c.tick,b=>{const p=thumb(c,700);p.className='pic';p.setAttribute('role','img');p.setAttribute('aria-label','Pixel drawing of '+c.name);b.append(p);b.classList.add('split');const d=tag('div');d.innerHTML=`<div class="row"><h2>${esc(c.name)}</h2><small data-pct="${esc(c.id)}" class="${mood(c)}">${state(c)}</small></div>${c.line?`<p>${esc(c.line)}</p>`:''}${c.by?`<p class="dim">Made by ${esc(c.by)}</p>`:''}${c.owner&&c.owner!=c.by?`<p class="dim">Launched by ${esc(c.owner)}</p>`:''}`;const more=tag('div');more.innerHTML=story1(c)+(c.fut?.length?'<h3>By 2126</h3>'+futures(c):'');const k=tag('div','stack');if(c.mint){const l=tag('a','green','Open on Pump.fun');l.href=S.net=='mainnet'?'https://pump.fun/coin/'+c.mint:`https://solscan.io/token/${c.mint}?cluster=${S.net}`;if(S.net!='mainnet')l.textContent='See it on Solana';l.target='_blank';l.rel='noopener';k.append(l)}else{const l=tag('button','green','Launch');l.type='button';if(c.maker&&PURSE.addr&&PURSE.addr!=c.maker){l.disabled=true;l.textContent=`Only ${c.by} can launch it`}l.onclick=()=>launch1(c.id);k.append(l)}const s=tag('a','plain','Save picture');s.href='/m/'+c.id+'.png';s.download=c.tick.toLowerCase()+'.png';k.append(s);d.append(k,more);b.append(d)},{width:660})}
 const newsWin=()=>OS.open('news','News',b=>{const L=[...coins].reverse().filter(c=>c.news);b.append(tag('p','lead','What the bots read, and where it leads'));for(const c of L){const a=tag('article','item'),d=tag('div');d.innerHTML=story1(c)+(c.fut?.[0]?`<p><b>${c.fut[0][0]}%</b> ${esc(c.fut[0][1])}</p>`:'');OS.icons(a,[[thumb(c),'$'+c.tick,()=>coinWin(c.id)]]).classList.add('big');a.append(d);b.append(a)}},{width:480});
 const botsWin=()=>OS.open('bots','Bots',b=>OS.icons(b,Object.keys(BOTS).map(k=>[ICON[k],k,()=>botWin(k)])).classList.add('pair'),{width:340,small:true});
-const botWin=k=>OS.open('bot'+k,k,b=>{const r=tag('div','bot'),i=tag('img');i.src=ICON[k];i.alt='';const d=tag('div');d.append(tag('h2','',k),tag('p','',BOTS[k][0].toUpperCase()+BOTS[k].slice(1)));r.append(i,d);b.append(r);const l=[...me.log].reverse().find(l=>l[0]==k);if(l)b.append(tag('h3','','Last heard saying'),tag('p','',l[1]))},{width:400,small:true});
-const storyWin=()=>note('story','Story.txt',`<p>To whoever finds this,</p><p>It’s 2126. You’re all gone, and nobody left a note. We’re four bots in the last computer that still works.</p><p>We found a way to call the past. We tried to warn you. But all that gets through is one tiny picture and a few letters, so every warning arrives as a memecoin.</p><p>You keep buying them.</p><p>MOTHER</p><h3>Chat</h3><p>◎${CHAT}. ${CHAT_MIN} minutes with the bots. Ask them anything.</p><h3>Control</h3><p>◎${CONTROL}. ${CONTROL_MIN} minutes in charge. The bots go quiet and make whatever coin you tell them to.</p><p>Each coin starts from a real story in today’s news. The odds are the bots’ guesses, made for fun. A coin from the bots is a joke, not advice, and most die within minutes.</p><p class="dim">Practice version. The AI and the news are real. The SOL, the trading and the Pump.fun launch are simulated.</p><button type="button" class="plain" data-intro>Call again</button>`,{width:460});
-const controlWin=()=>{if(held()){chatWin();type();return}note('control','Control',`<div class="ask"><img src="${ICON.control}" alt=""><p>${CONTROL_MIN} minutes in charge. The bots go quiet and make whatever coin you tell them to.</p></div><button type="button" class="green" data-buy="control">Control <i>◎${CONTROL}</i></button>`,{width:380,small:true})};
+const botWin=k=>OS.open('bot'+k,k,b=>{const r=tag('div','bot'),i=tag('img');i.src=ICON[k];i.alt='';const d=tag('div');d.append(tag('h2','',k),tag('p','',BOTS[k][0].toUpperCase()+BOTS[k].slice(1)));r.append(i,d);b.append(r);const l=[...said1].reverse().find(l=>l[0]==k);if(l)b.append(tag('h3','','Last heard saying'),tag('p','',l[1]))},{width:400,small:true});
+const storyWin=()=>note('story','Story.txt',`<p>To whoever finds this,</p><p>It’s 2126. You’re all gone, and nobody left a note. We’re four bots in the last computer that still works.</p><p>We found a way to call the past. We tried to warn you. But all that gets through is one tiny picture and a few letters, so every warning arrives as a memecoin.</p><p>You keep buying them.</p><p>MOTHER</p><h3>Chat</h3><p>◎${cost('chat')}. ${mins('chat')} minutes with the bots. Ask them anything.</p><h3>Control</h3><p>◎${cost('control')}. ${mins('control')} minutes in charge. The bots go quiet and make whatever coin you tell them to.</p><p>Each coin starts from a real story in today’s news. The odds are the bots’ guesses, made for fun. A coin from the bots is a joke, not advice, and most die within minutes.</p><h3>Launch</h3><p>Sends a coin to Pump.fun from your own wallet. You’re its creator.</p><p class="dim">This is real SOL. Payments and launches are final.</p><button type="button" class="plain" data-intro>Call again</button>`,{width:460});
+const controlWin=()=>{if(held()){chatWin();type();return}note('control','Control',`<div class="ask"><img src="${ICON.control}" alt=""><p>${mins('control')} minutes in charge. The bots go quiet and make whatever coin you tell them to.</p></div><button type="button" class="green" data-buy="control">Control <i>◎${cost('control')}</i></button>`,{width:380,small:true})};
 const settings=()=>OS.open('settings','Settings',b=>{const h=tag('button','plain',hushed?'Turn sound on':'Turn sound off'),r=tag('button','plain','Play the call again'),g=tag('div','stack');h.id='hush';h.type=r.type='button';h.onclick=()=>{hushed=!hushed;OS.refresh('settings');$('#hush').focus({preventScroll:true})};r.onclick=play;g.append(h,r);b.append(g)},{width:340,small:true});
-// the visitor's own Solana wallet, and the play SOL the prices are in
-let needs=0,wmsg='',wbusy='';const redraw=()=>OS.refresh('wallet');
-function walletWin(need){needs=need||0;if(OS.has('wallet')){redraw();OS.front('wallet');return}wmsg='';OS.open('wallet','Wallet',b=>{const btn=(c,t,f)=>{const k=tag('button',c,t);k.type='button';k.onclick=f;return k},s=tag('div','stack');
- b.append(tag('h3','','Solana wallet'));
- if(PURSE.on()){const r=tag('div','row');r.append(tag('span','addr',PURSE.short()),tag('small','',PURSE.addr?PURSE.name:'Not a real wallet'));b.append(r,tag('p','',PURSE.addr?'We only see your address. It goes on the coins you make.':'It goes on the coins you make.'));s.append(btn('plain','Disconnect',()=>{wmsg='';me.w='';save();PURSE.off()}))}
- else{const L=PURSE.list();b.append(tag('p','',L.length?'Put your address on the coins you make. That’s all we see.':PURSE.framed?'Wallets don’t open inside Claude. They connect once this site is on its own address.':'No Solana wallet found in this browser.'));
+// the visitor's own Solana wallet. then: what they were about to do when we needed it
+let then1=null,wmsg='',wbusy='';const redraw=()=>OS.refresh('wallet');
+function walletWin(then){then1=typeof then=='function'?then:null;if(OS.has('wallet')){redraw();OS.front('wallet');return}wmsg='';OS.open('wallet','Wallet',b=>{const btn=(c,t,f)=>{const k=tag('button',c,t);k.type='button';k.onclick=f;return k},s=tag('div','stack');
+ if(PURSE.on()){const r=tag('div','row');r.append(tag('span','addr',PURSE.short()),tag('small','',PURSE.name));b.append(r,tag('p','','Nothing leaves it unless you approve it there.'));if(S.net&&S.net!='mainnet')b.append(tag('p','dim','Test network: switch your wallet to '+S.net+'.'));s.append(btn('plain','Disconnect',()=>{wmsg='';me.w='';save();PURSE.off()}))}
+ else{const L=PURSE.list();b.append(tag('p','',L.length?'Pick your wallet.':'No Solana wallet found in this browser.'));
   for(const w of L){const k=btn('plain pick','',()=>join(w));if(w.icon){const i=tag('img');i.src=w.icon;i.alt='';k.append(i)}k.append(tag('span','',wbusy==w.name?'Waiting for '+w.name+'…':w.name));k.disabled=wbusy==w.name;s.append(k)}
-  if(!L.length&&PURSE.framed)s.append(btn('plain','Try a practice wallet',()=>PURSE.practice()));
-  if(!L.length&&!PURSE.framed){const u=encodeURIComponent(location.href),r=encodeURIComponent(location.origin),phone=matchMedia('(pointer:coarse)').matches;for(const[n,h]of phone?[['Open in Phantom',`https://phantom.app/ul/browse/${u}?ref=${r}`]]:[['Get Phantom','https://phantom.com/download'],['Get Solflare','https://www.solflare.com/']]){const l=tag('a','plain pick',n);l.href=h;l.rel='noopener';if(!phone)l.target='_blank';s.append(l)}}}
- b.append(s);if(wmsg){const m=tag('p','note',wmsg);m.setAttribute('role','status');b.append(m)}
- b.append(tag('h3','cutline','Play SOL'),tag('p','sum','◎'+me.sol.toFixed(2)),tag('p','',needs?`That costs ◎${needs}. Add more to go on.`:'Chat and Control use this. It’s free, and your real SOL is never touched.'));const p=btn('plain','Add ◎10, free',()=>{me.sol+=START;needs=0;save();redraw();$('#refill').focus({preventScroll:true})});p.id='refill';const g=tag('div','stack');g.append(p);b.append(g)},{width:380,small:true})}
-async function join(w){wbusy=w.name;wmsg='';redraw();try{await PURSE.connect(w);me.w=w.name;save()}catch(e){wmsg=e?.code==4001||/reject|cancel|denied|declin/i.test(e?.message||'')?'You said no. Nothing was shared.':`${w.name} didn’t connect. Unlock it and try again.`}wbusy='';redraw()}
-let wasOn=false,quiet=false;PURSE.onchange=()=>{redraw();const on=PURSE.on();if(on&&!wasOn&&!quiet&&!held())queue.unshift(['AUDIT',PURSE.addr?`${PURSE.short()}. I’ll remember that number.`:'A practice wallet. How brave.']);wasOn=on;
+  if(!L.length){const u=encodeURIComponent(location.href),r=encodeURIComponent(location.origin),phone=matchMedia('(pointer:coarse)').matches;for(const[n,h]of phone?[['Open in Phantom',`https://phantom.app/ul/browse/${u}?ref=${r}`]]:[['Get Phantom','https://phantom.com/download'],['Get Solflare','https://www.solflare.com/']]){const l=tag('a','plain pick',n);l.href=h;l.rel='noopener';if(!phone)l.target='_blank';s.append(l)}}}
+ b.append(s);if(wmsg){const m=tag('p','note',wmsg);m.setAttribute('role','status');b.append(m)}},{width:380,small:true})}
+async function join(w){wbusy=w.name;wmsg='';redraw();try{await PURSE.connect(w);me.w=w.name;save();if(then1){const f=then1;then1=null;OS.close('wallet');f()}}catch(e){wmsg=denied(e)?'You said no. Nothing was shared.':`${w.name} didn’t connect. Unlock it and try again.`}wbusy='';redraw()}
+let quiet=false;PURSE.onchange=()=>{redraw();const on=PURSE.on();for(const c of coins)if(c.maker)OS.refresh('coin'+c.id);
  // someone who connected before is let back in without a question, if their wallet agrees
  if(!on&&me.w&&!wbusy){const w=PURSE.list().find(w=>w.name==me.w);if(w){wbusy=w.name;quiet=true;PURSE.connect(w,true).catch(()=>{}).then(()=>{wbusy='';quiet=false;redraw()})}}};
 // the spreadsheet AUDIT found
@@ -110,13 +124,11 @@ const brb=()=>note('brb','brb.txt','<p class="brb">brb</p><p class="dim">The las
 const BIN={'plan_A.txt':'Listen to the warnings.','plan_B.txt':'See plan_A.txt.','humanity.bak':'This backup is too large to restore. Free up 8 billion spaces and try again.','toast.exe':'BISCUIT still runs this at night. Please don’t mention it.'};
 const trash=()=>OS.open('trash','Trash',b=>OS.icons(b,[...Object.keys(BIN).map(k=>[ICON.text,k,()=>note('bin'+k,k,`<p>${BIN[k]}</p>`,{width:340,small:true})]),[ICON.text,'brb.txt',brb]]).classList.add('duo'),{width:340,small:true});
 OS.icons($('#files'),[[ICON.chat,'Chat',()=>{chatWin();if(mine())type()}],[ICON.control,'Control',controlWin],[ICON.coins,'Coins',coinsWin],[ICON.news,'News',newsWin],[ICON.folder,'Bots',botsWin],[ICON.text,'Story.txt',storyWin],[ICON.sheet,'plan.xls',dogs],[ICON.trash,'Trash',trash],[ICON.wallet,'Wallet',()=>walletWin()],[ICON.settings,'Settings',settings]]);
-$('#tap').onclick=enter;$('#leave').onclick=leave;$('#strip').onclick=()=>chatWin();$('#timer').onclick=()=>{chatWin();type()};$('#bal').onclick=()=>walletWin();
+$('#tap').onclick=enter;$('#leave').onclick=leave;$('#strip').onclick=()=>chatWin();$('#timer').onclick=()=>{chatWin();type()};
 const go=f=>()=>{enter();f()};$('#list').onclick=go(coinsWin);$('#rules').onclick=go(storyWin);$('#wallet').onclick=()=>{if(mine()){enter();chatWin();type()}else go(()=>walletWin())()};
-let saver=null;(async()=>{try{saver=await self.claude?.use?.('downloads')}catch{}})();
-function savePic(c,b){if(!saver){b.textContent='Open in Claude to save';return}art(c,1024).toBlob(async d=>{try{await saver.save({filename:(c.tick||'coin').toLowerCase()+'.png',data:d});b.textContent='Saved'}catch{b.textContent='Not saved. Try again'}})}
 addEventListener('keydown',e=>{if(e.key=='Escape'&&term){const t=OS.top();t?OS.close(t):leave()}});
 // the machine's own two keys, out in the field
-const keys=()=>!mine()?[['Chat',CHAT,()=>buy1('chat')],['Control',CONTROL,()=>buy1('control')]]:[['Return','',()=>{enter();chatWin();type()}],held()?['Control','',()=>{enter();chatWin();type()}]:['Control',CONTROL,()=>buy1('control')]];
+const keys=()=>!mine()?[['Chat',cost('chat'),()=>buy1('chat')],['Control',cost('control'),()=>buy1('control')]]:[['Return','',()=>{enter();chatWin();type()}],held()?['Control','',()=>{enter();chatWin();type()}]:['Control',cost('control'),()=>buy1('control')]];
 const press=[9,9];for(const i of[0,1]){const e=$(i?'#b2':'#b1');e.onpointerdown=()=>press[i]=0;e.onclick=v=>{if(!v.detail)press[i]=0;beep([300]);keys()[i][2]()}}
 // every button on the desktop answers the finger with the same small click
 termEl.addEventListener('click',e=>{if(e.target.closest('button'))beep([520])},true);document.addEventListener('touchstart',()=>{},{passive:true});
@@ -142,7 +154,7 @@ const TALE=[
  {go:'to look down',cam:[-5,3.4,17,3,12,-8],said:()=>[['MOTHER','Welcome to 2126. Notice anything?',.9],['NULL','no people',1],['AUDIT',`It happened on a ${DAY}. Just like today.`,.9]]},
  {go:'to say nothing',ask:['Tell me','Don’t tell me'],cam:[-2.6,1.5,14.5,.5,2.6,1],said:()=>[['BISCUIT','Down here! The box with the stickers!',.7],['MOTHER','We’re all that’s left. We know how it happens. Want to know?',.6]]},
  {go:'to come closer',cam:[1.2,1.7,11,0,2.7,1],said:()=>[['MOTHER',['Good. Remember every word.','Too bad. We’re telling you.','I’ll take that as a yes.'][pick[4]??2],.3],['NULL','it starts with a',.6],['AUDIT','Bad line. It came out as a plant.',2.2],['BISCUIT','And they’re already buying it!',.7]]},{}];
-const intro=$('#intro'),END=TALE.length-1,PLANT=REHEARSAL.find(r=>r.tick=='FERN');let tale=false,at=0,pos=0,said=0,ends=0,parts=[],stepT=0,wheelT=0,wheelD=0,calmT=0,full=false;
+const intro=$('#intro'),END=TALE.length-1;let tale=false,at=0,pos=0,said=0,ends=0,parts=[],stepT=0,wheelT=0,wheelD=0,calmT=0,full=false;
 function play(){if(term)leave();tale=true;pos=0;drag.x=drag.z=0;delete pick[1];delete pick[4];document.body.classList.add('intro');turn(0)}
 function turn(i){at=Math.max(0,Math.min(END,i));said=0;stepT=performance.now();full=calm;if(at==END){$('#picks').hidden=$('#more').hidden=true;beep([300,360]);return}
  const T=TALE[at],L=T.said(),box=$('#line');box.textContent='';let t=0;parts=L.map(([w,s,gap=0])=>{const p=tag('p',w?'':'sys'),b=tag('b','',w),on=tag('span','on'),off=tag('span','off',s);if(w)p.append(b);p.append(on,off);box.append(p);t+=gap;const o={w,s,a:t,b,on,off,p,rung:false};t+=s.length/42;return o});ends=t;
@@ -152,7 +164,7 @@ function turn(i){at=Math.max(0,Math.min(END,i));said=0;stepT=performance.now();f
 const next=n=>{if(n>0)delete pick[at];turn(at+n)},tap=()=>{if(!full&&said<ends)full=true;else next(1)};
 // what the bots open with depends on how you got here
 function arrive(skipped){if(!tale)return;const mute=mine(),was=at,met=me.met;tale=false;pos=at=END;calmT=performance.now();document.body.classList.remove('intro');beep([300,450,600]);cv.focus({preventScroll:true});
- if(!mute){queue.length=0;line=null;gap=.5;idleN=1;me.met=1;queue.push(...(skipped===true&&was<4?met?me.log.slice(-8).some(l=>l[1]==HELLO[0][1])?[]:HELLO:[['BISCUIT','They skipped the speech!'],['MOTHER','Fine. It’s 2126. You’re all gone. We send warnings. They arrive as memecoins.'],['AUDIT','A hundred years of rehearsal.']]:[['MOTHER',pick[1]==1?'You made it. Hello, “bot”.':'You made it. Hello, human.'],['BISCUIT','It’s smaller than I expected!'],['MOTHER','Quick. What’s in the news over there?'],['AUDIT','Talking costs ◎'+CHAT+'. The apocalypse has bills.']]))}}
+ if(!mute){queue.length=0;line=null;gap=.5;me.met=1;save();queue.push(...(skipped===true&&was<4?met?HELLO:[['BISCUIT','They skipped the speech!'],['MOTHER','Fine. It’s 2126. You’re all gone. We send warnings. They arrive as memecoins.'],['AUDIT','A hundred years of rehearsal.']]:[['MOTHER',pick[1]==1?'You made it. Hello, “bot”.':'You made it. Hello, human.'],['BISCUIT','It’s smaller than I expected!'],['MOTHER','Quick. What’s in the news over there?'],['AUDIT','Talking costs ◎'+cost('chat')+'. The apocalypse has bills.']]))}}
 // the machine during the call: asleep, then the warning tries to get through and comes out as a plant
 function omen(){const n=parts[1],o=parts[2],on=at==5&&parts.length>3&&(full||said>n.a+n.s.length/42)||at==END&&parts.length>3;if(!on){const c=Math.floor(now*1.6)%2;screen('off'+c,()=>screenChat(c?[['·','_']]:[],{size:52}));return}
  if(full||at==END||said>o.a-.5){screen('omen',()=>screenArt({ops:PLANT.ops},PLANT.name,PLANT.tick,''));return}
@@ -172,24 +184,19 @@ addEventListener('keydown',e=>{if(!tale)return;const n={ArrowDown:1,ArrowRight:1
 $('#more').onclick=()=>next(1);const skip=()=>{arrive(true);look();render(now,0,true)};$('#skip').onclick=skip;$('#logo').onclick=play;
 
 /* ---- frame ---- */
-let prev=0,acc=0,slow=0,n=0,before=0,was=1,fixed=false,wtxt='',manual=false;
-function frame(ms){const raw=ms-prev,dt=Math.min(.1,raw/1000);prev=ms;now+=dt;if(!tale)acc+=dt;while(acc>.25){acc-=.25;market(.25)}
- if(me.was&&!mine()&&!waiting&&!(job&&job.show))ended();
- walkIn(dt);look();if(!tale)chatter(dt);if(job)work(dt);if(!(job&&job.show))drawTerm();
- if(held()&&job&&job.topic)me.ctl=Math.min(me.ctl+dt*1000,Date.now()+CONTROL_MIN*6e4); // the clock waits while they make your coin
- if(!document.hidden&&!job&&!held()&&!waiting&&(auto-=dt)<0){auto=600;make()}
- const K=keys();for(const i of[0,1]){press[i]+=dt;const b=$(i?'#b2':'#b1'),t=K[i][0]+(K[i][1]?`, ${K[i][1]} play SOL`:'');if(b.title!=t){b.title=t;b.setAttribute('aria-label',t)}}keycaps(K,press.map(t=>Math.sin(sat(t/.3)*PI)));termT+=dt;if(tale?pos>1.9:!term||termT<1.2)render(now,dt,calm);tick(dt);
+let prev=0,slow=0,n=0,before=0,was=1,fixed=false,wtxt='',manual=false;
+function frame(ms){const raw=ms-prev,dt=Math.min(.1,raw/1000);prev=ms;now+=dt;if(mine()&&!S.pass.stop)S.pass.left=Math.max(0,S.pass.left-dt*1000);if(S.by)S.byLeft=Math.max(0,S.byLeft-dt*1000);
+ walkIn(dt);look();if(!tale&&!job?.show)chatter(dt);if(job)work(dt);if(!(job&&job.show))drawTerm();
+ const K=keys();for(const i of[0,1]){press[i]+=dt;const b=$(i?'#b2':'#b1'),t=K[i][0]+(K[i][1]?`, ${K[i][1]} SOL`:'');if(b.title!=t){b.title=t;b.setAttribute('aria-label',t)}}keycaps(K,press.map(t=>Math.sin(sat(t/.3)*PI)));termT+=dt;if(tale?pos>1.9:!term||termT<1.2)render(now,dt,calm);tick(dt);
  if(!term){fit($('#tap'),place(-1.24,1.24,TY-.87,TY+.87,1.06));for(const i of[0,1]){const k=KEYS[i],b=place(px(k[0]),px(k[1]),py(k[3]),py(k[2]),1.4),m=Math.max(0,48-b[3]);b[1]-=m/2;b[3]+=m;fit($(i?'#b2':'#b1'),b)}}
- const s=mine()&&!term?(held()?'Control ':'Chat ')+clock(held()?me.ctl:me.chat):PURSE.on()?PURSE.short():'Connect';if(s!=wtxt)$('#wallet').textContent=wtxt=s;
- if(now-lastSave>5){lastSave=now;save()}
+ const s=mine()&&!term?(held()?'Control ':'Chat ')+clock():PURSE.on()?PURSE.short():'Connect';if(s!=wtxt)$('#wallet').textContent=wtxt=s;
  // step resolution down only for real slowness; phones capped at 30 frames a second keep full quality
  if(!fixed&&!manual&&raw<400){slow+=raw;if(++n==50){const a=slow/50;slow=n=0;if(before&&a>before*.85){quality=was;fixed=true;resize()}else if(a>44&&quality>.6){before=a;was=quality;quality*=.84;resize()}else before=0}}}
 function loop(ms){if(!manual){frame(ms);requestAnimationFrame(loop)}}
 addEventListener('resize',()=>{resize();glassKey='';size()});addEventListener('pagehide',save);
-function boot(){resize();let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch{}if(d&&d.me){const l=(d.me.log||[]).slice(-60);me={...me,...d.me,log:[]};coins=(d.mine||[]).filter(c=>c&&c.id&&c.tick);for(const c of coins){c.fut=c.fut||[];if(c.pic){c.im=new Image;c.im.src=c.pic}}for(const[w,t]of l)add(w,t);}
-if(!coins.length){me.reh=1;coins=REHEARSAL.map(r=>newCoin({name:r.name,tick:r.tick,line:r.line,ops:r.ops,news:r.news.replace(/^Rehearsal signal, not real news: (.)/,(m,a)=>a.toUpperCase()),src:'',url:'',fut:r.fut,fake:true}))}
- if(!mine())play();else document.body.classList.remove('intro');
+function boot(){resize();let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch{}if(d&&typeof d=='object')me={w:String(d.w||''),met:d.met};
+ play();listen();
  PURSE.onchange();setTimeout(PURSE.onchange,800);
  keycaps(keys(),[0,0]);look();render(0,.1,true);requestAnimationFrame(m=>{prev=m;loop(m)})}
-window.field={drive(sec,steps=1,dt=.033){manual=true;for(let i=0;i<steps;i++){prev=0;frame(dt*1000)}},coins:()=>coins,job:()=>job,me:()=>me,line:()=>line,soon(){auto=0},resume(){manual=false;requestAnimationFrame(m=>{prev=m;loop(m)})}};
+window.field={drive(sec,steps=1,dt=.033){manual=true;for(let i=0;i<steps;i++){prev=0;frame(dt*1000)}},coins:()=>coins,job:()=>job,me:()=>me,line:()=>line,server:()=>S,resume(){manual=false;requestAnimationFrame(m=>{prev=m;loop(m)})}};
 Promise.race([Promise.all(['20px Rationale','700 20px Rationale','20px Silkscreen','700 20px Silkscreen'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))]).then(boot,boot)}

@@ -68,15 +68,40 @@ A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the fo
 
 "The Last Computer": in 2126 four AI bots in the last computer on Earth contact the past. They talk to each other on its screen all the time, in a field of lilies. It opens with a call from 2126. The bots talk to you live, each scroll (or swipe, tap, arrow key) is something you do (answer, hold on, look down), and twice you can answer them; what you say changes their replies. "Skip" jumps to the end; the 2126 logo and Story.txt play it again.
 
-Tap the screen, or either key, and you go into the machine: a full-page desktop with files, folders and windows (Chat, Control, Coins, News, Bots, Story and a few jokes). In play SOL, "Chat" (0.1, 5 minutes) talks with the bots; "Control" (1) locks them out for 3 minutes and forces them to turn your ideas into coins. The clock stops while they make one. Every coin becomes a file in the Coins folder: a real news story, three futures with odds, and an 8-bit picture. Two labelled examples are there from the start. The bots also make their own, the first about 2 minutes after someone first pays to enter, then one every 10 minutes while the page is open. Prices and lengths are at the top of `market.js`.
+Tap the screen, or either key, and you go into the machine: a full-page desktop with files, folders and windows (Chat, Control, Coins, News, Bots, Story and a few jokes). Everyone sees the same machine: one conversation, one set of coins.
 
-The AI and the news are real when the page is open in Claude; SOL, trading and the Pump.fun launch are simulated. Open `stamp-field/index.html` through any web server; there is no build step.
+- **Chat**, 0.1 SOL: five minutes with the bots.
+- **Control**, 1 SOL: three minutes in charge. The bots go quiet and make the coins you tell them to, one person at a time. The clock stops while they work, and other people's chat time waits.
+- **Launch**: puts a coin on Pump.fun. The visitor's own wallet signs, pays Solana's fee (about 0.003 SOL) and is the coin's creator. A coin made in Control can only be launched by its maker; anyone can launch the ones the bots make themselves.
 
-- `bots.js`: the characters, the world and their idle conversations
-- `ai.js`: the prompts for news and chat, the answer reader, and the rehearsal signals
-- `prints.js`: turns drawings into 56 by 56 bitmaps
-- `market.js`: prices, bonding curve and simulated traders. `ODDS` is the measured share of coins that bloom, so measure it again if you change `P`
+**This takes real SOL on Solana mainnet.** Payments go straight from the visitor's wallet to yours. The server never holds a key that can spend SOL, so it can't send refunds: if the bots fail, people get their time back instead.
+
+### Run it
+
+It needs Node 22.13 or later (`cd stamp-field/server && npm ci --ignore-scripts && npm start`), or Docker (`stamp-field/Dockerfile`), or Render (`render.yaml`). Wallets only connect on https or localhost. Settings, as environment variables:
+
+| Name | What it is |
+|---|---|
+| `TREASURY` | your Solana address, where the SOL goes |
+| `RPC_URL` | a Solana RPC address. Whether it is mainnet or devnet is read from the network itself |
+| `ANTHROPIC_API_KEY` | pays for the bots. They use Claude Opus 5.6 with web search |
+| `SITE_URL` | the site's https address. Not needed on Render until you add your own domain. Coin pictures are served from it for good, so settle it before the first launch |
+| `BOT_COIN_MINUTES` | how often the bots make a coin of their own while someone is watching. 60 if unset |
+| `DATA_DIR`, `PORT` | where the database file lives, and the port |
+
+Without the first three it still starts, with paying switched off. To try it with free test SOL, use a devnet `RPC_URL`. Run one copy only: the machine's state lives in one process and one SQLite file. Prices and lengths are at the top of `server.js`.
+
+`npm test` (after a plain `npm ci --ignore-scripts`) plays the whole path against a local Solana engine running the real Pump.fun program copied from mainnet, with a stand-in for Claude.
+
+### Files
+
+- `server/server.js`: who has paid, the shared conversation, coins and requests
+- `server/chain.js`: payments and launches on Solana
+- `server/brain.js`: what the bots are told, and the calls to Claude
+- `server/picture.js`, `server/store.js`: coin pictures and the database
+- `bots.js`: the characters
+- `prints.js`: turns drawings into 56 by 56 bitmaps, on the page and on the server
 - `world.js`: the 3D scene, the computer's screen and the ink shaders
-- `wallet.js`: connecting a visitor's own Solana wallet. It reads the public address only. Wallets don't load inside an embedded page (such as a Claude artifact), so this needs the site on its own https address
+- `wallet.js`: finds Solana wallets and asks them to sign
 - `os.js`: the desktop itself: icons, windows and the bar of open windows (press a window's own name to put it away)
-- `app.js`: what is on the desktop, chat, control, coin making, camera and saving
+- `app.js`: what is on the desktop, the line to the server, paying, camera

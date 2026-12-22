@@ -1,0 +1,20 @@
+# The Last Computer on Render. It asks for the three values below when you create it; none of them belong in this file.
+services:
+  - type: web
+    name: last-computer
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./stamp-field/Dockerfile
+    dockerContext: ./stamp-field
+    healthCheckPath: /healthz
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: TREASURY # your own Solana address. The SOL people pay goes there
+        sync: false
+      - key: RPC_URL # a Solana RPC address, from a provider such as Helius or QuickNode
+        sync: false
+      - key: ANTHROPIC_API_KEY # pays for the bots' thinking
+        sync: false

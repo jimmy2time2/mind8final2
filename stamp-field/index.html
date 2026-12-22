@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>The Last Computer</title>
-<meta name="claude:search" content="A post-apocalyptic story toy around the last computer on Earth. Four AI bots in 2126 talk to each other on its screen. Pay a little play SOL to chat with them for five minutes, or more to take control and make them turn your idea into a coin. They turn today's real news into 8-bit pixel memecoins with three possible futures and odds. A satirical chatbot and memecoin generator drawn in green ink.">
+<meta name="description" content="It’s 2126. Four bots in the last computer on Earth are calling. Talk to them, take control, and send their warnings to Pump.fun.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Rationale&family=Silkscreen:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -73,7 +73,7 @@ table{border-collapse:collapse;width:100%}td,th{border:2px solid var(--i);paddin
 @media(max-width:359px){.small .two{grid-template-columns:1fr}}
 @media(max-width:759px){.win{inset:0!important;width:auto!important;border-width:0 0 2px}.win.small{inset:0 14px!important;margin:auto 0;height:fit-content;max-height:calc(100% - 12px);border-width:2px;box-shadow:5px 5px 0 #04190f59}#strip{border-top-width:0}#desk:not(:has(.win:not(.small,[hidden])))~#strip{border-top-width:2px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body class="intro">
+a.green,a.plain{display:flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}</style></head><body class="intro">
 <canvas id="gl" tabindex="0" aria-label="The last computer, in a dead field under a broken moon, with a ruined city behind it. The bots talk to each other on its screen. Drag to look around."></canvas>
 <header><button id="logo">2126</button><button id="list">Coins</button><button id="rules">Story</button><button id="wallet" title="Wallet">Connect</button></header>
 <button id="tap" class="over" aria-label="Go up to the screen"></button>
@@ -81,13 +81,13 @@ table{border-collapse:collapse;width:100%}td,th{border:2px solid var(--i);paddin
 <section id="intro" aria-label="A call from 2126"><div id="words"><div id="year" aria-hidden="true">2026</div><div id="line" aria-hidden="true"></div><div id="picks" hidden></div><p id="said" aria-live="polite"></p></div>
 <button id="skip">Skip</button><button id="more" aria-label="Next"><span><span class="m">Scroll</span><span class="t">Swipe up</span> <span id="go"></span></span></button></section>
 <main id="term" aria-label="The last computer’s desktop"><canvas id="glass" aria-hidden="true"></canvas>
-<div class="menu"><button id="leave">Leave</button><h1 id="os">2126</h1><button id="timer" aria-label="Time left. Open the chat"></button><button id="bal" aria-label="Your play SOL"></button></div>
+<div class="menu"><button id="leave">Leave</button><h1 id="os">2126</h1><button id="timer" aria-label="Time left. Open the chat"></button></div>
 <div id="desk"><div id="files"></div></div>
 <button id="strip" hidden><span></span></button>
 <div id="tasks" aria-label="Open windows"></div></main>
 <div id="attic" hidden><div id="chatapp"><div id="log" role="log" aria-label="Conversation" tabindex="0"></div><div id="typing" aria-hidden="true"></div>
-<form id="ask"><div class="buy two"><button type="button" class="plain" data-buy="chat" aria-label="Chat with the bots for 5 minutes, 0.1 play SOL">Chat <i>◎0.1</i></button><button type="button" class="green" data-buy="control" aria-label="Take control for 3 minutes, 1 play SOL">Control <i>◎1</i></button></div>
+<form id="ask"><div class="buy two"><button type="button" class="plain" data-buy="chat" aria-label="Chat with the bots for 5 minutes, 0.1 SOL">Chat <i>◎0.1</i></button><button type="button" class="green" data-buy="control" aria-label="Take control for 3 minutes, 1 SOL">Control <i>◎1</i></button></div>
 <div class="say"><input id="idea" maxlength="160" autocomplete="off" enterkeyhint="send"><button id="send" class="green">Send</button><button id="order" type="button" class="plain">Ask</button></div></form></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="prints.js"></script><script src="market.js"></script><script src="bots.js"></script><script src="ai.js"></script><script src="world.js"></script><script src="os.js"></script><script src="wallet.js"></script><script src="app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous"></script>
+<script src="prints.js"></script><script src="bots.js"></script><script src="world.js"></script><script src="os.js"></script><script src="wallet.js"></script><script src="app.js"></script>
 </body></html>
