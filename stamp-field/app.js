@@ -35,13 +35,14 @@ function chatter(dt){if(job&&job.show)return;if(line){line.t+=dt;if(line.t<line.
  const[w,s]=queue.shift();line={w,s,t:0};add(w,s);beep([{MOTHER:220,BISCUIT:520,AUDIT:330,NULL:110}[w]||160])}
 
 /* ---- going in and out of the screen ---- */
-function enter(){if(open)close();if(!term){term=true;termT=0;document.body.classList.add('term','busy')}size();log.scrollTop=log.scrollHeight;termTick()}
+function enter(){if(open)close();if(!term){term=true;termT=0;document.body.classList.add('term','busy')}size();glass();log.scrollTop=log.scrollHeight;termTick()}
 function leave(){term=false;termT=0;idea.blur();document.body.classList.remove('term','busy');cv.focus({preventScroll:true})}
 // keep the whole chat above a phone's keyboard
-const vv=self.visualViewport,size=()=>{if(vv){termEl.style.height=vv.height+'px';termEl.style.top=vv.offsetTop+'px'}if(term)log.scrollTop=log.scrollHeight};vv?.addEventListener('resize',size);vv?.addEventListener('scroll',()=>{termEl.style.top=vv.offsetTop+'px'});
+let glassKey='',glassT=0;function glass(){const w=termEl.clientWidth,h=termEl.clientHeight,k=w+','+h;if(!term||k==glassKey)return;glassKey=k;const g=drawGlass($('#glass'),w,h);for(const i in g)termEl.style.setProperty('--'+i,g[i].toFixed(1)+'px');log.scrollTop=log.scrollHeight}
+const vv=self.visualViewport,size=()=>{clearTimeout(glassT);glassT=setTimeout(glass,120);if(vv){termEl.style.height=vv.height+'px';termEl.style.top=vv.offsetTop+'px'}if(term)log.scrollTop=log.scrollHeight};vv?.addEventListener('resize',size);vv?.addEventListener('scroll',()=>{termEl.style.top=vv.offsetTop+'px'});
 let shown='';const txt=(e,t)=>{if(e.textContent!=t)e.textContent=t};
 function termMode(){const m=held()?'control':talking()?'chat':'watch';if(m==shown)return;shown=termEl.dataset.m=m;txt($('#send'),m=='control'?'Make':'Send');idea.placeholder=m=='control'?'Your idea for a coin':'Say something to the bots';idea.setAttribute('aria-label',idea.placeholder);log.scrollTop=log.scrollHeight}
-function termTick(){termMode();if(!term)return;txt($('#mode'),held()?'In control '+clock(me.ctl):talking()?'Chat '+clock(me.chat):'Watching');txt($('#bal'),me.sol.toFixed(2)+' SOL');$('#send').disabled=waiting||held()&&!!job;$('#order').disabled=waiting;
+function termTick(){termMode();if(!term)return;txt($('#mode'),held()?'Control '+clock(me.ctl):talking()?'Chat '+clock(me.chat):'Watching');txt($('#bal'),me.sol.toFixed(2)+' SOL');$('#send').disabled=waiting||held()&&!!job;$('#order').disabled=waiting;
  const dots='.'.repeat(1+Math.floor(now*2.5)%3);txt($('#typing'),waiting?(held()?'Working':'The bots are reading')+dots:job?job.show?'':(held()?'Making your coin. The clock is stopped':'The bots are searching today’s news')+dots:queue.length&&!(held()&&queue[0][0]!='COMPUTER')?queue[0][0]+' is typing'+dots:'')}
 
 /* ---- two ways in: chat, or sole control. Each has its price ---- */
@@ -113,7 +114,7 @@ function frame(ms){const raw=ms-prev,dt=Math.min(.1,raw/1000);prev=ms;now+=dt;ac
  // step resolution down only for real slowness; phones capped at 30 frames a second keep full quality
  if(!fixed&&!manual&&raw<400){slow+=raw;if(++n==50){const a=slow/50;slow=n=0;if(before&&a>before*.85){quality=was;fixed=true;resize()}else if(a>44&&quality>.6){before=a;was=quality;quality*=.84;resize()}else before=0}}}
 function loop(ms){if(!manual){frame(ms);requestAnimationFrame(loop)}}
-addEventListener('resize',resize);addEventListener('pagehide',save);
+addEventListener('resize',()=>{resize();glassKey='';size()});addEventListener('pagehide',save);
 function boot(){paint();resize();let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch{}if(d&&d.me){const l=(d.me.log||[]).slice(-60);me={...me,...d.me,log:[]};coins=(d.mine||[]).filter(c=>c&&c.id&&c.tick);for(const c of coins){c.fut=c.fut||[];if(c.pic){c.im=new Image;c.im.src=c.pic}}for(const[w,t]of l)add(w,t);}
  termMode();look();render(0,.1,true);requestAnimationFrame(m=>{prev=m;loop(m)})}
 window.field={drive(sec,steps=1,dt=.033){manual=true;for(let i=0;i<steps;i++){prev=0;frame(dt*1000)}},coins:()=>coins,job:()=>job,me:()=>me,line:()=>line,soon(){auto=0},resume(){manual=false;requestAnimationFrame(m=>{prev=m;loop(m)})}};
