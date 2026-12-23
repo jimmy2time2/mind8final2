@@ -14,7 +14,7 @@ class Visitor{constructor(){this.k=Keypair.generate();this.w=this.k.publicKey.to
  try{for(let i=0;i<100&&!/Solana network/.test(out);i++)await wait(100);
  const a=new Visitor,b=new Visitor,c=new Visitor;for(const v of[a,b,c]){await v.open();sol.fund(v.w,3)}
  ok('the line is open',(await a.see('state')).open);ok('the bots talk by themselves',await a.see('line',l=>l.sid==''));
- ok('no chat without paying',(await a.post('say',{text:'hi'})).s==402);ok('no coin without paying',(await a.post('make',{text:'hi'})).s==402);
+ ok('no chat without paying',(await a.post('say',{text:'hi'})).s==402);
  ok('other sites can’t act for you',(await a.post('order',{kind:'chat',wallet:a.w},{origin:'https://evil.example'})).s==403);
  ok('unknown kinds are refused',(await a.post('order',{kind:'constructor',wallet:a.w})).s==400);ok('bad wallets are refused',(await a.post('order',{kind:'chat',wallet:'nope'})).s==400);
  // it has a wallet and a will of its own
@@ -44,11 +44,14 @@ class Visitor{constructor(){this.k=Keypair.generate();this.w=this.k.publicKey.to
  r=await a.post('say',{text:'zzfail'});const full=a.ev.filter(m=>m.t=='pass').at(-1);ok('a dropped answer says so',r.s==502&&!!full);
  // control
  r=await c.buy('control');ok('control is paid for real',r.ok,JSON.stringify(r));ok('control starts',await c.see('pass',m=>m.kind=='control'));ok('everyone sees who holds it',await a.see('held',m=>m.by==c.w.slice(0,4)+'…'+c.w.slice(-4)));ok('the chatter’s clock stops',await a.see('pass',m=>m.stop));ok('chat is closed meanwhile',(await a.post('say',{text:'hello?'})).s==409);
- const before=c.ev.length;r=await c.post('make',{text:'zzfail'});const no=await c.see('no',m=>/signal broke/.test(m.why));ok('a failed coin gives the time back',!!no);
- await c.post('make',{text:'zzbrand'});ok('a real brand is refused',await c.see('no',m=>/real brand/.test(m.why)));
- r=await c.post('make',{text:'a toaster on the moon'});const coin=(await c.see('coin'))?.coin;ok('a coin is made from the idea',coin?.tick=='TOAST'&&!coin.ops,JSON.stringify(r));ok('everyone gets it',await b.see('coin',m=>m.coin.id==coin.id));ok('a made-up address is replaced by a real source',coin.url=='https://news.example/robots');ok('nothing secret goes out',!JSON.stringify(coin).includes('secret')&&!coin.mint);
+ // doing whatever you like
+ r=await c.post('say',{text:'make biscuit a pirate'});ok('a hacker can rewire a bot, and everyone sees it',r.ok&&await a.see('hack',m=>/pirate/.test(m.bots.BISCUIT||'')),JSON.stringify(r));ok('the bot speaks when made to',await a.see('line',l=>l.who=='BISCUIT'&&l.text=='Arr!'));
+ r=await c.post('say',{text:'turn off the lights'});ok('signs and effects reach every screen',await b.see('fx',m=>m.effect=='dark'&&m.sign=='HELLO FROM 2026'));
+ const before=c.ev.length;r=await c.post('say',{text:'make a coin zzfail'});const no=await c.see('no',m=>/signal broke/.test(m.why));ok('a failed coin gives the time back',!!no);
+ await c.post('say',{text:'make a coin zzbrand'});ok('a real brand is refused',await c.see('no',m=>/real brand/.test(m.why)));
+ r=await c.post('say',{text:'make a coin a toaster on the moon'});const coin=(await c.see('coin'))?.coin;ok('a coin is made from the idea',coin?.tick=='TOAST'&&!coin.ops,JSON.stringify(r));ok('everyone gets it',await b.see('coin',m=>m.coin.id==coin.id));ok('a made-up address is replaced by a real source',coin.url=='https://news.example/robots');ok('nothing secret goes out',!JSON.stringify(coin).includes('secret')&&!coin.mint);
  const j=ai.seen.filter(s=>s.b.tools).at(-1);ok('a paused search is carried on',j.b.messages.length==2&&j.b.container=='container_1'&&j.b.fallbacks=='default',JSON.stringify(j.b).slice(0,300));
- ok('no bot spoke during control',!c.ev.slice(before).some(l=>l.t=='line'&&['MOTHER','BISCUIT','AUDIT','NULL'].includes(l.who)));
+ ok('no bot spoke unless told to',!c.ev.slice(before).some(l=>l.t=='line'&&['MOTHER','BISCUIT','AUDIT','NULL'].includes(l.who)));
  const m=await(await fetch(`${SITE}/m/${coin.id}.json`)).json(),png=Buffer.from(await(await fetch(m.image)).arrayBuffer());ok('its page and picture are public',m.symbol=='TOAST'&&png.subarray(1,4)=='PNG'&&png.length>2000);fs.writeFileSync(path.join(dir,'coin.png'),png);
  // launching
  ok('only its maker can launch it',(await b.post('launch',{id:coin.id,wallet:b.w})).s==403);o=await c.post('launch',{id:coin.id,wallet:c.w});
@@ -59,7 +62,7 @@ class Visitor{constructor(){this.k=Keypair.generate();this.w=this.k.publicKey.to
  // waiting for the controls, and a restart in the middle
  r=await b.buy('control');ok('the next in line pays and waits',r.ok&&await b.see('pass',m=>m.next),JSON.stringify(r));c.close();b.close();a.close();await die();boot();for(let i=0;i<100&&(out.match(/Solana network/g)||[]).length<3;i++)await wait(100);
  b.ev=[];await b.open();const st=await b.see('state');ok('the conversation survives a restart',st.lines.some(l=>l.text=='Hello from 2026'));const cs=await(await fetch(SITE+'/api/coins')).json();const kept=cs.find(x=>x.mint==mint.toBase58());ok('the coins survive a restart',!!kept);ok('a new coin has not moved',kept?.pct==0&&kept?.state=='live',JSON.stringify([kept?.pct,kept?.state]));
- ok('the next one gets control',await b.see('pass',m=>m.kind=='control',30000));ok('then it ends',await b.see('pass',m=>m.kind!='control'&&b.ev.indexOf(m)>b.ev.findIndex(x=>x.kind=='control'),30000));
+ ok('the next one gets control',await b.see('pass',m=>m.kind=='control',30000));r=await b.post('say',{text:'make biscuit a pirate'});ok('then it ends',await b.see('pass',m=>m.kind!='control'&&b.ev.indexOf(m)>b.ev.findIndex(x=>x.kind=='control'),30000));ok('a rewired bot stays that way after the hacker leaves',r.ok&&await b.see('line',l=>/toast be mine/.test(l.text),20000),JSON.stringify(b.ev.slice(-5)));
  for(const f of['/server/server.js','/server/data/computer.db','/../server/store.js','/%2e%2e/server/store.js','/app.js?x'])ok('files: '+f,(await fetch(SITE+f)).status==(f=='/app.js?x'?200:404));b.close();
  ok('nothing broke along the way',!/unhandled:| error: |not reachable|prices:|sweep:/.test(out.replace(/AI error: /g,'')),out.slice(-900))}
  catch(e){bad++;console.log('FAIL crashed',e.stack,out.slice(-1500))}

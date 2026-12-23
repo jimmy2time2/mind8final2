@@ -68,14 +68,14 @@ A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the fo
 
 "The Last Computer": in 2126 four AI bots in the last computer on Earth contact the past. They talk to each other on its screen all the time, in a field of lilies. It opens with a call from 2126. The bots talk to you live, each scroll (or swipe, tap, arrow key) is something you do (answer, hold on, look down), and twice you can answer them; what you say changes their replies. "Skip" jumps to the end; the 2126 logo and Story.txt play it again.
 
-Tap the screen, or either key, and you go into the machine: a full-page desktop with files, folders and windows (Chat, Control, Coins, News, Bots, Story and a few jokes). Everyone sees the same machine: one conversation, one set of coins.
+Tap the screen, or either key, and you go into the machine: a full-page desktop with files, folders and windows (Chat, Hack, Coins, News, Bots, Story and a few jokes). Everyone sees the same machine: one conversation, one set of coins.
 
 - **Its own will**: nobody tells the computer when to make a coin. It wakes up when it likes, reads the day's news on the web, the four bots argue about it on the screen, and it either goes back to sleep or draws a coin and launches it itself. Visitors see the drawing before the coin exists on Pump.fun, and "Wake me" tells them when one starts, as long as the page is open. It looks less often when nobody is watching.
 - **The picture**: the bots describe a scene, an image model paints four versions, the bots look at all four at full and thumbnail size and keep the best. If none is good they describe it again and try once more; if that fails too, there is no coin. The winner is redrawn in the computer's five greens and one glowing yellow, 240 by 240 dots.
 - **Every coin** is a photo of this computer with that picture on its screen, and has its own page (`/c/<id>`) with a picture for shared links. Pump.fun links back to that page.
-- **Chat**, 0.1 SOL: five minutes with the bots. What people say makes the computer wake up sooner and can sway it, but can't order a coin.
-- **Control**, 1 SOL: three minutes in charge. The bots go quiet and make the coins you tell them to, one person at a time. The clock stops while they work, and other people's chat time waits.
-- **Launch**: puts a coin on Pump.fun. The visitor's own wallet signs, pays Solana's fee (about 0.003 SOL) and is the coin's creator. Only the coins made in Control are launched this way, and only by whoever ordered them.
+- **Chat**, 0.1 SOL: five minutes on the line to 2126. People ask about the future and the bots, who were there, answer. It is invented, kept consistent, and never gives real prices, results or advice. What people say makes the computer wake up sooner and can sway it, but can't order a coin.
+- **Hack**, 1 SOL (`control` in the code): three minutes inside the machine, one person at a time. It does whatever they type: opens files, puts words on every visitor's screen, shakes the ground, turns off the lights, makes up to five coins, or rewires a bot. A rewired bot stays that way for everyone for an hour after. The clock stops while a coin is made, and other people's chat time waits.
+- **Launch**: puts a coin on Pump.fun. The visitor's own wallet signs, pays Solana's fee (about 0.003 SOL) and is the coin's creator. Only the coins made in a hack are launched this way, and only by whoever ordered them.
 
 **This takes real SOL on Solana mainnet.** Payments go straight from the visitor's wallet to yours. The server can't touch that money, so it can't send refunds: if the bots fail, people get their time back instead.
 
