@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>You had it</title>
+<meta name="claude:search" content="A preview of a Solana wallet tool for memecoin traders. It shows the most a wallet was ever worth against what is left, as a red mountain with a small climber who falls off, then finds SOL stuck in empty token accounts by shaking a sofa. Has sample wallets, a share card and a pretend claim. Similar to a wallet roast, a PnL card or a rent reclaim tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--pink:#ffb3d4;--ink:#1a0810;--red:#e82c1a;--blue:#2546d0;--sun:#ffd02e;--big:"Dela Gothic One",Impact,"Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--pink);scroll-behavior:smooth}
+body{margin:0;background:var(--pink);color:var(--ink);font:500 17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ul{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1160px;margin:auto}
+h2{font:400 clamp(32px,5.2vw,52px)/1.08 var(--big);text-wrap:balance}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:99px;min-height:56px;padding:0 28px;font-weight:700;font-size:18px}
+.btn:hover{background:#3b1626}.btn:active{transform:scale(.98)}
+.alt{background:none;color:inherit;border:2px solid currentColor}.alt:hover{background:#0001}
+.stage{position:relative;min-height:max(100svh,660px);overflow:hidden;display:flex;flex-direction:column}
+#hill{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.stage>*:not(#hill){position:relative;pointer-events:none}.stage button,.stage input,.stage form{pointer-events:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:calc(16px + env(safe-area-inset-top,0px));font-weight:700;min-height:60px}
+header button{background:none;border:0;font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.top{padding-top:clamp(10px,3vh,36px)}
+.top h1{font:400 clamp(40px,8vw,92px)/1.02 var(--big);text-wrap:balance;max-width:11em}
+.top form{display:flex;gap:8px;max-width:640px;margin-top:22px;background:#fff;border-radius:99px;padding:6px}
+.top input{flex:1;border:0;background:none;padding:0 6px 0 20px;height:54px;font-size:17px;outline:0}.top form:focus-within{outline:3px solid var(--blue)}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.try button{background:#ffffff70;border:0;border-radius:99px;min-height:44px;padding:0 16px;font-weight:600}.try button:hover{background:#fff}
+.note{font-size:15px;margin-top:10px}
+.say{font-weight:600;font-size:clamp(19px,2.6vw,26px)}
+.num{font:400 min(176px,calc(88vw / (var(--c,7)*.84)))/1 var(--big);letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;margin:2px 0 6px}
+.now{font:400 clamp(24px,4.4vw,48px)/1.1 var(--big);min-height:1.2em}
+.drag{margin-top:auto;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));color:#fff;text-align:center;font-weight:600}
+.pain{background:var(--red);color:#fff;padding-block:clamp(40px,6vw,80px) clamp(56px,8vw,100px)}
+.pain .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
+.stats{display:grid;gap:22px}
+.stats div{display:grid;grid-template-columns:minmax(0,3.1em) minmax(0,1fr);align-items:center;font-size:20px;line-height:1.35}
+.stats b{font:400 clamp(40px,5.6vw,66px)/1 var(--big)}.stats{grid-template-columns:max-content minmax(0,1fr);gap:22px 18px;align-items:center}.stats div{display:contents}.stats span{font-size:20px;line-height:1.35}.stats p{grid-column:1/-1}
+.share img{width:100%;border-radius:14px;display:block;aspect-ratio:16/9;background:var(--pink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.pain .btn:not(.alt){background:#fff;color:var(--ink)}
+.sofa{background:var(--sun);padding-block:clamp(56px,8vw,100px) 0;text-align:center;overflow:hidden}
+.sofa p{max-width:46ch;margin:14px auto 0;font-size:18px}
+.found{font:400 clamp(46px,9vw,104px)/1 var(--big);margin-top:22px;font-variant-numeric:tabular-nums}
+#couch{background:none;border:0;padding:0;width:min(680px,100%);display:block;margin:6px auto -6px;-webkit-tap-highlight-color:transparent;overflow:visible}
+#couch svg{width:100%;display:block;overflow:visible}
+.hop{animation:hop .38s}@keyframes hop{30%{transform:translateY(-20px) rotate(-1.5deg)}65%{transform:translateY(4px)}}
+.coin{animation:fly 1s cubic-bezier(.2,.6,.5,1) forwards}@keyframes fly{40%{transform:translate(calc(var(--x)*.6),var(--y)) rotate(200deg);opacity:1}100%{transform:translate(var(--x),150px) rotate(480deg);opacity:1}}
+.claim{background:#fff;padding-block:clamp(48px,7vw,84px)}
+.claim .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,80px);align-items:center}
+.bill{font-size:18px}.bill div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid #1a081026}.bill div:last-of-type{font:400 24px/1.3 var(--big);border:0}
+.bill .btn{width:100%;margin-top:10px;background:var(--blue)}.bill .btn:disabled{background:#1a0810;opacity:1}
+.claim ul{padding-left:1.1em;margin-top:16px;display:grid;gap:8px}
+.safe{background:var(--ink);color:#fff;padding-block:clamp(48px,7vw,84px) calc(30px + env(safe-area-inset-bottom,0px))}
+.safe .wrap{display:grid;gap:26px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,52px)}
+.three b{display:block;font-size:20px;margin-bottom:4px;color:var(--pink)}.fine{font-size:14px;opacity:.75}
+@media(max-width:760px){.pain .wrap,.claim .wrap,.three{grid-template-columns:minmax(0,1fr)}.top form{border-radius:26px;flex-wrap:wrap}.top input{flex:1 0 100%}.top form .btn{width:100%}.row .btn{flex:1 1 140px;padding:0 14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hop{animation:none}.coin{animation-duration:.01s}}
+</style></head><body>
+<section class="stage" id="stage"><canvas id="hill"></canvas>
+<header class="pad"><span>You Had It</span><button id="back" hidden>Try another wallet</button></header>
+<div class="top pad" id="ask"><h1>How much did you almost have?</h1>
+<form id="f"><input id="addr" autocomplete="off" spellcheck="false" aria-label="Solana wallet address" placeholder="Paste a Solana wallet"><button class="btn">Show me</button></form>
+<div class="try" id="try"><span>Or try a sample:</span></div><p class="note" id="note">Only the public address. You don’t connect anything.</p></div>
+<div class="top pad" id="out" hidden aria-live="off"><div class="say" id="say"></div><div class="num" id="num"></div><div class="now" id="now"></div></div>
+<div class="drag pad" id="drag" hidden>Drag across the mountain to relive it</div></section>
+
+<div id="res" hidden>
+<section class="pain pad"><div class="wrap"><div class="stats" id="stats"></div>
+<div class="share"><img id="card" alt="Your share card"><div class="row"><button class="btn" id="copy">Copy post</button><button class="btn alt" id="save" hidden>Save card</button></div></div></div></section>
+<section class="sofa pad"><h2>Wait. There’s money in the sofa.</h2><p id="why"></p><div class="found" id="found" aria-live="polite">0.00 SOL</div>
+<button id="couch" aria-label="Shake the sofa"></button></section>
+<section class="claim pad" id="claim"><div class="wrap"><div><h2 id="ch">Take it back</h2><ul><li>Closes empty accounts only. Coins you still hold aren’t touched.</li><li>You see the exact transaction before you approve it.</li><li>We only get paid if you do.</li></ul></div>
+<div class="bill"><div><span id="b0"></span><span id="b1"></span></div><div><span>Our 5% fee</span><span id="b2"></span></div><div><span>You get</span><span id="b3"></span></div><button class="btn" id="get"></button></div></div></section></div>
+
+<section class="safe pad"><div class="wrap"><h2>Looking is free and safe</h2><div class="three"><div><b>No connection to look</b>A wallet address is public. That’s all we need to show your story.</div><div><b>Never your secret phrase</b>We won’t ask for it. Anyone who does is robbing you.</div><div><b>5% of what you recover</b>Nothing found means nothing to pay.</div></div><p class="fine">Preview: every wallet, coin and number here is a made-up sample, and claiming moves no real SOL. Amounts assume 0.00204 SOL per empty account; real amounts vary.</p></div></section>
+<script>{
+const $=i=>document.getElementById(i),{min,max,round,floor,sin,cos,PI}=Math,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const W=[
+{n:'The round-tripper',k:[[0,500],[.12,1900],[.2,900],[.33,14000],[.4,8200],[.52,58000],[.6,84200],[.66,49000],[.72,55000],[.82,11000],[.91,2400],[1,310]],early:14,zero:61,worst:['TOAST','$1,150','$38,900'],e:412},
+{n:'The early seller',k:[[0,900],[.2,2600],[.34,1800],[.5,7400],[.66,12400],[.78,8800],[.9,5600],[1,4900]],early:38,zero:9,worst:['SOGGY','$240','$96,000'],e:187},
+{n:'The diamond hand',k:[[0,2000],[.1,9000],[.24,61000],[.32,38000],[.44,231000],[.5,140000],[.56,152000],[.68,21000],[.8,3900],[1,47]],early:2,zero:143,worst:['GRANDMA','$610','$12,300'],e:655}];
+const N=220,usd=v=>'$'+round(v).toLocaleString('en-US'),SOL=.00204;
+W.forEach((w,j)=>{let s=91+j*37;const r=()=>(s=s*16807%2147483647)/2147483647;w.peak=max(...w.k.map(x=>x[1]));w.last=w.k.at(-1)[1];w.pp=w.k.find(x=>x[1]===w.peak)[0];w.v=Array.from({length:N+1},(_,i)=>{const p=i/N;let a=0;while(a<w.k.length-2&&p>w.k[a+1][0])a++;const[x,y]=w.k[a],[X,Y]=w.k[a+1],t=(p-x)/(X-x),q=y+(Y-y)*t;return i===N?w.last:round(p*N)===round(w.pp*N)?w.peak:min(w.peak*.96,q*(1+(r()-.5)*.2))});w.sol=w.e*SOL});
+const at=(w,p)=>{const x=p*N,i=min(N-1,floor(x));return w.v[i]+(w.v[i+1]-w.v[i])*(x-i)};
+const when=p=>new Date(2025,floor(p*22),1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+/* the mountain and its climber: y0 is where the peak sits, as a share of the height */
+function hill(c,w,h,S,p,y0,o={}){
+ const base=h*(o.base??.9),top=h*y0,X=q=>w*(.03+q*.94),Y=v=>base-(v/S.peak)*(base-top),u=o.u??max(30,min(w*.06,58));
+ const area=(f,off)=>{c.beginPath();c.moveTo(0,h);c.lineTo(0,Y(S.v[0]));for(let i=0;i<=N;i++)c.lineTo(X(i/N),Y(S.v[i])+off);c.lineTo(w,Y(S.last)+off);c.lineTo(w,h);c.fillStyle=f;c.fill()};
+ c.fillStyle='#ff8fbd';c.beginPath();c.moveTo(0,h);[[0,.5],[.16,.3],[.3,.55],[.78,.62],[.9,.36],[1,.52]].forEach(([a,b])=>c.lineTo(a*w,top+(base-top)*b+20));c.lineTo(w,h);c.fill();
+ area('#e82c1a',0);c.save();area('#e82c1a',0);c.clip();c.fillStyle='#b81d10';c.beginPath();c.moveTo(X(S.pp),top-4);for(let i=0;i<=8;i++)c.lineTo(X(S.pp)+(i%2?1:-.4)*w*.012+i*w*.012,top+(h-top)*i/8);c.lineTo(w,h);c.lineTo(w,top-4);c.fill();
+ c.fillStyle='#fff';const cap=(base-top)*.13;c.beginPath();c.moveTo(X(S.pp)-w*.12,top-9);c.lineTo(X(S.pp)+w*.12,top-9);const n=8;for(let i=0;i<=n;i++)c.lineTo(X(S.pp)+w*.12-i*w*.24/n,top+cap*(i%2?1.25:.6));c.fill();c.restore();
+ const fx=X(S.pp),fh=u*1.7;c.strokeStyle='#1a0810';c.lineWidth=u*.08;c.lineCap='round';c.lineJoin='round';
+ if(o.flag){c.beginPath();c.moveTo(fx,top);c.lineTo(fx,top-fh);c.stroke();c.fillStyle='#ffd02e';const lab='SELL HERE';c.font=`400 ${u*.36}px "Dela Gothic One",Impact,sans-serif`;const lw=c.measureText(lab).width+u*.5,d=fx+lw>w-8?-1:1;c.fillRect(d>0?fx:fx-lw,top-fh,lw,u*.72);c.fillStyle='#1a0810';c.textAlign='left';c.fillText(lab,(d>0?fx:fx-lw)+u*.25,top-fh+u*.49)}
+ const v=at(S,p),x=X(p),y=Y(v),peak=Math.abs(p-S.pp)<.02,fall=p>S.pp+.02&&p<.985,end=p>=.985;
+ c.save();c.translate(min(w-u*.5,max(u*.5,x)),y);c.lineWidth=u*.13;const hd=u*.17;const L=(...a)=>{c.beginPath();a.forEach(([q,z],i)=>i?c.lineTo(q*u,z*u):c.moveTo(q*u,z*u));c.stroke()};
+ if(fall){c.translate(0,-u*.6);c.rotate(p*46)}
+ if(end){L([-.34,-.06],[-.12,-.32],[.05,-.07],[.22,-.07]);L([.02,-.1],[-.04,-.55]);L([-.03,-.48],[-.2,-.3],[-.1,-.62]);c.beginPath();c.arc(-.06*u,-.72*u,hd,0,7);c.fillStyle='#1a0810';c.fill()}
+ else{const o=fall?.34:0,s=fall?0:sin(p*160)*.14;L([-.2-s*.4,o],[0,-.42+o],[.2+s*.4,o]);L([0,-.42+o],[0,-.85+o]);peak||fall?L([-.34,-1.12+o],[0,-.78+o],[.34,-1.12+o]):L([-.24,-.5-s],[0,-.78],[.26,-.56+s]);c.beginPath();c.arc(0,(-1.04+o)*u,hd,0,7);c.fillStyle='#1a0810';c.fill()}
+ c.restore()}
+let S=W[0],p=W[0].pp,run=false,raf=0,show=0,got=0;
+const cv=$('hill');let y0=.66;
+function draw(){const b=$('stage').getBoundingClientRect(),k=min(2,devicePixelRatio||1);if(cv.width!==round(b.width*k)||cv.height!==round(b.height*k)){cv.width=round(b.width*k);cv.height=round(b.height*k)}const el=run?$('out'):$('ask'),bot=el.getBoundingClientRect().bottom-b.top,u=max(30,min(b.width*.06,56));y0=min(.86,(bot+u*(run?2:2.1))/b.height);const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,0);c.clearRect(0,0,b.width,b.height);hill(c,b.width,b.height,S,p,y0,{u,flag:run,base:.93})}
+const read=()=>{if(p>=.985){$('say').textContent='You were up';$('num').textContent=usd(S.peak);$('now').textContent=`Now you have ${usd(S.last)}`}else{$('say').textContent=when(p);$('num').textContent=usd(at(S,p));$('now').textContent=Math.abs(p-S.pp)<.02?'You had it.':p>S.pp?'You held.':''}};
+const set=q=>{p=min(1,max(0,q));read();draw()};
+function start(i,skip){cancelAnimationFrame(raf);S=W[i];$('num').style.setProperty('--c',usd(S.peak).length);run=true;show=i;got=0;$('ask').hidden=true;$('out').hidden=false;$('back').hidden=false;$('drag').hidden=true;fill();const fin=()=>{set(1);$('res').hidden=false;$('drag').hidden=false};if(still||skip)return fin();$('res').hidden=true;scrollTo(0,0);const t0=performance.now(),A=2600,H=900,B=2000,f=t=>{const d=t-t0;if(d<A)set((1-(1-d/A)**1.6)*S.pp);else if(d<A+H)set(S.pp);else if(d<A+H+B)set(S.pp+(1-S.pp)*((d-A-H)/B)**1.25);else return fin();raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+$('try').insertAdjacentHTML('beforeend',W.map((w,i)=>`<button type="button" data-i="${i}">${w.n}</button>`).join(''));
+$('try').onclick=e=>{const b=e.target.closest('button');if(b)start(+b.dataset.i)};
+$('f').onsubmit=e=>{e.preventDefault();const a=$('addr').value.trim();if(!a){$('note').textContent='Paste an address first, or pick a sample below.';return $('addr').focus()}if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)){$('note').textContent='That doesn’t look like a Solana address. Check that you copied all of it.';return}$('note').textContent='This preview can’t read real wallets yet. Pick a sample to see how it will feel.'};
+$('back').onclick=()=>{cancelAnimationFrame(raf);run=false;p=S.pp;$('ask').hidden=false;$('out').hidden=$('res').hidden=$('back').hidden=$('drag').hidden=true;scrollTo(0,0);draw()};
+{let on=0;const mv=e=>{if($('drag').hidden)return;const b=cv.getBoundingClientRect();set(((e.clientX-b.left)/b.width-.03)/.94)};cv.onpointerdown=e=>{on=1;mv(e)};cv.onpointermove=e=>{if(on||e.pointerType==='mouse')mv(e)};cv.onpointerleave=()=>{if(!$('drag').hidden)set(1)};addEventListener('pointerup',()=>on=0)}
+/* results */
+const cc=document.createElement('canvas');cc.width=1200;cc.height=675;
+function card(){const c=cc.getContext('2d'),F='"Instrument Sans",system-ui,sans-serif',D='"Dela Gothic One",Impact,sans-serif';c.setTransform(1,0,0,1,0,0);c.fillStyle='#ffb3d4';c.fillRect(0,0,1200,675);hill(c,1200,675,S,1,.63,{u:46,flag:true,base:.93});c.fillStyle='#1a0810';c.textAlign='left';c.font=`600 34px ${F}`;c.fillText('I was up',56,78);let z=176;do{c.font=`400 ${z}px ${D}`;z-=4}while(c.measureText(usd(S.peak)).width>860);c.fillText(usd(S.peak),50,226);c.font=`400 50px ${D}`;c.fillText(`Now I have ${usd(S.last)}`,54,300);c.fillStyle='#fff';c.font=`600 25px ${F}`;c.fillText('You Had It',56,650);c.textAlign='right';c.fillText('How much did you almost have?',1070,650);$('card').src=cc.toDataURL('image/jpeg',.93)}
+const post=()=>`I was up ${usd(S.peak)}. Now I have ${usd(S.last)}.\n\nHow much did you almost have?`;
+function fill(){const w=S;$('stats').innerHTML=`<div><b>${w.zero}</b><span>coins held all the way to zero</span></div><div><b>${w.early}</b><span>coins sold too early</span></div><div><b>${floor((1-w.last/w.peak)*1000)/10}%</b><span>of your best day is gone</span></div><p style="font-size:20px;line-height:1.4">The worst one: you sold $${w.worst[0]} for ${w.worst[1]}. At its top, that bag was worth ${w.worst[2]}.</p>`;
+ $('why').textContent=`Every coin you ever bought locked a small deposit in your wallet. You left ${w.e} of them behind. Tap the sofa.`;$('found').textContent='0.00 SOL';
+ $('b0').textContent=`${w.e} empty accounts`;$('b1').textContent=w.sol.toFixed(3)+' SOL';$('b2').textContent='−'+(w.sol*.05).toFixed(3)+' SOL';$('b3').textContent=(w.sol*.95).toFixed(3)+' SOL';$('get').textContent=`Claim ${(w.sol*.95).toFixed(2)} SOL`;$('get').disabled=false;$('ch').textContent='Take it back';$('copy').textContent='Copy post';card()}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(post());$('copy').textContent='Copied'}catch{$('copy').textContent='Couldn’t copy'}};
+/* sofa */
+const coin=(x,y,r)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#c98a00"/><circle r="${r}" cy="-3" fill="#fff"/><circle r="${r*.76}" cy="-3" fill="#e82c1a"/>${[-1,0,1].map(i=>`<path d="M${-r*.4} ${i*r*.3-1}h${r*.7}l${r*.12} ${-r*.16}h${-r*.7}z" fill="#fff"/>`).join('')}</g>`;
+$('couch').innerHTML=`<svg viewBox="0 0 680 350" aria-hidden="true"><rect y="318" x="-900" width="2480" height="60" fill="#e8b400"/><g id="fly"></g><path d="M112 300v26M568 300v26" stroke="#1a0810" stroke-width="16" stroke-linecap="round"/><rect x="92" y="84" width="496" height="190" rx="46" fill="#1b369f"/><path d="M340 100v110" stroke="#142a80" stroke-width="5"/><g id="peek">${coin(238,196,17)}${coin(352,192,20)}${coin(452,197,15)}</g><g id="cush" style="transform-origin:340px 230px"><rect x="122" y="192" width="216" height="66" rx="24" fill="#4a6cf0"/><rect x="342" y="192" width="216" height="66" rx="24" fill="#4a6cf0"/><path d="M146 206h164M366 206h164" stroke="#7d97ff" stroke-width="6" stroke-linecap="round"/></g><rect x="92" y="246" width="496" height="60" rx="20" fill="#2546d0"/><rect x="54" y="150" width="78" height="156" rx="36" fill="#3558e4"/><rect x="548" y="150" width="78" height="156" rx="36" fill="#2546d0"/><path d="M76 184q14-18 34-14" stroke="#7d97ff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;
+$('couch').onclick=()=>{const c=$('cush');c.classList.remove('hop');void c.getBoundingClientRect();c.classList.add('hop');if(got>=5){return}got++;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=Array.from({length:9},(_,i)=>`<g class="coin" style="--x:${round((i-4)*66+(Math.random()-.5)*50)}px;--y:${-round(60+Math.random()*110)}px;animation-delay:${i*22}ms;opacity:0">${coin(340+(i-4)*22,190,13+i%3*4)}</g>`).join('');$('fly').append(g);
+ const a=S.sol*(got-1)/5,b=S.sol*got/5,t0=performance.now(),me=S,f=t=>{if(me!==S)return;const k=still?1:min(1,(t-t0)/600);$('found').textContent=(a+(b-a)*k).toFixed(2)+' SOL';if(k<1)requestAnimationFrame(f);else if(got===5){$('peek').style.display='none';$('why').textContent='That’s all of it, and it was yours the whole time.'}};requestAnimationFrame(f)};
+const resetSofa=()=>{$('fly').innerHTML='';$('peek').style.display=''};
+const _start=start;start=(i,s)=>{resetSofa();_start(i,s)};
+$('get').onclick=()=>{$('get').disabled=true;$('get').textContent='Claimed. This was a preview';$('ch').textContent=`${(S.sol*.95).toFixed(2)} SOL is home`};
+const ro=new ResizeObserver(draw);ro.observe($('stage'));
+document.fonts?.load('400 60px "Dela Gothic One"').then(()=>{draw();if(run)card()}).catch(()=>{});
+const hot=window.claude?.hot;hot?.snapshot(()=>({i:show,run}));const boot=x=>{if(x?.run)start(x.i,true);else draw()};hot?.ready?hot.ready(boot):boot(hot?.data);
+window.claude?.use?.('downloads').then(d=>{if(!d)return;$('save').hidden=false;$('save').onclick=()=>cc.toBlob(async b=>{try{await d.save({filename:'you-had-it.png',data:b})}catch{$('save').textContent='Not saved'}},'image/png')}).catch(()=>{});
+}</script></body></html>
