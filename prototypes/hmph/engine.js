@@ -39,7 +39,7 @@ const SETS=[['#ffd84a','#f29f05'],['#8fd3ff','#3b8fd1'],['#ff9ed2','#e0559f'],['
 const FR=16,MOVES=['hop','strut','dance'];
 function dress(s,seed){const L=SETS.map((c,i)=>[i,d2(lab(...c[0]),s.avg)]).sort((a,b)=>b[1]-a[1]).slice(0,4),set=SETS[L[seed%4][0]];return{...s,move:MOVES[seed%3],colors:[[27,16,34],[255,255,255],...s.look,...Array(8).fill([0,0,0])].slice(0,8).concat([set[0],set[1],set[1].map(v=>Math.round(v*.72)),[255,111,125]])}}
 const BG=8,GROUND=9,SHADE=10,PINK=11;
-function frame(s,f,happy){const o=new Uint8Array(S*S).fill(BG),t=f/FR*Math.PI*2,m=s.move;let up=0,sq=1,sh=0,l1=0,l2=0,arm=0;
+function frame(s,f,happy,raw){const o=new Uint8Array(S*S).fill(BG),t=f/FR*Math.PI*2,m=s.move;let up=0,sq=1,sh=0,l1=0,l2=0,arm=0;
  if(m=='hop'){const j=Math.sin(t*2-.6);up=Math.max(0,j)*9;sq=j<-.55?.86:j>.1?1.05:1;arm=j>0?1:0}else if(m=='strut'){sh=Math.sin(t*2)*2.4;l1=Math.max(0,Math.sin(t*2))*3;l2=Math.max(0,-Math.sin(t*2))*3;up=Math.abs(Math.sin(t*2))*2;arm=Math.sin(t*2)>0?1:0}else{sh=Math.sin(t)*6;sq=1+Math.sin(t*2)*.07;up=Math.max(0,Math.sin(t*2))*2;arm=f>>2&1}
  const foot=57,leg=6,h=Math.round(s.H*sq),w=Math.round(s.W*(2-sq)),by=Math.round(foot-leg-up-h),bx=Math.round((S-w)/2);
  for(let y=53;y<S;y++)o.fill(GROUND,y*S,y*S+S);const sw=w*.42*(1-up*.035);for(let y=-2;y<3;y++)for(let x=-sw;x<sw;x++)if((x/sw)**2+(y/2.6)**2<1)o[(foot+1+y)*S+(32+x|0)]=SHADE;
@@ -58,7 +58,7 @@ function frame(s,f,happy){const o=new Uint8Array(S*S).fill(BG),t=f/FR*Math.PI*2,
   const r=Math.max(2,Math.round(e*.42)),px=X+(k?1:e-r-1)+(m=='dance'?0:0),py=Y+e-r-1;for(let y=0;y<r;y++)for(let x=0;x<r;x++)put(px+x,py+y,INK);if(happy)put(px,py,WHITE);
   if(shut)for(let y=0;y<e;y++)for(let x=0;x<e;x++)put(X+x,Y+y,y==(e>>1)?INK:WHITE)}
  const mw=Math.max(5,e),mxx=fx+e+1-(mw>>1),my=Y+e+3;if(happy){for(let x=0;x<mw;x++){put(mxx+x,my-1,INK);if(x&&x<mw-1){put(mxx+x,my,x>1&&x<mw-2?PINK:INK);put(mxx+x,my+1,INK)}}}else for(let x=0;x<mw;x++){const d=x==0||x==mw-1?1:0;put(mxx+x,my+d,INK);put(mxx+x,my-1+d,INK)}
- for(let i=0;i<S*S;i++)if(g[i]>=0)o[i]=g[i];return o}
+ if(raw)return g;for(let i=0;i<S*S;i++)if(g[i]>=0)o[i]=g[i];return o}
 const reel=(s,happy)=>Array.from({length:FR},(_,f)=>frame(s,f,happy));
 function paint(ctx,s,F){const I=ctx.createImageData(S,S);for(let i=0;i<S*S;i++){const c=s.colors[F[i]];I.data.set([c[0],c[1],c[2],255],i*4)}ctx.putImageData(I,0,0)}
 // a looping GIF, written by hand: it plays anywhere and can be saved by pressing on it
@@ -67,4 +67,4 @@ function gif(s,R,z=8){const w=S*z,b=[],s16=v=>b.push(v&255,v>>8),str=t=>{for(con
   for(let y=0;y<w;y++)for(let x=0;x<w;x++){const c=F[(y/z|0)*S+(x/z|0)];if(cur<0){cur=c;continue}const k=cur*16+c,v=D.get(k);if(v!==undefined)cur=v;else{emit(cur);if(next<4096){D.set(k,next++);if(next-1==1<<size&&size<12)size++}else{emit(16);D=new Map();size=5;next=18}cur=c}}
   emit(cur);emit(17);if(nb)buf.push(bits&255);for(let i=0;i<buf.length;i+=255){const p=buf.slice(i,i+255);b.push(p.length,...p)}b.push(0)}
  b.push(0x3b);return new Blob([new Uint8Array(b)],{type:'image/gif'})}
-return{make,dress,reel,paint,gif,S,FR}})();
+return{frame,make,dress,reel,paint,gif,S,FR}})();

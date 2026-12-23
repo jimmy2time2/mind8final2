@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hmph</title>
-<meta name="claude:search" content="A working preview of a photo toy. You take a picture of any object, a grumpy face eats it, and it comes back as a small moving 8-bit character with eyes and legs. You can keep the looping picture for free or pretend to make it a memecoin. Bright flat colours, one button at a time.">
+<meta name="claude:search" content="A working preview of a photo fighting game. You take a picture of any object, a grumpy face eats it, and it comes back as an 8-bit fighter with eyes and legs. It fights a friend’s object in a short retro fight you can save and post, and can pretend to become a memecoin. Bright flat colours, one button at a time.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@500;700&display=swap">
 <style>
@@ -11,7 +11,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-body[data-v=eat]{--bg:var(--orange)}body[data-v=live]{--bg:var(--pink)}
+body[data-v=eat]{--bg:var(--orange)}body[data-v=live]{--bg:var(--pink)}body:is([data-v=fight],[data-v=over],[data-v=send]){--bg:#1b1022;color:#fff}
 main{min-height:100svh;max-width:460px;margin:auto;padding:20px 24px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
 h1{margin:0;font:800 clamp(28px,8.6vw,38px)/1.12 Unbounded,sans-serif;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
 p{margin:0;text-wrap:balance}.big{font-size:20px;font-weight:700;line-height:1.3}.fine{font-size:15px}
@@ -21,7 +21,7 @@ p{margin:0;text-wrap:balance}.big{font-size:20px;font-weight:700;line-height:1.3
 .go:active{transform:translateY(2px)}
 .row{display:flex;gap:10px;width:100%;flex:none}.row button,.row label{flex:1;min-height:50px;display:flex;align-items:center;justify-content:center;border:0;border-radius:16px;background:#ffffff66;color:var(--ink);font:700 16px Figtree,sans-serif;cursor:pointer;padding:4px 8px}
 .tries button{flex-direction:column;gap:4px;padding:8px;font-size:15px}.tries img{width:52px;height:52px;border-radius:12px;display:block}
-:is(button,label,a):focus-visible,input:focus-visible+*{outline:4px solid #fff;outline-offset:3px}
+:is(button,label,a):focus-visible{outline:4px solid #fff;outline-offset:3px}
 input[type=file]{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none}
 .film{width:min(100%,46svh);aspect-ratio:1;border-radius:28px;overflow:hidden;flex:none;background:#fff}.film>*{width:100%;height:100%;display:block;image-rendering:pixelated}
 #show{position:relative}.was{position:absolute;width:84px;height:84px;border-radius:18px;border:5px solid var(--bg);object-fit:cover;right:-10px;bottom:-14px;transform:rotate(5deg)}
@@ -36,6 +36,13 @@ dialog form{padding:26px 24px;display:flex;flex-direction:column;gap:14px;text-a
 dialog .no{min-height:48px;border:0;background:none;font:700 17px Figtree,sans-serif;color:var(--ink);cursor:pointer}
 .bar{width:100%;height:18px;border-radius:9px;background:#ffffff80;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);width:4%;transition:width .9s}
 .tag{font-size:14px;font-weight:700;background:#ffffff66;border-radius:12px;padding:5px 12px;flex:none}
+.name{width:100%;border:0;border-bottom:4px dashed #1b102266;background:none;color:var(--ink);text-align:center;font:800 clamp(28px,8.6vw,38px)/1.2 Unbounded,sans-serif;letter-spacing:-.03em;padding:0 0 4px;border-radius:0}.name:focus{outline:0;border-bottom:4px solid var(--ink)}
+.stats{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;align-items:center;margin:0;font-weight:700;text-align:left}.stats dd{margin:0;height:16px;border-radius:8px;background:#ffffff66;overflow:hidden}.stats i{display:block;height:100%;background:var(--ink)}
+.ring{height:min(70svh,640px);max-width:100%;aspect-ratio:9/16;border-radius:22px;overflow:hidden;flex:none;background:#1b1022}.ring>*{width:100%;height:100%;display:block;image-rendering:pixelated}
+body[data-v=fight] .ring{height:min(87svh,740px)}body[data-v=over] .ring{height:min(54svh,560px)}body[data-v=send] .ring{height:min(48svh,500px)}
+.lime{background:#ffd84a;color:var(--ink)}:is(body[data-v=over],body[data-v=send]) .row button{background:#3b2b47;color:#fff}
+.say{width:100%;background:#3b2b47;border-radius:16px;padding:14px 16px;font-weight:700;user-select:all;overflow-wrap:anywhere}
+.duo{display:flex;width:100%;justify-content:center;align-items:center;gap:14px;font:800 24px Unbounded,sans-serif}.duo>*{width:38%;aspect-ratio:1;border-radius:22px;overflow:hidden;flex:none}.duo canvas{width:100%;height:100%;display:block;image-rendering:pixelated}.duo span{width:auto;aspect-ratio:auto;border-radius:0}.duo .q{background:#ffffff66;display:flex;align-items:center;justify-content:center;font-size:64px}
 [hidden]{display:none!important}
 @media(max-height:700px){main{gap:10px;padding-top:12px}.go{min-height:60px}.film,.stage{width:min(100%,40svh)}#face{width:min(100%,27svh)}.wrap{width:min(100%,38svh)}h1{font-size:27px}.big{font-size:18px}.tries button{flex-direction:row;padding:4px}.tries img{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
@@ -47,13 +54,15 @@ dialog .no{min-height:48px;border:0;background:none;font:700 17px Figtree,sans-s
 <dialog id="pay" aria-labelledby="payt"><form method="dialog"><h1 id="payt" style="font-size:24px">Pretend wallet</h1><p id="paywhat"></p><div class="bill"><span>You pay</span><span>0.1 SOL</span></div><p class="fine">Payments and coins are final. In this preview nothing is paid and no coin is made.</p><button class="go" value="yes">Approve</button><button class="no" value="no">No, go back</button></form></dialog>
 <script src="./engine.js"></script>
 <script src="./samples.js"></script>
+<script src="./fight.js"></script>
 <script>
 {
 const $=q=>document.querySelector(q),app=$('#app'),still=matchMedia('(prefers-reduced-motion:reduce)'),INKC='#1b1022';
 // names that suit anything, because in this preview nothing has read the picture
 const NAMES=['Gary','Brenda','Kevin','Doris','Nigel','Pam','Clive','Susan','Trevor','Linda','Barry','Maureen'],
  LINES=['Fine. That one has something.','I’ve eaten worse. Today.','It tasted like Monday.','Why does it look like my uncle?','You keep this in your house?','I didn’t smile. Don’t write that down.','It bit me on the way down.','Honestly? Better than most people.'];
-let v='home',photo=null,url='',s=null,seed=0,turn=0,film=null,clip='',msg='',clock=0,name='',line='';
+let v='home',photo=null,url='',s=null,seed=0,turn=0,film=null,clip='',msg='',clock=0,name='',line='',foe=null,match=null,plan=null,round=0,job=0,copied='';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),brag=()=>{const[a,b]=match.names,w=plan.win;return`${match.names[w]} just knocked out ${match.names[1-w]}. What have you got at home that can beat ${match.names[w]}?`};
 const pick=(L,n)=>L[n%L.length];
 function face(m){const c=m=='mad'?'var(--orange)':m=='glad'?'var(--pink)':'var(--teal)';let e='';for(const x of[78,222]){const a=x<150?1:-1;e+=`<circle cx="${x}" cy="90" r="52" fill="#fff"/><circle class="eye" cx="${x+14*a}" cy="${m=='glad'?80:m=='mad'?104:100}" r="24" fill="${INKC}"/>`;
  if(m=='meh')e+=`<rect x="${x-56}" y="32" width="112" height="52" fill="${c}"/><rect x="${x-56}" y="78" width="112" height="13" rx="6" fill="${INKC}"/>`;
@@ -62,23 +71,36 @@ function face(m){const c=m=='mad'?'var(--orange)':m=='glad'?'var(--pink)':'var(-
  return`<svg id="face" viewBox="0 20 300 220" role="img" aria-label="${m=='meh'?'A bored face':m=='mad'?'The face, chewing':'The face, smiling'}">${e}${mouth}</svg>`}
 const src=n=>'data:image/svg+xml,'+encodeURIComponent(sample(n));
 const VIEW={
-home:()=>`<div class="fill"></div>${face('meh')}<div class="fill"></div><h1>Show me something.</h1><p class="big">${msg||'I’ll bring it to life in 8-bit. Then it can become a memecoin.'}</p><div class="fill"></div><label class="go" for="cam" tabindex="0" role="button">Take a picture</label><div class="row"><label for="lib" tabindex="0" role="button">Use one I have</label></div><div class="row tries">${Object.keys(SAMPLES).map(n=>`<button data-try="${n}"><img alt="" src="${src(n)}">${n}</button>`).join('')}</div><p class="fine">Trying it is free. Things and pets, not people.<br>Preview with pretend money.</p>`,
+home:()=>`<div class="fill"></div>${face('meh')}<div class="fill"></div><h1>${foe?.wait?'Now yours.':'Show me your fighter.'}</h1><p class="big">${msg||(foe?.wait?`What have you got that can beat ${esc(foe.wait.name)}?`:'Take a picture of anything you own. It will fight your friend’s stuff.')}</p><div class="fill"></div><label class="go" for="cam" tabindex="0" role="button">Take a picture</label><div class="row"><label for="lib" tabindex="0" role="button">Use one I have</label></div><div class="row tries">${Object.keys(SAMPLES).map(n=>`<button data-try="${n}"><img alt="" src="${src(n)}">${n}</button>`).join('')}</div><p class="fine">Free. Things and pets, not people.<br>Preview with pretend money.</p>`,
 eat:()=>`<div class="fill"></div><div class="wrap">${face('mad')}<img class="meal" alt="Your picture" src="${url}"></div><div class="fill"></div><h1>Hmm.</h1><p class="big">Don’t rush me.</p><div class="fill"></div>`,
-show:()=>`<div class="fill"></div><div class="stage"><div class="film"><canvas id="film" width="64" height="64" role="img" aria-label="${name}, your thing as a moving 8-bit character"></canvas></div><img class="was" alt="Your picture" src="${url}"></div><div></div><h1>${name}</h1><p class="big">“${line}”</p><div class="fill"></div><button class="go" data-do="pay">Make it a coin, 0.1 SOL</button><div class="row"><button data-do="again">Try again</button><button data-do="keep">Save it free</button><button data-do="home">New picture</button></div><p class="fine">It goes live on Pump.fun with you as its creator. Payments and coins are final.</p>`,
-keep:()=>`<div class="fill"></div><div class="film"><img id="gif" alt="${name}, moving" src="${clip}"></div><h1>${name} is yours.</h1><p class="big">Press and hold the picture to save it. On a computer, right-click it.</p><div class="fill"></div><button class="go" data-do="back">Back</button>`,
-make:()=>`<div class="fill"></div><div class="film"><canvas id="film" width="64" height="64" role="img" aria-label="${name} on the way"></canvas></div><h1>${name} is on the way.</h1><div class="bar" role="progressbar" aria-label="Making the coin"><i id="bar"></i></div><p class="big" id="step">Getting dressed</p><div class="fill"></div>`,
-live:()=>`<span class="tag">Preview. Not a real coin.</span><div class="fill"></div><div class="film"><img id="gif" alt="${name}, happy and moving" src="${clip}"></div><h1>$${name.toUpperCase()} is live</h1><p class="big">You’re its creator. I’m not crying. I ate an onion.</p><p class="fine">Press and hold the picture to save it and post it.</p><div class="fill"></div><button class="go" data-do="home">Show me another</button>`};
-function draw(){document.body.dataset.v=v;app.innerHTML=VIEW[v]();cancelAnimationFrame(clock);const c=$('#film');if(c){const g=c.getContext('2d');let last=-1;const run=t=>{const f=still.matches?2:Math.floor(t/80)%Snap.FR;if(f!=last){last=f;Snap.paint(g,s,film[f])}clock=requestAnimationFrame(run)};run(0)}scrollTo(0,0)}
+show:()=>{const q=Fight.stats(s);return`<div class="fill"></div><div class="stage"><div class="film"><canvas id="film" width="64" height="64" role="img" aria-label="Your thing as a moving 8-bit fighter"></canvas></div><img class="was" alt="Your picture" src="${url}"></div><input class="name" id="name" maxlength="9" autocomplete="off" spellcheck="false" aria-label="Its name. Tap to change it" value="${esc(name)}"><dl class="stats">${['Weight','Speed','Attitude'].map(k=>`<dt>${k}</dt><dd role="img" aria-label="${q[k]} out of 10"><i style="width:${q[k]*10}%"></i></dd>`).join('')}</dl><div class="fill"></div><button class="go" data-do="${foe?.wait?'answer':'foe'}">${foe?.wait?'Fight '+esc(foe.wait.name):'Find it a fight'}</button><div class="row"><button data-do="again">Try again</button><button data-do="home">New picture</button></div>`},
+foe:()=>`<div class="fill"></div><div class="duo"><div><canvas id="film" width="64" height="64" role="img" aria-label="${esc(name)}"></canvas></div><span>VS</span><div class="q">?</div></div><h1>Who’s it fighting?</h1><p class="big">Give the phone to a friend. They take a picture of something they own.</p><div class="fill"></div><button class="go" data-do="friend">My friend’s turn</button><p class="big">Or fight something of mine</p><div class="row tries">${Object.keys(SAMPLES).map(n=>`<button data-foe="${n}"><img alt="" src="${src(n)}">${n}</button>`).join('')}</div><p class="fine">On the real site you’d send a link, and they’d answer from their own phone.</p>`,
+fight:()=>`<div class="fill"></div><div class="ring"><canvas id="ring" width="108" height="192" role="img" aria-label="${esc(match.names[0])} fights ${esc(match.names[1])}"></canvas></div><div class="fill"></div>`,
+over:()=>`<div class="ring"><canvas id="ring" width="108" height="192" role="img" aria-label="${esc(match.names[plan.win])} won the fight"></canvas></div><div class="fill"></div><h1>${esc(match.names[plan.win])} won.</h1><button class="go lime" data-do="send">Send the fight</button><div class="row"><button data-do="rematch">Rematch</button><button data-do="pay">Make ${esc(name)} a coin, 0.1 SOL</button></div><div class="row"><button data-do="fresh">New fighter</button></div>`,
+send:()=>`<div class="ring">${clip?`<img id="gif" alt="The fight" src="${clip}">`:`<canvas id="ring" width="108" height="192" role="img" aria-label="The fight"></canvas>`}</div><p class="big">${clip?'Press and hold the fight to save it.':'Wrapping it up…'}</p><p class="say" id="say">${esc(brag())}</p><button class="go lime" data-do="copy">${copied||'Copy the message'}</button><div class="row"><button data-do="over">Back</button><button data-do="fresh">New fighter</button></div>`,
+make:()=>`<div class="fill"></div><div class="film"><canvas id="film" width="64" height="64" role="img" aria-label="${esc(name)} on the way"></canvas></div><h1>${esc(name)} is on the way.</h1><div class="bar" role="progressbar" aria-label="Making the coin"><i id="bar"></i></div><p class="big" id="step">Getting dressed</p><div class="fill"></div>`,
+live:()=>`<span class="tag">Preview. Not a real coin.</span><div class="fill"></div><div class="film"><img id="gif" alt="${esc(name)}, happy and moving" src="${clip}"></div><h1>$${esc(name.toUpperCase().replace(/[^A-Z0-9]/g,''))||'HMPH'} is live</h1><p class="big">You’re its creator. I’m not crying. I ate an onion.</p><p class="fine">Press and hold the picture to save it and post it.</p><div class="fill"></div><button class="go" data-do="fresh">New fighter</button>`};
+function draw(){document.body.dataset.v=v;app.innerHTML=VIEW[v]();cancelAnimationFrame(clock);const c=$('#film');if(c){const g=c.getContext('2d');let last=-1;const run=t=>{const f=still.matches?2:Math.floor(t/80)%Snap.FR;if(f!=last){last=f;Snap.paint(g,s,film[f])}clock=requestAnimationFrame(run)};run(0)}const q=$('#ring');if(q){const g=q.getContext('2d'),end=match.frames.length,loop=v!='fight';let t0=0,last=-1;const run=t=>{t0||=t;let f=Math.floor((t-t0)/80);if(still.matches)f=loop?end-1:Math.min(end-1,f*12);if(loop)f=v=='over'?end-30+f%30:f%(end+14);f=Math.min(end-1,f);if(f!=last){last=f;Fight.paint(g,match,f);if(!loop)noise(f)}if(!loop&&f==end-1)return go('over');clock=requestAnimationFrame(run)};clock=requestAnimationFrame(run)}scrollTo(0,0)}
+// short square-wave noises, made on the spot
+let ear=null;const beep=(a,b,d,w='square')=>{if(!ear)return;const t=ear.currentTime,o=ear.createOscillator(),g=ear.createGain();o.type=w;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ear.destination);o.start(t);o.stop(t+d)};
+function noise(f){if(f==9)beep(330,330,.12);if(f==18)beep(660,880,.25);const k=f-23;if(k>=0&&k<60&&k%12==4)beep(240,50,.22,'sawtooth');if(f==match.frames.length-41)beep(900,80,.7);if(f==match.frames.length-28)beep(520,1040,.35)}
+const tidy=n=>(n.toUpperCase().normalize('NFD').replace(/[^A-Z0-9 !?'.-]/g,'').trim()||'IT').slice(0,9);
+function start(){const me={s,name};clip&&URL.revokeObjectURL(clip);clip='';copied='';let a=me,b=foe;plan=Fight.plan(a.s,b.s,round);match=Fight.render(a.s,b.s,[tidy(a.name),tidy(b.name)],plan);const id=++job;go('fight');Fight.gif(match).then(g=>{if(id!=job)return;clip=URL.createObjectURL(g);if(v=='send')draw()})}
 const go=x=>{v=x;draw()},wait=t=>new Promise(r=>setTimeout(r,still.matches?Math.min(t,300):t));
 // each try cuts the picture out another way, then picks another colour and another move
-function cook(){s=Snap.dress(Snap.make(photo,turn%3),seed+turn);film=Snap.reel(s,false);name=pick(NAMES,seed+turn*5);line=pick(LINES,seed+turn*3)}
-function wrap(happy){if(clip)URL.revokeObjectURL(clip);clip=URL.createObjectURL(Snap.gif(s,Snap.reel(s,happy)))}
+function cook(){s=Snap.dress(Snap.make(photo,turn%3),seed+turn);film=Snap.reel(s,false);name=pick(NAMES,seed+turn*5);if(foe?.wait&&name==foe.wait.name)name=pick(NAMES,seed+turn*5+1);line=pick(LINES,seed+turn*3)}
+function wrap(happy){job++;if(clip)URL.revokeObjectURL(clip);clip=URL.createObjectURL(Snap.gif(s,Snap.reel(s,happy)))}
 async function take(u,own){const im=new Image();im.src=u;try{await im.decode()}catch{msg='I can’t open that one. Try another picture.';return go('home')}
  if(url.startsWith('blob:'))URL.revokeObjectURL(url);msg='';photo=im;url=u;turn=0;seed=Math.floor(Math.random()*997);go('eat');await wait(60);try{cook()}catch(e){console.error(e);msg='That one got stuck in my teeth. Try another.';return go('home')}await wait(2500);if(v=='eat')go('show')}
 for(const id of['#cam','#lib'])$(id).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)take(URL.createObjectURL(f))});
 app.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('label')){e.preventDefault();$('#'+e.target.htmlFor).click()}});
-app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.try)return take(src(b.dataset.try));const d=b.dataset.do;
- if(d=='home'||d=='back')go(d=='home'?'home':'show');if(d=='again'){turn++;cook();go('show')}if(d=='keep'){wrap(false);go('keep')}if(d=='pay'){$('#paywhat').textContent=`${name} goes live on Pump.fun with you as its creator.`;$('#pay').returnValue='';$('#pay').showModal()}});
+app.addEventListener('input',e=>{if(e.target.id=='name')name=e.target.value.trim()||'It'});app.addEventListener('focusin',e=>{if(e.target.id=='name')e.target.select()});
+app.addEventListener('click',e=>{try{ear||=new(window.AudioContext||webkitAudioContext)();ear.resume()}catch{}const b=e.target.closest('button');if(!b)return;if(b.dataset.try)return take(src(b.dataset.try));const d=b.dataset.do;
+ if(b.dataset.foe){const im=new Image();im.src=src(b.dataset.foe);return im.decode().then(()=>{round=0;foe={s:Snap.dress(Snap.make(im),seed+1),name:b.dataset.foe};start()})}
+ if(d=='home')go('home');if(d=='fresh'){foe=null;go('home')}if(d=='again'){turn++;cook();go('show')}if(d=='foe')go('foe');if(d=='friend'){foe={wait:{s,name}};go('home')}
+ if(d=='answer'){const w=foe.wait;foe={s,name};s=w.s;name=w.name;film=Snap.reel(s,false);round=0;start()}if(d=='rematch'){round++;start()}if(d=='over'||d=='send')go(d);
+ if(d=='copy')navigator.clipboard.writeText(brag()).then(()=>{copied='Copied';draw()},()=>{copied='Press and hold the text';draw()});
+ if(d=='pay'){$('#paywhat').textContent=`${name} goes live on Pump.fun with you as its creator.`;$('#pay').returnValue='';$('#pay').showModal()}});
 $('#pay').addEventListener('close',async()=>{if($('#pay').returnValue!='yes')return;go('make');const L=['Getting dressed','Learning to walk','Going live'];for(let i=0;i<3;i++){$('#step').textContent=L[i];$('#bar').style.width=[34,68,100][i]+'%';if(i==1)wrap(true);await wait(1200)}go('live')});
 draw();
 }
