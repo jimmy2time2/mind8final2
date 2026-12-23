@@ -68,7 +68,7 @@ A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the fo
 
 A computer you talk to, and it makes you a memecoin. The page is its skin, a wall of flip discs that click over as they turn. The computer is friendly. Inside it lives **Gus**, who is mean and controls the drawing part. Each has a face, and the wall shows whoever is speaking.
 
-- **Gus says no**: in about two chats out of three (`GUS_SAYS_NO`) he refuses to let the coin be made, and the visitor has to talk him round with a joke, a reason, charm or a bribe. The AI judges whether they did. He gives in on the fourth try at the latest, and if the time runs out first the coin is made anyway, so everyone who paid gets one. A hack goes around him.
+- **Gus says no**: in about two chats out of three (`GUS_SAYS_NO`) he refuses to let the coin be made, and the visitor has to talk him round with a joke, a reason, charm or a bribe. The AI judges whether they did. The wall shows his answer in huge letters, from NO to NOPE to UGH to FINE, and the page offers a few ways to start. He gives in on the fourth try at the latest, and if the time runs out first the coin is made anyway, so everyone who paid gets one. A hack goes around him.
 
 One yellow key at the bottom always does the next thing: pay, talk, make the coin (or let the computer pick), share. The small links at the top are Coins (all of them, and the Top 10), Hack, and sound. A coin being made plays on every visitor's screen.
 

@@ -17,16 +17,18 @@ const live=new Map;// sid -> open connections
 const put=(r,o)=>r.write('data: '+JSON.stringify(o)+'\n\n'),all=(o,but)=>{for(const[s,L]of live)if(s!=but)for(const r of L)put(r,o)},to=(sid,o)=>{for(const r of live.get(sid)||[])put(r,o)},here=sid=>live.has(sid);
 
 /* ---- the conversation ---- */
-const line=(who,text,sid='',but)=>{const i=Number(db.run('INSERT INTO lines(who,text,sid,at) VALUES(?,?,?,?)',who,text,sid,now()).lastInsertRowid);if(i%50==0)db.run('DELETE FROM lines WHERE i<?',i-300);all({t:'line',i,who,text,sid},but)};
+const line=(who,text,sid='',but,re)=>{const i=Number(db.run('INSERT INTO lines(who,text,sid,at) VALUES(?,?,?,?)',who,text,sid,now()).lastInsertRowid);if(i%50==0)db.run('DELETE FROM lines WHERE i<?',i-300);all({t:'line',i,who,text,sid,re},but)};
 const recent=(n=60)=>db.all('SELECT i,who,text,sid FROM lines ORDER BY i DESC LIMIT ?',n).reverse();
 let voices=[],nextAt=0,bag=[],gossip=[];const speak=(...l)=>voices.push(...l);
+// drops what was about to be said, except answers that other visitors are still waiting for
+const hush=sid=>{voices=voices.filter(v=>v[2]&&v[2]!=sid)};
 const coinOf=r=>r&&{...JSON.parse(r.data),id:r.id,by:short(r.maker),maker:r.maker,mint:r.sent?r.mint:'',owner:short(r.owner||''),state:r.state,pct:r.pct,at:r.at};
 const coins=(n=200)=>db.all('SELECT * FROM coins ORDER BY at DESC LIMIT ?',n).reverse().map(coinOf),words=c=>c.state=='new'?'on its way':c.state=='done'?'made it':(c.state=='dead'?'dead, ':'')+moved(c.pct),moved=n=>(n>0?'up ':n<0?'down ':'')+Math.abs(n)+'%';
 const coinList=()=>coins(4).map(c=>`$${c.tick} (${c.name}, ${words(c)})`).join(', '),history=()=>recent(24).filter(l=>l.who!='~').map(l=>l.who=='@'?['·','A coin was made.']:[pic.BOTS[l.who]||l.who=='·'?l.who:'VISITOR '+l.who,l.text]);
 const fill=s=>{if(!/\{/.test(s))return s;const L=coins(60).filter(c=>c.mint),T=L.filter(c=>c.state!='dead').sort((a,b)=>b.pct-a.pct)[0],D=L.filter(c=>c.state=='dead').pop();return s.includes('{D}')&&!D||/\{[TP]\}/.test(s)&&!T?null:s.replace('{T}',T&&'$'+T.tick).replace('{P}',T&&moved(T.pct)).replace('{D}',D&&'$'+D.tick)};
 function voice(){if(now()<nextAt||now()<reveal)return;const h=held();
  if(!voices.length){if(h||!live.size||thinking.size)return;if(gossip.length&&Object.keys(wired()).length){voices.push(...gossip.shift());return}if(!bag.length)bag=brain.IDLE.map((_,i)=>i).sort(()=>Math.random()-.5);const L=brain.IDLE[bag.pop()].map(([w,t])=>[w,fill(t)]);if(L.some(l=>!l[1]))return;voices.push(...L)}
- const[w,t]=voices.shift();line(w,t);nextAt=now()+((t.length/30+1.7)*1000+(voices.length?0:chatting()?20000:6000))/SPEED}
+ const[w,t,,re]=voices.shift();line(w,t,'',undefined,re);nextAt=now()+((t.length/30+1.7)*1000+(voices.length?0:chatting()?20000:6000))/SPEED}
 
 // what the last hacker did to the bots. It wears off an hour after they leave
 let hack=JSON.parse(db.kv('hack')||'null')||{by:'',bots:{},until:0};const setHack=h=>{hack=h;db.setKv('hack',JSON.stringify(h));all({t:'hack',by:h.by,bots:wired()})},wired=()=>held()||now()<hack.until?hack.bots:{};
@@ -36,7 +38,7 @@ async function gossips(){gossip=[];if(!Object.keys(wired()).length)return;try{go
 const passes=()=>db.all("SELECT * FROM passes WHERE state<>'over' ORDER BY at"),held=()=>db.get("SELECT * FROM passes WHERE kind='control' AND state='on' LIMIT 1"),chatting=()=>!!db.get("SELECT 1 FROM passes WHERE kind='chat' AND state='on' LIMIT 1");
 const mine=sid=>{const h=held();if(h?.sid==sid)return h;return db.get("SELECT * FROM passes WHERE sid=? AND kind='chat' AND state='on' ORDER BY at LIMIT 1",sid)};
 const stopped=p=>p.kind=='chat'?!!held():!!job||now()<reveal;
-const pass=sid=>{const p=mine(sid),w=!p?.kind||p.kind=='chat'?db.get("SELECT 1 FROM passes WHERE sid=? AND kind='control' AND state='paid'",sid):null;return{kind:p?.kind||'',left:p?Math.max(0,p.left):0,stop:p?stopped(p):false,next:!!w,coin:owes(p)&&p.wish==null,no:blocked(p),wait:owes(p)&&p.wish!=null&&job?.sid!=sid,to:p?short(p.wallet):''}};
+const pass=sid=>{const p=mine(sid),w=!p?.kind||p.kind=='chat'?db.get("SELECT 1 FROM passes WHERE sid=? AND kind='control' AND state='paid'",sid):null;return{kind:p?.kind||'',left:p?Math.max(0,p.left):0,stop:p?stopped(p):false,next:!!w,coin:owes(p)&&p.wish==null,no:blocked(p),gus:blocked(p)?p.gus:0,wait:owes(p)&&p.wish!=null&&job?.sid!=sid,to:p?short(p.wallet):''}};
 // the one coin that comes with a chat: asked for (wish), or picked by the bots when the time is up
 // Gus: sometimes he refuses. passes.gus is how many more tries he holds out for. He always gives in before the visitor's patience runs out,
 // and when the time is up the coin is made whatever he thinks
@@ -64,7 +66,7 @@ async function make(topic,p,story,said){const j=job={sid:p?.sid||'',ac:new Abort
   const art=await draw(o,j.ac.signal);if(job!=j)return;
   const t=(o.tick||o.name.toUpperCase().replace(/[^A-Z0-9]/g,'')||'MEME').slice(0,7),cid=id(),k=chain?chain.fresh():{pub:'',secret:''},data={name:o.name,tick:t,line:o.line,news:o.news,src:o.src,url:o.url};
   db.tx(()=>{db.run('INSERT INTO coins(id,at,data,maker,mint,secret,due) VALUES(?,?,?,?,?,?,?)',cid,now(),JSON.stringify(data),p?.wallet||'',k.pub,k.secret,now()+(8000+DRAW)/SPEED);db.run('INSERT INTO art(id,dots) VALUES(?,?)',cid,art);if(p)db.run('UPDATE passes SET used=used+1,makes=makes+? WHERE id=?',p.kind=='chat'?1:0,p.id);db.setKv('used',JSON.stringify([...used,o.news].slice(-20)))});
-  job=null;voices=[];reveal=now()+(3500+4000+DRAW+2500)/SPEED;const c=coinOf(db.get('SELECT * FROM coins WHERE id=?',cid));db.run("INSERT INTO lines(who,text,at) VALUES('@',?,?)",cid,now());all({t:'coin',coin:c,sid:j.sid});tellAll();
+  job=null;hush();reveal=now()+(3500+4000+DRAW+2500)/SPEED;const c=coinOf(db.get('SELECT * FROM coins WHERE id=?',cid));db.run("INSERT INTO lines(who,text,at) VALUES('@',?,?)",cid,now());all({t:'coin',coin:c,sid:j.sid});tellAll();
   if(p?.kind=='control')speak(['COMPUTER',`$${t} is drawn. It goes to Pump.fun by itself.`]);else speak(...o.say)}
  catch(e){if(job!=j)return;job=null;trouble(e);all({t:'job',on:false});if(p){const mad=e?.code=='refused',chat=p.kind=='chat';if(chat){undo(p,mad);say('still owes a coin to',p.wallet)}else{giveBack(p,now()-t0);db.run('UPDATE passes SET makes=makes-1 WHERE id=?',p.id)}to(p.sid,{t:'no',why:mad?'It won’t draw that.'+other(p):chat?'The signal broke up. It will try your coin again by itself.':'The signal broke up. Your time is back. Try again.',idea:chat&&!mad?'':topic})}else setLook(now()+6e5);tellAll()}
  finally{clearTimeout(stop)}}
@@ -79,7 +81,7 @@ let looking1=false,mood=db.kv('mood')||'',nextLook=+db.kv('look')||0;const setLo
 async function mind(){if(looking1||job||held()||thinking.size||!open()||line1().length||ink-owed()*INK<8e6||now()<reveal||now()<nextLook)return;if(db.get("SELECT count(*) n FROM coins WHERE maker='' AND at>?",now()-864e5).n>=DAY)return setLook(now()+36e5);
  looking1=true;all({t:'mind',look:true,mood});try{const last=db.get("SELECT at FROM coins WHERE maker='' ORDER BY at DESC LIMIT 1"),d=await brain.decide({since:last?ago(last.at):'never; this would be the first',coins:coins(8).map(c=>`$${c.tick} (${c.news.slice(0,70)}; ${words(c)})`).join(', '),said:db.all("SELECT text FROM lines WHERE sid<>'' AND at>? ORDER BY i DESC LIMIT 12",now()-6*36e5).map(l=>l.text),here:live.size,wired:wired(),news:await news()});fails=0;
   mood=d.mood;db.setKv('mood',mood);setLook(now()+(live.size?d.next:Math.max(40,d.next))*6e4);if(held()||job){if(d.make)setLook(now()+3e5);return}
-  voices=[];nextAt=0;speak(...d.say);if(d.make){say('decided to make one:',d.story);looking1=false;make('',null,d.story)}else say('decided to wait,',d.next,'minutes')}
+  hush();nextAt=0;speak(...d.say);if(d.make){say('decided to make one:',d.story);looking1=false;make('',null,d.story)}else say('decided to wait,',d.next,'minutes')}
  catch(e){trouble(e);setLook(now()+6e5)}finally{looking1=false;all({t:'mind',look:false,mood})}}
 // every coin goes out by itself, the moment the drawing is finished. Coins people paid for go first, and are tried for days
 let shipping=false;async function ship(){if(shipping||!up||ink<NEED)return;const r=db.all("SELECT * FROM coins WHERE sent IS NULL AND due<? AND tries<(CASE maker WHEN '' THEN 8 ELSE 100 END) ORDER BY maker='',at LIMIT 50",now()).find(r=>(r.tried||0)<now()-45000*2**Math.min(6,r.maker?r.tries>>1:0)/SPEED);if(!r)return;shipping=true;
@@ -92,7 +94,7 @@ const grant=(o,sig)=>{const ok=db.tx(()=>{const r=db.run("UPDATE orders SET sig=
 // payments whose browser went away before we could look are found here
 let looking=false;async function sweep(){if(looking||!up)return;looking=true;try{db.run("UPDATE orders SET state='lapsed' WHERE state='open' AND at<?",now()-36e5);
   for(const o of db.all("SELECT * FROM orders WHERE state='open' AND at<? ORDER BY at DESC LIMIT 25",now()-15000)){const s=await chain.paid(o).catch(()=>null);if(s)grant(o,s)}}catch(e){say('sweep:',e.message)}finally{looking=false}}
-function launched(v){const r=db.run("UPDATE coins SET sent=?,owner=?,secret=NULL,state='live',pct=? WHERE mint=? AND sent IS NULL",now(),v.creator,v.pct,v.mint);if(!r.changes)return;const c=coinOf(db.get('SELECT * FROM coins WHERE mint=?',v.mint));say('launched',c.tick,c.mint,'for',c.maker||'itself');all({t:'sent',coin:c});if(!held()){voices=[];nextAt=0;speak(['COMPUTER',`$${c.tick} is out! It’s really out!`],['GUS',c.by?'Fine. It’s not terrible.':'I had nothing to do with it.'])}else speak(['COMPUTER',`$${c.tick} is on Pump.fun. Next idea?`])}
+function launched(v){const r=db.run("UPDATE coins SET sent=?,owner=?,secret=NULL,state='live',pct=? WHERE mint=? AND sent IS NULL",now(),v.creator,v.pct,v.mint);if(!r.changes)return;const c=coinOf(db.get('SELECT * FROM coins WHERE mint=?',v.mint));say('launched',c.tick,c.mint,'for',c.maker||'itself');all({t:'sent',coin:c});if(!held()){hush();nextAt=0;speak(['COMPUTER',`$${c.tick} is out! It’s really out!`],['GUS',c.by?'Fine. It’s not terrible.':'I had nothing to do with it.'])}else speak(['COMPUTER',`$${c.tick} is on Pump.fun. Next idea?`])}
 // the ones doing best, however old they are
 const TOP="SELECT id FROM coins WHERE sent IS NOT NULL AND state<>'dead' ORDER BY state='done' DESC,pct DESC LIMIT 20";
 async function prices(){if(!up||!live.size)return;try{const L=db.all(`SELECT * FROM coins WHERE sent IS NOT NULL AND state<>'done' AND (id IN(SELECT id FROM coins WHERE sent IS NOT NULL ORDER BY sent DESC LIMIT 200) OR id IN(${TOP}))`),V=await chain.curves(L.map(r=>r.mint)),ch=[];L.forEach((r,i)=>{const v=V[i];if(!v)return;
@@ -118,10 +120,10 @@ const pay={
   const o={id:id(),sid,kind:b.kind,wallet:b.wallet,lamports:Math.round(P.sol*LAMPORT),ink:P.coins*INK,bot:bot.pub,treasury:TREASURY,ref:chain.fresh().pub},tx=await chain.payTx(o);db.run('INSERT INTO orders(id,sid,kind,wallet,lamports,ink,bot,treasury,ref,at) VALUES(?,?,?,?,?,?,?,?,?,?)',o.id,sid,o.kind,o.wallet,o.lamports,o.ink,o.bot,o.treasury,o.ref,now());return{id:o.id,tx}},
  async pay(sid,b){limit('p'+sid,20);const o=db.get('SELECT * FROM orders WHERE id=? AND sid=?',String(b.id),sid);if(!o)throw no(404,'That order is gone. Try again.');if(o.state=='paid')return{ok:true};if(o.state!='open'||now()-o.at>18e4)throw no(409,NO.late);const sig=await chain.pay(o,b.tx),got=await chain.paid(o,sig);if(!got||!grant(o,got))throw no(502,NO.slow);return{ok:true}},
  async say(sid,b){const t=words1(b.text);limit('s'+sid,30);const p=mine(sid);if(!p)throw no(402,'Your time is up.');if(p.kind=='chat'&&held())throw no(409,'Someone is hacking it. Your time is paused.');if((p.kind=='control'?p.makes*10:0)+p.used>=CAP[p.kind])throw no(429,'That’s all they can take. Rest a little.');if(thinking.has(sid)||p.kind=='control'&&job)throw no(409,'One at a time.');if(!open())throw no(503,'The signal dropped. Try again.');
-  const ctl=p.kind=='control',t0=now();thinking.add(sid);voices=[];
+  const ctl=p.kind=='control',t0=now();thinking.add(sid);hush(sid);
   try{const o=await brain.talk(ctl,t,history(),coinList(),wired(),owes(p)&&p.wish==null,news.have(),blocked(p)?p.gus:0,short(p.wallet));fails=0;db.run('UPDATE passes SET used=used+1 WHERE id=?',p.id);if(!ctl&&held()){giveBack(p,0);line(short(p.wallet),t,sid,sid);return{ok:true,late:true}}line(short(p.wallet),t,sid,sid);nextAt=0;
    if(ctl){if(o.bots.length){const b={...hack.bots};for(const[k,v]of o.bots)if(/^normal\b/i.test(v))delete b[k];else b[k]=v;setHack({...hack,bots:b})}if(o.sign||o.effect)all({t:'fx',sign:o.sign,effect:o.effect})}
-   speak(...o.say);if(o.url)speak(['~',(o.src||'Source').replace(/\|/g,' ')+'|'+o.url]);if(blocked(p)){db.run('UPDATE passes SET gus=? WHERE id=?',o.won?0:p.gus-1,p.id);tell(sid)}else if(!ctl&&o.coin&&owes(p)&&wish(p,o.coin))tell(sid);if(!ctl)setLook(Math.min(nextLook,now()+(3+Math.random()*6)*6e4));
+   speak(...o.say.map(([w,x])=>[w,x,sid,short(p.wallet)]));if(o.url)speak(['~',(o.src||'Source').replace(/\|/g,' ')+'|'+o.url,sid]);if(blocked(p)){db.run('UPDATE passes SET gus=? WHERE id=?',o.won?0:p.gus-1,p.id);tell(sid)}else if(!ctl&&o.coin&&owes(p)&&wish(p,o.coin))tell(sid);if(!ctl)setLook(Math.min(nextLook,now()+(3+Math.random()*6)*6e4));
    if(ctl&&o.coin&&held()?.id==p.id){if(p.makes>=PRICE.control.coins)speak(['COMPUTER','Five coins is all the ink there was.']);else if(!job&&now()>=reveal){db.run('UPDATE passes SET makes=makes+1 WHERE id=?',p.id);make(o.coin,p)}}return{ok:true}}
   catch(e){if(e.code=='hidden'){db.run('UPDATE passes SET used=used+1 WHERE id=?',p.id);throw no(400,'They pretend they didn’t hear that.')}if(e.code!='refused')trouble(e);giveBack(p,now()-t0);tell(sid);throw no(502,'The signal dropped. Your time is back. Try again.')}finally{thinking.delete(sid)}},
  // the coin that comes with a chat. No words: the bots choose, from what was said
