@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Every minute of 2027</title>
-<meta name="claude:search" content="A shop page where each of the 525,600 minutes of 2027 can have one owner. A visitor picks a date and drags through the day while an illustrated sky changes with the season, sun and moon, then adds a name and message and gets a poster. Preview with pretend payment. Similar to the Million Dollar Homepage, or a name-a-star gift.">
+<meta name="claude:search" content="A shop page where people attach a promise to one of the 525,600 minutes of 2027, such as a New Year's resolution with a deadline. A visitor writes what they will do, picks the day and time, and an illustrated sky changes with the season, moon and holiday. They get a poster, and when the minute comes they answer whether it happened. Preview with pretend payment. Similar to the Million Dollar Homepage.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Figtree:wght@400;500;600&display=swap">
 <style>
@@ -24,14 +24,17 @@ h2{font:500 clamp(32px,5vw,50px)/1.08 var(--num);text-wrap:balance}
 .ghost{background:none;border:1.5px solid currentColor;border-radius:14px;min-height:48px;padding:0 20px;font-weight:600}
 
 /* hero */
-.hero{position:relative;min-height:max(100svh,700px);display:flex;flex-direction:column;color:#fff;overflow:hidden;background:#125aa8}
+.hero{position:relative;min-height:max(100svh,740px);display:flex;flex-direction:column;color:#fff;overflow:hidden;background:#125aa8}
 .hero>canvas{position:absolute;inset:0;width:100%;height:100%}
 .hero>*:not(canvas){position:relative}
 header{display:flex;justify-content:space-between;gap:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));font-weight:600;font-size:15px}
 .say{flex:1;text-align:center;padding-top:clamp(18px,5vh,56px);text-shadow:0 1px 14px #0005}
 .say h1{font:500 clamp(18px,2.4vw,24px)/1.3 Figtree,system-ui,sans-serif}
-.clock{font:400 clamp(92px,min(23vw,25vh),232px)/.95 var(--num);letter-spacing:-.035em;font-variant-numeric:lining-nums;white-space:nowrap;margin-top:8px}
+.clock{font:400 clamp(76px,min(19vw,18vh),180px)/.95 var(--num);letter-spacing:-.035em;font-variant-numeric:lining-nums;white-space:nowrap;margin-top:8px}
 .clock small{font-size:.2em;letter-spacing:0;margin-left:.18em}
+.vow{font:500 clamp(34px,6vw,64px)/1.05 var(--num);font-variation-settings:"opsz" 22;overflow-wrap:anywhere;text-wrap:balance;margin:4px auto 6px;max-width:18em}
+.wish{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:14px;padding-left:16px;font-size:18px;color:var(--ink);gap:0}.wish span{flex:none;font-weight:600}.wish input:not([type=range],[type=checkbox]){border:0;height:52px;font-size:18px;padding-left:6px;outline:0}.wish:focus-within{outline:3px solid #ff8a70;outline-offset:2px}
+.ask{display:flex;gap:10px;margin-top:22px;text-shadow:none}.ask .buy{width:auto;min-height:50px}
 .date{font-size:clamp(18px,2.4vw,24px);font-weight:500}
 .no{font-size:15px;margin-top:2px}
 .dock{background:var(--bg);color:var(--ink);border-radius:24px;padding:18px;width:min(100% - 24px,760px);margin:clamp(110px,20vh,220px) auto calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
@@ -108,22 +111,23 @@ dialog::backdrop{background:#0b0812cc}
 #live .over b{font-size:clamp(34px,6vw,76px);margin-top:10px}
 #live .over span{font-size:clamp(18px,2.4vw,26px);max-width:34ch}
 #live .x{background:#0006;color:#fff;top:calc(14px + env(safe-area-inset-top,0px))}
-@media(min-width:761px){.dock{width:min(100% - 24px,900px);grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:end;margin-top:clamp(120px,19vh,220px)}.dock .chips,.dock .day,.dock .under{grid-column:1/-1}.dock .buy{min-height:50px}.say{padding-top:clamp(14px,3vh,48px)}}
+@media(min-width:761px){.dock{width:min(100% - 24px,900px);grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:end;margin-top:clamp(120px,19vh,220px)}.dock .wish,.dock .chips,.dock .day,.dock .under{grid-column:1/-1}.dock .buy{min-height:50px}.say{padding-top:clamp(14px,3vh,48px)}}
 @media(max-width:760px){
  .takes .wrap,.get .wrap{grid-template-columns:minmax(0,1fr)}
  .sheet{grid-template-columns:minmax(0,1fr)}.sheet figure{padding:20px}.sheet img{max-width:218px}
  .form{padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px))}.form h2{font-size:30px;padding:0}
  #own{border-radius:0;height:100dvh}.pick .buy{width:100%}
- .dock{margin-top:clamp(100px,15vh,150px)}
+ .dock{margin-top:clamp(86px,12vh,130px);gap:12px;padding:14px}.dock .chips{margin:0 -14px;padding:3px 14px}.under{display:none}.sheet .under{display:block}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.buy{transition:none}}
 </style></head><body>
 
-<section class="hero" id="top"><canvas id="sky"></canvas>
+<section class="hero" id="top"><canvas id="sky"></canvas><canvas id="fx"></canvas>
 <header class="pad"><span>Every Minute of 2027</span><span id="until"></span></header>
-<div class="say pad"><h1>Which minute of 2027 is yours?</h1>
-<div class="clock" id="clock" aria-live="off"></div><div class="date" id="date"></div><div class="no" id="no"></div></div>
+<div class="say pad"><h1>By this minute of 2027, I will</h1><div class="vow" id="vow"></div>
+<div class="clock" id="clock"></div><div class="date" id="date"></div></div>
 <div class="dock" id="dock">
+<label for="wish" class="wish"><span>I will</span><input id="wish" maxlength="60" autocomplete="off" placeholder="say it out loud"></label>
 <div class="chips" id="chips"></div>
 <input class="day" id="day" type="range" min="0" max="1439" aria-label="Time of day">
 <div class="two"><label for="d">Day<input id="d" type="date" min="2027-01-01" max="2027-12-31" required></label><label for="t">Exact time<input id="t" type="time" required></label></div>
@@ -131,39 +135,39 @@ dialog::backdrop{background:#0b0812cc}
 <div class="under" id="under"></div>
 </div></section>
 
-<section class="year"><div class="pad"><div class="wrap"><h2>This is all of 2027</h2><p>Every day runs left to right, midnight to midnight from top to bottom. The bright shape is daylight, and the two steps are the clocks changing. Touch anywhere to land on a minute.</p></div></div>
+<section class="year"><div class="pad"><div class="wrap"><h2>This is all of 2027</h2><p>Every day runs left to right, midnight to midnight from top to bottom. The bright shape is daylight, and the two steps are the clocks changing. Touch anywhere to land on a minute, or jump to a day that has its own scene.</p><div class="chips" id="days"></div></div></div>
 <div class="map" id="map"><canvas id="ycv"></canvas><span style="top:8px">Midnight</span><span style="top:calc(50% - 10px)">Noon</span><span style="bottom:8px">Midnight</span><div id="dots"></div><i class="pin" id="pin"></i></div>
 <div class="months" id="months"></div>
 <div class="pad"><div class="wrap pick"><b id="ytxt"></b><button class="buy" data-own></button></div></div></section>
 
-<section class="takes pad"><div class="wrap"><div class="txt"><h2>When it arrives, this whole site becomes yours</h2><p>For sixty seconds there is nothing here but your name, your words and your sky. It happens in each time zone as the clock reaches your minute, so it travels around the world.</p><button class="ghost" data-live>Watch it happen</button></div>
+<section class="takes pad"><div class="wrap"><div class="txt"><h2>Then the minute comes, and everyone asks if you did it</h2><p>For sixty seconds this whole site is your promise. Your friends are watching, and you answer one question: did it happen? It plays in each time zone as the clock gets there.</p><button class="ghost" data-live>Watch it happen</button></div>
 <button class="screen" data-live aria-label="Watch it full screen"><canvas id="mini"></canvas><div class="over"><b id="mname"></b><span id="mmsg"></span></div></button></div></section>
 
 <section class="get pad"><div class="wrap">
-<div><h3>One owner</h3><p>Each minute is sold once. After that, nobody else can have it.</p></div>
-<div><h3>Your own sky</h3><p>A poster drawn for that exact minute, with its season, its light and the real phase of the moon.</p></div>
-<div><h3>Ready to give</h3><p>It's ready as soon as you pay. Send the poster now and let the minute itself be the surprise.</p></div></div></section>
+<div><h3>Say it</h3><p>One promise, one exact minute, one owner. Nobody else can take that minute.</p></div>
+<div><h3>Get witnesses</h3><p>Post your poster. Friends tap “I’ll be there” for free and get a reminder before your minute.</p></div>
+<div><h3>Face it</h3><p>When it comes, you answer in front of them. “It happened” gets a gold poster. “Not yet” gets another chance.</p></div></div></section>
 
 <section class="faq pad"><div class="wrap"><h2>Before you buy</h2>
-<details><summary>What do I actually own?</summary><p>The only listing for that minute on this site, your 60 seconds on screen, and the poster. It's a keepsake. It isn't legal ownership of time, and it isn't an investment.</p></details>
+<details><summary>What do I actually own?</summary><p>The only listing for that minute on this site, your promise on screen for 60 seconds, and the poster. It's a keepsake. It isn't legal ownership of time, and it isn't an investment.</p></details>
 <details><summary>Which time zone is it?</summary><p>All of them. Someone in Tokyo sees your minute when it's that time in Tokyo, and someone in New York sees it when it's that time in New York.</p></details>
-<details><summary>What does it cost?</summary><p>Most minutes are $2. Midnight, 11:11 and 12:34 are $20 on any day. The first and last minutes of the year are $500 each.</p></details>
+<details><summary>What does it cost?</summary><p>Most minutes are $9. Midnight, 11:11 and 12:34 are $29 on any day. The first and last minutes of the year are $500 each.</p></details>
+<details><summary>What if I don’t make it?</summary><p>You say “not yet” and you can carry the promise to a new minute. There’s no penalty and no prize. It’s a promise, not a bet.</p></details>
 <details><summary>Can I write anything?</summary><p>Almost. Every message is checked before it appears. Hate, threats, nudity and private information are refused, and you get your money back.</p></details></div></section>
 
-<section class="end pad"><canvas id="endc"></canvas><div><h2>It's going to happen anyway.<br>It might as well be yours.</h2><button class="buy" data-own></button></div></section>
+<section class="end pad"><canvas id="endc"></canvas><div><h2>2027 is coming anyway.<br>Decide what happens in it.</h2><button class="buy" data-own></button></div></section>
 <footer class="pad"><div class="wrap">Preview: payments are pretend, and the owners shown on the year map are samples. Skies are drawn for 40° north.</div></footer>
 
 <dialog id="own" aria-labelledby="oh"><button class="x" data-x aria-label="Close">×</button><div class="sheet"><figure><img id="poster" alt="Your minute as a poster"></figure>
-<form class="form" id="form"><h2 id="oh">Make it yours</h2>
+<form class="form" id="form"><h2 id="oh">Put your name on it</h2>
 <label for="name"><span id="lname">Your name</span><input id="name" maxlength="28" autocomplete="off" placeholder="Name on the minute" required></label>
-<label for="msg">What should the world read?<textarea id="msg" maxlength="90" placeholder="The minute everything changed"></textarea></label>
-<label class="check" for="gift"><input type="checkbox" id="gift">It's a gift</label>
+<label for="msg">I will<input id="msg" maxlength="60" autocomplete="off" required></label>
 <div class="sum"><span id="sumt"></span><span id="sump"></span></div>
 <button class="buy" id="pay"></button><div class="under">Preview only. Nothing is charged.</div></form>
 <div class="form" id="done" hidden><h2 id="dh" tabindex="-1"></h2><p id="dp"></p><div class="copy" id="ct"></div>
 <button class="buy" id="copy">Copy post</button><div class="row"><button class="ghost" id="save" hidden>Save poster</button><button class="ghost" id="play">Watch it</button></div><div class="under">On a phone, press and hold the poster to save it.</div></div></div></dialog>
 
-<dialog id="live" aria-label="Your minute, full screen"><canvas id="lcv"></canvas><button class="x" data-x aria-label="Close">×</button><div class="over"><em id="lt"></em><b id="ln"></b><span id="lm"></span></div></dialog>
+<dialog id="live" aria-label="Your minute, full screen"><canvas id="lcv"></canvas><canvas id="lfx"></canvas><button class="x" data-x aria-label="Close">×</button><div class="over"><em id="lt"></em><b id="ln"></b><span id="lm"></span><div class="ask" id="ask"><button class="buy" data-yes>It happened</button><button class="ghost" data-no>Not yet</button></div></div></dialog>
 
 <script>{
 const $=i=>document.getElementById(i),all=s=>document.querySelectorAll(s),{sin,cos,asin,PI,max,min,abs,round,floor}=Math,R=PI/180;
@@ -173,7 +177,7 @@ const DAYS=365,dateOf=d=>new Date(2027,0,1+d),iso=d=>{const x=dateOf(d);return`2
 const doyOf=(m,d)=>round((Date.UTC(2027,m-1,d)-Date.UTC(2027,0,1))/864e5);
 const hm=m=>`${floor(m/60)%12||12}:${String(m%60).padStart(2,'0')}`,ap=m=>m<720?'AM':'PM',time=m=>hm(m)+' '+ap(m);
 const long=d=>dateOf(d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),short=d=>dateOf(d).toLocaleDateString('en-US',{month:'long',day:'numeric'});
-const price=(d,m)=>(d===0&&m===0)||(d===364&&m===1439)?500:[0,671,1391,754,34].includes(m)?20:2;
+const price=(d,m)=>(d===0&&m===0)||(d===364&&m===1439)?500:[0,671,1391,754,34].includes(m)?29:9;
 /* ---------- sky ---------- */
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),css=(c,a=1)=>`rgba(${c.map(round)},${a})`,clamp=(v,a=0,b=1)=>min(b,max(a,v));
 const KEY=[[-18,'#070a20','#10143a','#20204f'],[-9,'#131a4c','#2d2d6c','#6a4a88'],[-3,'#22306f','#63488a','#e2737c'],[2,'#29508f','#84659a','#ff9d66'],[10,'#1f5fa6','#3f7fbd','#ffd3a0'],[28,'#0f55a2','#2b78bd','#94c9ec'],[90,'#0b4c98','#2371ba','#8cc6ec']].map(k=>[k[0],...k.slice(1).map(hex)]);
@@ -207,39 +211,68 @@ function sky(c,w,h,d,m,hz=.74,top=.45){
   const lit=alt<1;if(lit){const q=c.createRadialGradient(x-1.4*u,y-2.2*u,0,x-1.4*u,y-2.2*u,8*u);q.addColorStop(0,'rgba(255,205,120,.45)');q.addColorStop(1,'rgba(255,205,120,0)');c.fillStyle=q;c.fillRect(x-10*u,y-11*u,18*u,18*u)}c.fillStyle=lit?'#ffd88a':css(mix(a,[20,20,40],.4));c.fillRect(x-2.2*u,y-3*u,1.6*u,1.5*u);c.fillRect(x+.9*u,y-3*u,1.6*u,1.5*u)}
  hill(f3,tint(.04,.12),tint(0,.4));
 }
+/* what falls, floats or lights up on that day; t is seconds, so posters use a fixed one */
+const DAY={0:'fire',36:'lantern',44:'heart',86:'egg',184:'fire',303:'spook',357:'xmas',358:'xmas',364:'fire'};
+const DNAME=[["New Year's Day",0,1],['Lunar New Year',36,1190],["Valentine's",44,1140],['Easter',86,600],['July 4',184,1290],['Halloween',303,1140],['Christmas Eve',357,1165],["New Year's Eve",364,1425]];
+const kinds=(d,m)=>{const n=sunAt(d,m)<-4,k=DAY[d],o=[];if(k&&(k!=='fire'||n))o.push(k);if(d<66||d>=335)k==='fire'||o.push('snow');else if(d>=80&&d<128)o.push('petal');else if(d>=145&&d<240&&n&&k!=='fire')o.push('fly');else if(d>=268&&d<335)o.push('leaf');return o};
+const Q=(r=>Array.from({length:90},()=>[r(),r(),r(),r()]))(rnd(77));
+function scene(c,w,h,d,m,t,hz=.74,top=.45){
+ const u=min(w,h*1.1)/100,H=h*hz,P=min(u,h/130),gy=x=>H+2*u+sin(x/w*4.2+3.6)*3.4*u+sin(x/w*4.2*2.3+7.2)*1.19*u;
+ const glow=(x,y,r,col)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},.5)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
+ for(const k of kinds(d,m)){
+ if(k==='snow')for(const[a,b,s,e]of Q){c.fillStyle=`rgba(255,255,255,${.35+s*.5})`;c.beginPath();c.arc(((a+sin(t*.5+e*9)*.012+1)%1)*w,((b+t*(.025+s*.035))%1)*h,(.22+s*.42)*P,0,7);c.fill()}
+ if(k==='petal'||k==='leaf')Q.slice(0,k==='leaf'?34:44).forEach(([a,b,s,e])=>{c.save();c.translate(((a+t*.018*(.5+s)+sin(t+e*9)*.01)%1)*w,((b+t*(.02+s*.03))%1)*h);c.rotate(t*(e-.5)*2+e*7);c.fillStyle=k==='leaf'?['#e2873a','#c9502b','#e9b44a'][floor(e*3)]:['#ffd3df','#ffb7cb','#fff0f4'][floor(e*3)];const z=(k==='leaf'?1:.75)*(.6+s)*P;c.beginPath();c.moveTo(-z,0);c.quadraticCurveTo(0,-z*.9,z,0);c.quadraticCurveTo(0,z*.9,-z,0);c.fill();c.restore()});
+ if(k==='fly')Q.slice(0,26).forEach(([a,b,s,e])=>{const x=(a+sin(t*.3+e*9)*.03)*w,y=H+(b*16-9)*u+sin(t*.6+s*9)*1.5*u,q=.5+.5*sin(t*2+e*20);c.globalAlpha=q;glow(x,y,2.4*P,'255,240,130');c.fillStyle='#fff6b0';c.beginPath();c.arc(x,y,.3*P,0,7);c.fill();c.globalAlpha=1});
+ if(k==='fire')for(let i=0;i<6;i++){const v=t*.32+i*.171,n=floor(v),f=v-n,[a,b,s,e]=Q[(n*7+i*13)%90],side=i%3,x=w*(side===0?.04+a*.2:side===1?.76+a*.2:.25+a*.5),y=side===2?h*top+(H-h*top)*(.25+b*.3):H*(.18+b*.55),R0=(9+s*9)*P*(1-(1-f)**3),col=['255,214,120','255,120,110','150,205,255','255,170,220','190,255,190'][floor(e*5)];
+  c.lineCap='round';c.lineWidth=.5*P;for(let j=0;j<26;j++){const g=j/26*2*PI+e,z=j%2?.62:1,dx=cos(g)*R0*z,dy=sin(g)*R0*z+f*f*4*P;c.strokeStyle=`rgba(${col},${min(1,1.5*(1-f))})`;c.beginPath();c.moveTo(x+dx*.6,y+dy*.6);c.lineTo(x+dx,y+dy);c.stroke()}if(f<.25){c.globalAlpha=1-f*4;glow(x,y,14*P,col);c.globalAlpha=1}}
+ if(k==='heart'||k==='lantern')Q.slice(0,13).forEach(([a,b,s,e],i)=>{const tall=w<h,q=(b+t*.018*(.6+s))%1,x=((tall?.04+a*.92:i%2?.77+a*.21:.02+a*.21)+sin(t*.4+e*9)*.012)*w,y=tall?H-q*max(H-h*top-7*P,8*P):H-q*H*.95,z=(1.5+s*1.5)*P*(tall?1.25:1);c.globalAlpha=min(1,q*8,(1-q)*8);
+  if(k==='lantern'){glow(x,y,z*3.4,'255,150,60');c.fillStyle='#e2492c';c.beginPath();c.ellipse(x,y,z*1.15,z,0,0,7);c.fill();c.fillStyle='#ffb35c';c.beginPath();c.ellipse(x,y,z*.5,z,0,0,7);c.fill();c.fillStyle='#ffd98a';c.fillRect(x-z*.45,y-z*1.15,z*.9,z*.25);c.fillRect(x-z*.45,y+z*.9,z*.9,z*.25);c.fillRect(x-z*.05,y+z,z*.1,z*1.2)}
+  else{c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=.12*P;c.beginPath();c.moveTo(x,y+z);c.quadraticCurveTo(x+z*.5,y+z*2.2,x,y+z*3.4);c.stroke();c.fillStyle=['#ff5470','#ff8aa0','#e5304f'][i%3];c.beginPath();c.moveTo(x,y+z);c.bezierCurveTo(x-z*2.1,y-z*.4,x-z*.9,y-z*1.7,x,y-z*.6);c.bezierCurveTo(x+z*.9,y-z*1.7,x+z*2.1,y-z*.4,x,y+z);c.fill();c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.ellipse(x-z*.6,y-z*.65,z*.2,z*.32,.6,0,7);c.fill()}c.globalAlpha=1});
+ if(k==='egg')[.24,.3,.37,.55,.62].forEach((a,i)=>{const x=a*w,y=gy(x)-.6*u;c.save();c.translate(x,y);c.rotate((i%2?.2:-.2));c.fillStyle=['#f7a8c0','#ffe08a','#9ed3f0','#c7b1ee','#ffb48a'][i];c.beginPath();c.ellipse(0,0,1.35*u,1.8*u,0,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=.34*u;c.beginPath();c.moveTo(-1.2*u,.2*u);c.lineTo(-.4*u,-.4*u);c.lineTo(.4*u,.2*u);c.lineTo(1.2*u,-.4*u);c.stroke();c.restore()});
+ if(k==='spook'){[.25,.33,.6].forEach((a,i)=>{const x=a*w,z=(2.1+i%2*.7)*u,y=gy(x)-z*.4;glow(x,y,z*3,'255,150,40');c.fillStyle='#d9661c';for(const o of[-.6,.6,0]){c.beginPath();c.ellipse(x+o*z,y,z*.62,z*.86,0,0,7);c.fill();c.fillStyle='#ee7d2b'}c.fillStyle='#4d6b2f';c.fillRect(x-z*.12,y-z*1.2,z*.24,z*.45);c.fillStyle='#ffe07a';for(const o of[-1,1]){c.beginPath();c.moveTo(x+o*z*.42,y-z*.4);c.lineTo(x+o*z*.66,y);c.lineTo(x+o*z*.18,y);c.fill()}c.beginPath();c.moveTo(x-z*.7,y+z*.18);c.quadraticCurveTo(x,y+z*.95,x+z*.7,y+z*.18);c.quadraticCurveTo(x,y+z*.45,x-z*.7,y+z*.18);c.fill()});
+  c.fillStyle='#120d1c';for(let i=0;i<7;i++){const[a,b,s]=Q[i+20],x=((a+t*.02*(1+s))%1)*w,y=H*(.55+b*.35),z=(1.1+s)*P,f=sin(t*9+i)*.5;c.beginPath();c.moveTo(x,y+z*.4);c.quadraticCurveTo(x-z,y-z*.2,x-z*2,y-z*f);c.quadraticCurveTo(x-z,y-z*(.6+f),x-z*.2,y-z*.3);c.lineTo(x+z*.2,y-z*.3);c.quadraticCurveTo(x+z,y-z*(.6+f),x+z*2,y-z*f);c.quadraticCurveTo(x+z,y-z*.2,x,y+z*.4);c.fill()}}
+ if(k==='xmas'){const x=w*(w>h?.28:.52),y=gy(x)+.6*u,z=u*(w>h?1:1.35);c.fillStyle='#4a3226';c.fillRect(x-.6*z,y-2*z,1.2*z,2*z);[[0,5,5.4],[3.4,4,5],[6.6,3,4.6]].forEach(([o,a,b],i)=>{c.fillStyle=['#1f5a3c','#26694a','#2e7a56'][i];c.beginPath();c.moveTo(x,y-(1.6+o+b)*z);c.quadraticCurveTo(x+a*.4*z,y-(1.8+o+b*.3)*z,x+a*z,y-(1.6+o)*z);c.quadraticCurveTo(x,y-(.9+o)*z,x-a*z,y-(1.6+o)*z);c.quadraticCurveTo(x-a*.4*z,y-(1.8+o+b*.3)*z,x,y-(1.6+o+b)*z);c.fill()});
+  [[-3.4,2.2],[-1.2,2],[1.4,2.1],[3.5,2.2],[-2.4,5.5],[0,5.2],[2.5,5.6],[-1.5,8.7],[1.4,8.6],[0,10.5]].forEach(([a,b],i)=>{const X=x+a*z,Y=y-b*z;c.globalAlpha=.65+.35*sin(t*3+i*2);glow(X,Y,2*z,'255,215,130');c.fillStyle=['#ffd24d','#ff6a5a','#8fd0ff'][i%3];c.beginPath();c.arc(X,Y,.42*z,0,7);c.fill();c.globalAlpha=1});glow(x,y-13.2*z,4*z,'255,230,150');c.fillStyle='#ffe58a';c.beginPath();for(let i=0;i<10;i++){const g=i*PI/5-PI/2,q=(i%2?.55:1.35)*z;c.lineTo(x+cos(g)*q,y-13*z+sin(g)*q)}c.fill()}
+ }}
+let geo={hz:.74,top:.45},lgeo={d:0,m:0,hz:.78,top:.5};
+function layer(cv,d,m,t,g){const b=cv.getBoundingClientRect();if(!b.width)return;const k=min(1.5,devicePixelRatio||1),W=round(b.width*k),H=round(b.height*k);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const c=cv.getContext('2d');c.clearRect(0,0,W,H);scene(c,W,H,d,m,t,g.hz,g.top)}
 const fit=(cv,d,m,hz,top)=>{const b=cv.getBoundingClientRect();if(!b.width)return;const k=min(2,devicePixelRatio||1),W=round(b.width*k),H=round(b.height*k);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}sky(cv.getContext('2d'),W,H,d,m,hz,top)};
 /* ---------- state ---------- */
 const SAMPLE=[[45,1140,'Nora & Eli'],[6,403,'Baby June'],[171,1229,'The Okafors'],[364,1438,'Sam'],[78,561,'Priya'],[121,725,'Marcus'],[203,1021,'Lena'],[248,372,'Tomás'],[298,1290,'Wren'],[325,845,'Grandpa Joe'],[151,1111,'Class of 27'],[27,960,'Yuki'],[227,75,'Dee']];
 const taken=new Map(SAMPLE.map(([d,m,n])=>[d*1440+m,n]));let mine=[];
 try{mine=JSON.parse(localStorage.getItem('minutes27')||'[]');mine.forEach(o=>taken.set(o.d*1440+o.m,o.n))}catch{}
-let S={d:171,m:1222,chip:'',last:null},raf=0,anim=0;
-const CHIPS=[['Birthday',()=>{$('d').focus();try{$('d').showPicker()}catch{}}],["New Year's",()=>go(0,1)],["Valentine's",()=>go(44,1201)],['11:11',()=>go(S.d,1391)],['Sunrise',()=>{let m=180;while(sunAt(S.d,m)<0)m++;go(S.d,m)}],['Christmas',()=>go(358,480)],['Surprise me',()=>go(floor(Math.random()*365),floor(Math.random()*1440))]];
-$('chips').innerHTML=CHIPS.map(([n],i)=>`<button type="button" data-c="${i}" aria-pressed="false">${n}</button>`).join('');
-$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.chip=b.textContent;CHIPS[b.dataset.c][1]();mark()};
-const mark=()=>all('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===S.chip));
+let S={d:364,m:1425,wish:'be a millionaire',hand:false},raf=0,anim=0;
+const WISH=[['be a millionaire',364,1425],['be married',169,1050],['quit my job',59,540],['run a marathon',310,760],['be debt free',243,720],['launch my business',127,600],['buy my first home',274,1005],['forgive my dad',170,1130]];
+$('chips').innerHTML=WISH.map(([n],i)=>`<button type="button" data-c="${i}" aria-pressed="false">${n}</button>`).join('');
+$('days').innerHTML=DNAME.map(([n],i)=>`<button type="button" data-c="${i}">${n}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[w,d,m]=WISH[b.dataset.c];say(w);S.hand?set(S.d,S.m):go(d,m)};
+$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.hand=true;const[,d,m]=DNAME[b.dataset.c];$('top').scrollIntoView();go(d,m)};
+const tidy=x=>x.replace(/^\s*(i\s+will|i['’]ll|to)\s+/i,'').replace(/[.\s]+$/,'').trim();
+const mark=()=>all('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===S.wish));
+const say=(x,from)=>{S.wish=tidy(x);for(const i of['wish','msg'])if(i!==from)$(i).value=S.wish;$('vow').textContent=S.wish||'…';mark()};
+$('wish').oninput=e=>{say(e.target.value,'wish');set(S.d,S.m)};
 function go(d,m){cancelAnimationFrame(anim);if(still)return set(d,m);const a=S.d*1,b=S.m*1,t0=performance.now();const f=t=>{const k=clamp((t-t0)/650),q=1-(1-k)**3;set(round(a+(d-a)*q),round(b+(m-b)*q));if(k<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
 function set(d,m){S.d=d;S.m=m;if(!raf)raf=requestAnimationFrame(draw)}
 const free=()=>{let k=S.d*1440+S.m;while(taken.has(k))k=(k+1)%525600;return k};
 const hero=()=>{const h=$('top').clientHeight,k=$('dock').offsetTop;return clamp((k-max(30,min($('top').clientWidth,h*1.1)*.06))/h,.3,.9)},textEnd=(el,box)=>{const b=box.getBoundingClientRect();return(el.getBoundingClientRect().bottom-b.top)/(b.height||1)};
 function draw(){raf=0;const{d,m}=S,k=d*1440+m,who=taken.get(k),p='$'+price(d,m);
-  $('clock').innerHTML=`${hm(m)}<small>${ap(m)}</small>`;$('date').textContent=long(d);$('no').textContent=`Minute ${(k+1).toLocaleString('en-US')} of 525,600`;fit($('sky'),d,m,hero(),textEnd($('no'),$('top')));
+  $('clock').innerHTML=`${hm(m)}<small>${ap(m)}</small>`;$('date').textContent=long(d);geo={hz:hero(),top:textEnd($('date'),$('top'))};fit($('sky'),d,m,geo.hz,geo.top);if(still)layer($('fx'),d,m,3.3,geo);
  if(document.activeElement!==$('d'))$('d').value=iso(d);if(document.activeElement!==$('t'))$('t').value=`${String(floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
  $('day').value=m;$('day').setAttribute('aria-valuetext',time(m));
  if($('day').dataset.d!=d){$('day').dataset.d=d;$('day').style.background=`linear-gradient(90deg,${Array.from({length:33},(_,i)=>{const q=i*45,t=tones(sunAt(d,q),q<720);return css(mix(t[1],t[2],.45))})})`}
- const f=free(),label=who?`Take ${time(f%1440)} instead`:`Own ${time(m)} for ${p}`;
+ const f=free(),label=who?`Take ${time(f%1440)} instead, $${price(floor(f/1440),f%1440)}`:`Promise it for ${p}`;
  $('cta').textContent=label;all('[data-own]').forEach(b=>b.textContent=label);
- $('under').textContent=who?`${who} already owns this one.`:'Still free. Once someone buys it, it’s gone.';
+ $('under').textContent=who?`${who} already owns this one.`:`Minute ${(k+1).toLocaleString('en-US')} of 525,600 is still free. Once it’s taken, it’s gone.`;
  $('ytxt').textContent=`${short(d)}, ${time(m)}`;$('pin').style.cssText=`left:${(d+.5)/3.65}%;top:${m/14.4}%`;
  later()}
-let lt=0;const later=()=>{clearTimeout(lt);lt=setTimeout(()=>{words();fit($('mini'),S.d,S.m,.8,textEnd($('mmsg'),$('mini')));fit($('endc'),S.d,S.m,.8,textEnd($('endc').nextElementSibling,$('endc')))},90)};
-const who=()=>({n:$('name').value.trim()||'Your name here',t:$('msg').value.trim()||'and your words, for everyone to read'});
-const words=()=>{const w=who();$('mname').textContent=w.n;$('mmsg').textContent=w.t};
+let lt=0;const later=()=>{clearTimeout(lt);lt=setTimeout(()=>{words();fit($('mini'),S.d,S.m,.8,textEnd($('mmsg'),$('mini')));{const c=$('mini');scene(c.getContext('2d'),c.width,c.height,S.d,S.m,3.3,.8,.4)};fit($('endc'),S.d,S.m,.8,textEnd($('endc').nextElementSibling,$('endc')))},90)};
+const vowOf=()=>S.wish||'keep this promise',words=()=>{$('mname').textContent=`“I will ${vowOf()}”`;$('mmsg').textContent=`${$('name').value.trim()||'You'} said this. Did it happen?`};
 /* ---------- controls ---------- */
-$('day').oninput=e=>{cancelAnimationFrame(anim);S.chip='';mark();set(S.d,+e.target.value)};
-$('d').onchange=$('d').oninput=e=>{const[y,mo,da]=e.target.value.split('-').map(Number);if(y===2027&&mo&&da){cancelAnimationFrame(anim);set(doyOf(mo,da),S.m)}};
-$('t').onchange=$('t').oninput=e=>{const[h,mi]=e.target.value.split(':').map(Number);if(h>=0&&mi>=0){cancelAnimationFrame(anim);set(S.d,h*60+mi)}};
+$('day').oninput=e=>{cancelAnimationFrame(anim);S.hand=true;set(S.d,+e.target.value)};
+$('d').onchange=$('d').oninput=e=>{const[y,mo,da]=e.target.value.split('-').map(Number);if(y===2027&&mo&&da){S.hand=true;cancelAnimationFrame(anim);set(doyOf(mo,da),S.m)}};
+$('t').onchange=$('t').oninput=e=>{const[h,mi]=e.target.value.split(':').map(Number);if(h>=0&&mi>=0){S.hand=true;cancelAnimationFrame(anim);set(S.d,h*60+mi)}};
 ['d','t'].forEach(i=>$(i).onblur=()=>set(S.d,S.m));
-{const mp=$('map');let on=0;const hit=e=>{const b=mp.getBoundingClientRect();cancelAnimationFrame(anim);set(clamp(floor((e.clientX-b.left)/b.width*365),0,364),clamp(floor((e.clientY-b.top)/b.height*1440),0,1439))};mp.onpointerdown=e=>{on=1;hit(e)};mp.onpointermove=e=>{if(on||e.pointerType==='mouse'&&e.buttons)hit(e)};for(const x of['pointerup','pointercancel'])addEventListener(x,()=>on=0)}
+{const mp=$('map');let on=0;const hit=e=>{const b=mp.getBoundingClientRect();cancelAnimationFrame(anim);S.hand=true;set(clamp(floor((e.clientX-b.left)/b.width*365),0,364),clamp(floor((e.clientY-b.top)/b.height*1440),0,1439))};mp.onpointerdown=e=>{on=1;hit(e)};mp.onpointermove=e=>{if(on||e.pointerType==='mouse'&&e.buttons)hit(e)};for(const x of['pointerup','pointercancel'])addEventListener(x,()=>on=0)}
 {const y=$('ycv'),c=y.getContext('2d');y.width=365;y.height=288;const im=c.createImageData(365,288);for(let j=0;j<288;j++)for(let i=0;i<365;i++){const t=tones(sunAt(i,j*5),j<144),q=mix(t[1],t[2],.42),o=(j*365+i)*4;im.data.set([...q.map(round),255],o)}c.putImageData(im,0,0)}
 $('months').innerHTML='JFMAMJJASOND'.split('').map(x=>`<span>${x}</span>`).join('');
 const dots=()=>$('dots').innerHTML=[...taken.keys()].map(k=>`<i style="left:${(floor(k/1440)+.5)/3.65}%;top:${k%1440/14.4}%"></i>`).join('');dots();
@@ -247,30 +280,33 @@ const until=()=>{const s=max(0,new Date(2027,0,1)-Date.now())/6e4,d=floor(s/1440
 /* ---------- poster ---------- */
 const pc=document.createElement('canvas');pc.width=1080;pc.height=1350;
 function wrap(c,t,x,y,w,lh,maxL=3){let l='',n=0;for(const q of t.split(/\s+/)){if(l&&c.measureText(l+' '+q).width>w){c.fillText(l,x,y+n++*lh);l=q;if(n>=maxL)return}else l=l?l+' '+q:q}c.fillText(l,x,y+n*lh)}
-function poster(o){const c=pc.getContext('2d'),N='"Bodoni Moda",Didot,Georgia,serif',F='Figtree,system-ui,sans-serif';sky(c,1080,1350,o.d,o.m,.8,o.t?.56:.45);c.fillStyle='#fff';c.textAlign='center';c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=22;
- c.font=`500 32px ${F}`;c.fillText('This minute belongs to',540,120);
- let z=96;do{c.font=`400 ${z}px ${N}`;z-=4}while(c.measureText(o.n).width>940&&z>34);c.fillText(o.n,540,226);
- c.font=`400 270px ${N}`;const w=c.measureText(hm(o.m)).width;c.font=`400 62px ${N}`;const w2=c.measureText(ap(o.m)).width+22,x=540-(w+w2)/2;c.textAlign='left';c.fillText(ap(o.m),x+w+22,500);c.font=`400 270px ${N}`;c.fillText(hm(o.m),x,500);c.textAlign='center';
- c.font=`500 40px ${F}`;c.fillText(long(o.d)+', 2027',540,580);if(o.t){c.font=`400 38px ${F}`;wrap(c,o.t,540,668,820,52)}
- c.font=`500 27px ${F}`;c.fillText(`Minute ${(o.d*1440+o.m+1).toLocaleString('en-US')} of 525,600`,540,1296);c.shadowBlur=0;$('poster').src=pc.toDataURL('image/jpeg',.92)}
-let O=null,pt=0;const sync=()=>{O={d:O.d,m:O.m,n:$('name').value.trim()||'Your name',t:$('msg').value.trim()};poster(O);words()};
-for(const i of['name','msg'])$(i).oninput=()=>{clearTimeout(pt);pt=setTimeout(()=>O?sync():words(),120)};
-$('gift').onchange=e=>$('lname').textContent=e.target.checked?'Who is it for?':'Your name';
-function open(){const k=free();O={d:floor(k/1440),m:k%1440};set(O.d,O.m);$('form').hidden=false;$('done').hidden=true;$('sumt').textContent=`${short(O.d)}, ${time(O.m)}`;$('sump').textContent='$'+price(O.d,O.m);$('pay').textContent=`Pay $${price(O.d,O.m)}`;$('gift').onchange({target:$('gift')});sync();$('own').showModal();$('own').scrollTop=0}
+function poster(o){const c=pc.getContext('2d'),N='"Bodoni Moda",Didot,Georgia,serif',F='Figtree,system-ui,sans-serif',top=.56,hz=.8;sky(c,1080,1350,o.d,o.m,hz,top);scene(c,1080,1350,o.d,o.m,3.3,hz,top);c.fillStyle='#fff';c.textAlign='center';c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=22;
+ c.font=`500 34px ${F}`;c.fillText('By this minute, I will',540,112);
+ let z=112,L;const split=()=>{c.font=`500 ${z}px ${N}`;const l=[''];for(const q of o.t.split(/\s+/)){const n=(l.at(-1)+' '+q).trim();if(l.at(-1)&&c.measureText(n).width>930)l.push(q);else l[l.length-1]=n}return l};do{L=split();z-=4}while((L.length>2||L.some(x=>c.measureText(x).width>960))&&z>40);z+=4;const y0=L.length>1?205:236;L.forEach((x,i)=>c.fillText(x,540,y0+i*z*1.02));
+ const y=L.length>1?540:500;c.font=`400 210px ${N}`;const w=c.measureText(hm(o.m)).width;c.font=`400 54px ${N}`;const w2=c.measureText(ap(o.m)).width+20,x=540-(w+w2)/2;c.textAlign='left';c.fillText(ap(o.m),x+w+20,y);c.font=`400 210px ${N}`;c.fillText(hm(o.m),x,y);c.textAlign='center';
+ c.font=`500 40px ${F}`;c.fillText(long(o.d)+', 2027',540,y+72);c.font=`500 46px ${N}`;c.fillText(o.n,540,y+140);
+ c.font=`500 27px ${F}`;c.fillText('Come and see if it happens',540,1300);c.shadowBlur=0;$('poster').src=pc.toDataURL('image/jpeg',.92)}
+let O=null,pt=0;const sync=()=>{O={d:O.d,m:O.m,n:$('name').value.trim()||'Your name',t:vowOf()};poster(O);words()};
+$('msg').addEventListener('input',e=>say(e.target.value,'msg'));for(const i of['name','msg'])$(i).addEventListener('input',()=>{clearTimeout(pt);pt=setTimeout(()=>O?sync():words(),120)});
+function open(){if(!S.wish){$('top').scrollIntoView();$('wish').focus();return}const k=free();O={d:floor(k/1440),m:k%1440};set(O.d,O.m);$('form').hidden=false;$('done').hidden=true;$('sumt').textContent=`${short(O.d)}, ${time(O.m)}`;$('sump').textContent='$'+price(O.d,O.m);$('pay').textContent=`Pay $${price(O.d,O.m)}`;sync();$('own').showModal();$('own').scrollTop=0}
 $('cta').onclick=open;all('[data-own]').forEach(b=>b.onclick=open);
-$('form').onsubmit=e=>{e.preventDefault();if(!$('name').value.trim()){$('name').value='';$('name').reportValidity();return}clearTimeout(pt);sync();taken.set(O.d*1440+O.m,O.n);mine.push(O);try{localStorage.setItem('minutes27',JSON.stringify(mine))}catch{}
- const g=$('gift').checked;$('dh').textContent=g?`${O.n} will love this`:'It’s yours';$('dp').textContent=`${time(O.m)} on ${short(O.d)}, 2027 now has one owner, and nobody else can buy it.`;
- $('ct').textContent=g?`I got ${O.n} a minute of 2027. ${short(O.d)}, ${time(O.m)}. It's gone now, find your own.`:`I own ${time(O.m)} on ${short(O.d)}, 2027. Nobody else can have it. Which minute is yours?`;
+$('form').onsubmit=e=>{e.preventDefault();if(!$('name').value.trim()){$('name').value='';$('name').reportValidity();return}if(!S.wish){$('msg').value='';$('msg').reportValidity();return}clearTimeout(pt);sync();taken.set(O.d*1440+O.m,O.n);mine.push(O);try{localStorage.setItem('minutes27',JSON.stringify(mine))}catch{}
+ $('dh').textContent='Now it’s real';$('dp').textContent=`“I will ${O.t}.” Due ${short(O.d)} at ${time(O.m)}. Now get your witnesses.`;
+ $('ct').textContent=`By ${time(O.m)} on ${short(O.d)}, 2027, I will ${O.t}. I put my name on that exact minute. Come and see if it happens.`;
  $('form').hidden=true;$('done').hidden=false;$('copy').textContent='Copy post';$('own').scrollTop=0;$('dh').focus({preventScroll:true});dots();set(O.d,O.m)};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('ct').textContent);$('copy').textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents($('ct'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Selected, now copy it'}};
 /* ---------- the minute itself ---------- */
-let tick=0;function live(){const o=O&&$('own').open?O:{d:S.d,m:S.m},w=who();$('ln').textContent=w.n;$('lm').textContent=w.t;$('lt').textContent=hm(o.m)+':00';$('live').showModal();fit($('lcv'),o.d,o.m,.78,textEnd($('lm'),$('live')));const t0=Date.now(),f=()=>{const s=floor((Date.now()-t0)/1e3);if(s>59)return $('live').close();$('lt').textContent=`${hm(o.m)}:${String(s).padStart(2,'0')}`};f();clearInterval(tick);tick=setInterval(f,250)}
+let tick=0;function live(){const o=O&&$('own').open?O:{d:S.d,m:S.m};$('ln').textContent=`“I will ${vowOf()}”`;$('lm').textContent=`${$('name').value.trim()||'You'} said this. Did it happen?`;$('ask').hidden=false;$('lt').textContent=hm(o.m)+':00';$('live').showModal();lgeo={d:o.d,m:o.m,hz:.82,top:textEnd($('ask'),$('live'))};fit($('lcv'),o.d,o.m,lgeo.hz,lgeo.top);if(still)layer($('lfx'),o.d,o.m,3.3,lgeo);const t0=Date.now(),f=()=>{const s=floor((Date.now()-t0)/1e3);if(s>59)return $('live').close();$('lt').textContent=`${hm(o.m)}:${String(s).padStart(2,'0')}`};f();clearInterval(tick);tick=setInterval(f,250)}
+document.querySelector('[data-yes]').onclick=()=>{$('ask').hidden=true;$('ln').textContent='It happened';$('lm').textContent=`${$('name').value.trim()||'You'} said it, and did it.`;party=performance.now()};
+document.querySelector('[data-no]').onclick=()=>{$('ask').hidden=true;$('ln').textContent='Not yet';$('lm').textContent='The year isn’t the end of it. Pick a new minute and keep going.'};
+let party=-1e9,seen=true,lastF=0;function loop(t){requestAnimationFrame(loop);if(t-lastF<32||document.hidden)return;lastF=t;const s=t/1e3+3;if($('live').open){const g=t-party<9000;layer($('lfx'),g?364:lgeo.d,g?1430:lgeo.m,s,lgeo)}else if(seen&&!$('own').open)layer($('fx'),S.d,S.m,s,geo)}
+if(!still)requestAnimationFrame(loop);const io=new IntersectionObserver(e=>seen=e[0].isIntersecting);io.observe($('top'));
 $('live').onclose=()=>clearInterval(tick);all('[data-live]').forEach(b=>b.onclick=live);$('play').onclick=live;
 all('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());$('own').onclose=()=>{O=null;words()};$('own').onclick=e=>{if(e.target===$('own'))$('own').close()};
 /* ---------- start ---------- */
-const ro=new ResizeObserver(()=>{set(S.d,S.m);if($('live').open)fit($('lcv'),S.d,S.m,.78,textEnd($('lm'),$('live')))});ro.observe($('top'));
+const ro=new ResizeObserver(()=>{set(S.d,S.m);if($('live').open)fit($('lcv'),lgeo.d,lgeo.m,lgeo.hz,lgeo.top)});ro.observe($('top'));
 document.fonts?.load('400 90px "Bodoni Moda"').then(()=>O&&sync()).catch(()=>{});
-const hot=window.claude?.hot;hot?.snapshot(()=>({d:S.d,m:S.m,n:$('name').value,t:$('msg').value,g:$('gift').checked}));
-const boot=x=>{if(x?.d>=0){S.d=x.d;S.m=x.m;$('name').value=x.n||'';$('msg').value=x.t||'';$('gift').checked=!!x.g}set(S.d,S.m)};hot?.ready?hot.ready(boot):boot(hot?.data);set(S.d,S.m);
+const hot=window.claude?.hot;hot?.snapshot(()=>({d:S.d,m:S.m,n:$('name').value,t:S.wish,h:S.hand}));
+const boot=x=>{if(x?.d>=0){S.d=x.d;S.m=x.m;$('name').value=x.n||'';S.hand=!!x.h;S.wish=x.t??S.wish}say(S.wish);set(S.d,S.m)};hot?.ready?hot.ready(boot):boot(hot?.data);set(S.d,S.m);
 window.claude?.use?.('downloads').then(dl=>{if(!dl)return;$('save').hidden=false;$('save').onclick=()=>pc.toBlob(async b=>{try{await dl.save({filename:'my-minute-of-2027.png',data:b})}catch{$('save').textContent='Not saved, try again'}},'image/png')}).catch(()=>{});
 }</script></body></html>
