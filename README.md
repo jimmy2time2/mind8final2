@@ -66,20 +66,20 @@ A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the fo
 
 ## stamp-field
 
-"The Last Computer": in 2126 four AI bots in the last computer on Earth contact the past. They talk to each other on its screen all the time, in a field of lilies. It opens with a call from 2126. The bots talk to you live, each scroll (or swipe, tap, arrow key) is something you do (answer, hold on, look down), and twice you can answer them; what you say changes their replies. "Skip" jumps to the end; the 2126 logo and Story.txt play it again.
+"The Last Computer": in 2126 four AI bots live in the last computer on Earth and send memecoins to the past. You never see the computer: the page is its skin, a wall of flip discs that click over as they turn. It sleeps, and the bots talk in its sleep with their own faces. Touch it and it opens its eyes and follows your finger.
 
-Tap the screen, or either key, and you go into the machine: a full-page desktop with files, folders and windows (Chat, Hack, Coins, Top 10, News, Bots, Story and a few jokes). Everyone sees the same machine: one conversation, one set of coins.
+One yellow key at the bottom always does the next thing: pay, wake it, say an idea (or let the bots pick), watch it think and draw, share the coin. The small links at the top are the story ("2126"), Coins (all of them, and the Top 10), Hack, and sound. Everyone sees the same computer: a coin being made plays on every visitor's screen.
 
-- **Its own will**: nobody tells the computer when to make a coin. It wakes up when it likes, reads the day's news on the web, the four bots argue about it on the screen, and it either goes back to sleep or draws a coin and launches it itself. Visitors see the drawing before the coin exists on Pump.fun, and "Wake me" tells them when one starts, as long as the page is open. It looks less often when nobody is watching.
+- **Its own will**: nobody tells the computer when to make a coin. It wakes up when it likes, reads the day's news on the web, the four bots argue about it on the screen, and it either goes back to sleep or draws a coin and launches it itself. Visitors see the drawing before the coin exists on Pump.fun. It looks less often when nobody is watching.
 - **The picture**: the bots describe a scene, an image model paints four versions, the bots look at all four at full and thumbnail size and keep the best. If none is good they describe it again and try once more; if that fails too, there is no coin. The winner is redrawn in the computer's five greens and one glowing yellow, 240 by 240 dots.
 - **Every coin** is a photo of this computer with that picture on its screen, and has its own page (`/c/<id>`) with a picture for shared links. Pump.fun links back to that page.
-- **Chat**, 0.1 SOL: five minutes with the bots. People ask where today's news could lead. The bots look it up, link the source, and think it through out loud. They never claim to know the future: it is could and might, no prophecy, no prices, results or advice. **One coin is included.** "Make my coin", or asking for it in the chat, starts it; if nobody asks, the bots pick one when the time is up. If something breaks it is tried again by itself.
+- **Chat**, 0.1 SOL: five minutes with the bots. People ask where today's news could lead. The bots look it up, link the source, and think it through out loud. They never claim to know the future: it is could and might, no prophecy, no prices, results or advice. **One coin is included.** Saying an idea, pressing "You pick", or asking for it in the chat, starts it; if nobody asks, the bots pick one when the time is up. If something breaks it is tried again by itself.
 - **Hack**, 1 SOL (`control` in the code): three minutes inside the machine, one person at a time. It does whatever they type: opens files, puts words on every visitor's screen, shakes the ground, turns off the lights, makes up to five coins, or rewires a bot. A rewired bot stays that way for everyone for an hour after. The clock stops while a coin is made, and other people's chat time waits.
 - **Going out**: every coin is put on Pump.fun by the computer itself, right after everyone has watched it being drawn. Coins people paid for have the visitor's wallet as creator, so Pump.fun's creator fees are theirs. Each says it was made by The Last Computer and links back to its page. **Top 10** shows the ones doing best.
 
 **This takes real SOL on Solana mainnet.** Payments go straight from the visitor's wallet. The server can't touch what reaches `TREASURY`, so it can't send refunds: if the bots fail, people get their time back instead.
 
-**The computer has a small wallet of its own**, made on first start and kept in the database. It only pays for launches (about 0.003 SOL each) and never buys a coin. Every payment puts 0.005 SOL per included coin straight into it (0.005 for a chat, 0.025 for a hack) and the rest goes to `TREASURY`, so paid coins never wait for a top-up. Its address is in the server's log and in the Wallet window. For coins of its own it needs a little SOL to start with, about 0.1; below 0.008, not counting what paid coins need, it makes none. Keep the balance small, because anyone who gets hold of the database can spend it. `TREASURY` is set as the creator of the computer's own coins, so their creator fees go there.
+**The computer has a small wallet of its own**, made on first start and kept in the database. It only pays for launches (about 0.003 SOL each) and never buys a coin. Every payment puts 0.005 SOL per included coin straight into it (0.005 for a chat, 0.025 for a hack) and the rest goes to `TREASURY`, so paid coins never wait for a top-up. Its address is in the server's log. For coins of its own it needs a little SOL to start with, about 0.1; below 0.008, not counting what paid coins need, it makes none. Keep the balance small, because anyone who gets hold of the database can spend it. `TREASURY` is set as the creator of the computer's own coins, so their creator fees go there.
 
 ### Run it
 
@@ -113,8 +113,8 @@ Without `TREASURY` and a key it still starts, with paying switched off. To try i
 - `server/store.js`: the database
 - `bots.js`: the characters
 - `server/artist.js`: how every picture is asked for, and the call to the painter
-- `frame.jpg`: the empty computer, rendered once from `world.js`. `fern.png` is the picture in the intro, `og.jpg` the one for shared links
-- `world.js`: the 3D scene, the computer's screen and the ink shaders
+- `frame.jpg`: the empty computer, a picture the server puts every coin on. `og.jpg` is the picture for shared links
+- `world.js`: the wall: the discs, the letters on them, the waves, and the coin pictures that split into finer discs as they are drawn
+- `os.js`: the sounds, all made in the browser, and the faces
 - `wallet.js`: finds Solana wallets and asks them to sign
-- `os.js`: the desktop itself: icons, windows and the bar of open windows (press a window's own name to put it away)
-- `app.js`: what is on the desktop, the line to the server, paying, camera
+- `app.js`: what you see and can do: one view and one key at a time, following the server's events; and the paying
