@@ -71,7 +71,8 @@ A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the fo
 Tap the screen, or either key, and you go into the machine: a full-page desktop with files, folders and windows (Chat, Control, Coins, News, Bots, Story and a few jokes). Everyone sees the same machine: one conversation, one set of coins.
 
 - **Its own will**: nobody tells the computer when to make a coin. It wakes up when it likes, reads the day's news on the web, the four bots argue about it on the screen, and it either goes back to sleep or draws a coin and launches it itself. Visitors see the drawing before the coin exists on Pump.fun, and "Wake me" tells them when one starts, as long as the page is open. It looks less often when nobody is watching.
-- **Every coin** is a photo of this computer with the drawing on its screen, and has its own page (`/c/<id>`) with a picture for shared links. Pump.fun links back to that page.
+- **The picture**: the bots describe a scene, an image model paints four versions, the bots look at all four at full and thumbnail size and keep the best. If none is good they describe it again and try once more; if that fails too, there is no coin. The winner is redrawn in the computer's five greens and one glowing yellow, 240 by 240 dots.
+- **Every coin** is a photo of this computer with that picture on its screen, and has its own page (`/c/<id>`) with a picture for shared links. Pump.fun links back to that page.
 - **Chat**, 0.1 SOL: five minutes with the bots. What people say makes the computer wake up sooner and can sway it, but can't order a coin.
 - **Control**, 1 SOL: three minutes in charge. The bots go quiet and make the coins you tell them to, one person at a time. The clock stops while they work, and other people's chat time waits.
 - **Launch**: puts a coin on Pump.fun. The visitor's own wallet signs, pays Solana's fee (about 0.003 SOL) and is the coin's creator. Only the coins made in Control are launched this way, and only by whoever ordered them.
@@ -89,22 +90,25 @@ It needs Node 22.13 or later (`cd stamp-field/server && npm ci --ignore-scripts 
 | `TREASURY` | your Solana address, where the SOL goes |
 | `RPC_URL` | a Solana RPC address. Whether it is mainnet or devnet is read from the network itself |
 | `ANTHROPIC_API_KEY` | pays for the bots. They use Claude with web search; the model is at the top of `brain.js` |
+| `FAL_KEY` | pays for the pictures, painted by Z-Image Turbo on [fal.ai](https://fal.ai/models/fal-ai/z-image/turbo). Listed at $0.005 per megapixel, so about 1 cent for four |
 | `SITE_URL` | the site's https address. Not needed on Render until you add your own domain. Coin pictures are served from it for good, so settle it before the first launch |
 | `MAX_COINS_A_DAY` | the most coins the computer may launch by itself in 24 hours. 24 if unset; left alone it aims for three to eight |
 | `DATA_DIR`, `PORT` | where the database file lives, and the port |
 
-Without the first three it still starts, with paying switched off. To try it with free test SOL, use a devnet `RPC_URL`. Run one copy only: the machine's state lives in one process and one SQLite file. Prices and lengths are at the top of `server.js`.
+Without the first four it still starts, with paying switched off. To try it with free test SOL, use a devnet `RPC_URL`. Run one copy only: the machine's state lives in one process and one SQLite file. Prices and lengths are at the top of `server.js`.
 
-`npm test` (after a plain `npm ci --ignore-scripts`) plays the whole path against a local Solana engine running the real Pump.fun program copied from mainnet, with a stand-in for Claude.
+`npm test` (after a plain `npm ci --ignore-scripts`) plays the whole path against a local Solana engine running the real Pump.fun program copied from mainnet, with stand-ins for Claude and the painter.
 
 ### Files
 
 - `server/server.js`: who has paid, the shared conversation, coins and requests
 - `server/chain.js`: payments and launches on Solana
 - `server/brain.js`: what the bots are told, and the calls to Claude
-- `server/picture.js`, `server/store.js`: coin pictures and the database
+- `server/picture.js`: turns a painting into the computer's dots and puts them on its screen
+- `server/store.js`: the database
 - `bots.js`: the characters
-- `prints.js`: turns drawings into 56 by 56 dots and puts them on the computer's screen, on the page and on the server. `frame.jpg` is that computer, rendered once from `world.js`; `og.jpg` is the picture for shared links
+- `server/artist.js`: how every picture is asked for, and the call to the painter
+- `frame.jpg`: the empty computer, rendered once from `world.js`. `fern.png` is the picture in the intro, `og.jpg` the one for shared links
 - `world.js`: the 3D scene, the computer's screen and the ink shaders
 - `wallet.js`: finds Solana wallets and asks them to sign
 - `os.js`: the desktop itself: icons, windows and the bar of open windows (press a window's own name to put it away)

@@ -1,3 +1,4 @@
+const canvas=(w,h=w)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 // The dusk field. Every surface writes tone, normal and distance; one post pass turns that into green pencil and ink.
 const T3=THREE,V=(x,y,z)=>new T3.Vector3(x,y,z),mix=(a,b,t)=>a+(b-a)*t,sat=x=>Math.min(1,Math.max(0,x)),ss=(a,b,x)=>{x=sat((x-a)/(b-a));return x*x*(3-2*x)};
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},rr=(a,b)=>mix(a,b,rnd());
@@ -168,7 +169,10 @@ let rowsN=0;function screenChat(lines,o){const x=scrX(),S=o.size,lh=Math.round(S
  if(T){x.font=B;T.forEach((s,i)=>{x.fillText(s,X,y);if(i==T.length-1&&o.cur)x.fillRect(X+x.measureText(s+(s=='>'?' ':'')).width+S*.12,y-S*.72,S*.55,S*.78);y+=lh})}
  scrT.needsUpdate=true}
 // the drawing in progress, with the coin's name beside it
-function screenArt(pic,name,tick,foot){const x=scrX();if(pic.im)x.drawImage(pic.im,105,120,470,470);else{drawDots(scrC,pic.ops,95,95,530)}x.font=mono(40,'700');const l=wrap(name||'',9).slice(0,3);l.forEach((t,i)=>x.fillText(t,635,215+i*58));x.font=mono(38);if(tick)x.fillText('$'+tick,635,225+l.length*58);x.font=mono(30);wrap(foot,12).forEach((t,i)=>x.fillText(t,635,520+i*44));scrT.needsUpdate=true}
+// The glass only knows ink and no ink, so the greens become a pattern of dots. up: how much of it has arrived, from the top
+const INKS={4:1,24:.8,84:.45,160:.16,241:0,219:0},BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const dotsOf=im=>{if(im.ink)return im.ink;const n=240,c=canvas(n),x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,n,n);for(let i=0;i<n*n;i++){const k=INKS[d.data[i*4]]??0;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=0;d.data[i*4+3]=k>(BAYER[(i%n%4)+4*((i/n|0)%4)]+.5)/16?255:0}x.putImageData(d,0,0);return im.ink=c};
+function screenArt(im,up,name,tick,foot){const x=scrX();if(im&&up>0){x.imageSmoothingEnabled=false;x.drawImage(dotsOf(im),0,0,240,240*up,70,68,590,590*up);if(up<1)x.fillRect(70,68+590*up,590,5)}x.font=mono(40,'700');const l=wrap(name||'',9).slice(0,3);l.forEach((t,i)=>x.fillText(t,690,215+i*58));x.font=mono(38);if(tick)x.fillText('$'+tick,690,225+l.length*58);x.font=mono(30);wrap(foot,12).forEach((t,i)=>x.fillText(t,690,520+i*44));scrT.needsUpdate=true}
 screenText('','');
 // two plain rounded keys: a word, then its price beside the Solana sign
 function button(word,price,x0,x1,y0,y1,lime){const w=(x1-x0)/300,h=(y1-y0)/300,W=1536,H=Math.round(W*h/w),u=W/w,c=canvas(W,H),g=c.getContext('2d'),big=`700 ${.17*u}px Rationale`,small=`${.15*u}px Rationale`;

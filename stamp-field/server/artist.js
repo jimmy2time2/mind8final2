@@ -1,0 +1,8 @@
+// The painter: Z-Image Turbo, an open image model, run by fal.ai. It paints four versions of what the bots describe.
+const URL1=process.env.FAL_URL||'https://fal.run/fal-ai/z-image/turbo';
+// every picture is asked for in the same words, so all coins come from the same machine
+const paint=(scene,glow)=>`1990s Japanese PC-98 adventure game illustration, monochrome dark green and pale mint, detailed pixel dithering, dramatic lighting, high contrast, black shadows. ${scene} Very close framing, cropped tight: the subject is huge, fills nearly the whole picture and is bright against a dark background. There are no humans. Only one thing in the picture is glowing yellow: ${glow}. No text, no letters.`;
+module.exports=key=>async(scene,glow,signal)=>{const r=await fetch(URL1,{method:'POST',signal:AbortSignal.any([AbortSignal.timeout(90000),...(signal?[signal]:[])]),headers:{Authorization:'Key '+key,'Content-Type':'application/json'},body:JSON.stringify({prompt:paint(scene,glow),image_size:{width:768,height:768},num_images:4,output_format:'png',sync_mode:true,enable_safety_checker:true})});
+ if(!r.ok){const t=(await r.text().catch(()=>'')).slice(0,200);throw Object.assign(Error(`${r.status} ${t}`),{code:'artist',key:r.status==401||r.status==402||r.status==403})}
+ const o=await r.json(),out=[];for(const[i,m]of(o.images||[]).entries()){if(o.has_nsfw_concepts?.[i])continue;const d=/^data:image\/\w+;base64,(.+)$/s.exec(m.url||'');if(d)out.push(Buffer.from(d[1],'base64'));else if(/^https:\/\//.test(m.url||'')){const f=await fetch(m.url,{signal:AbortSignal.timeout(30000)});if(f.ok)out.push(Buffer.from(await f.arrayBuffer()))}}return out};
+module.exports.paint=paint;
