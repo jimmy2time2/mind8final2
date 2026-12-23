@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Every minute of 2027</title>
+<meta name="claude:search" content="A shop page where each of the 525,600 minutes of 2027 can have one owner. A visitor picks a date and drags through the day while an illustrated sky changes with the season, sun and moon, then adds a name and message and gets a poster. Preview with pretend payment. Similar to the Million Dollar Homepage, or a name-a-star gift.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15121b);--ink:light-dark(#1b1622,#f5f1f7);--soft:light-dark(#625a6b,#b9b0c2);--line:light-dark(#e2dde6,#37303f);--red:#cf3519;--num:"Bodoni Moda",Didot,"Bodoni 72",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ff8a70;outline-offset:2px}
+h1,h2,p{margin:0}
+h2,h3,.pick b,.over b{font-variation-settings:'opsz' 22}
+.clock,#lt{font-variation-settings:'opsz' 44}
+h2{font:500 clamp(32px,5vw,50px)/1.08 var(--num);text-wrap:balance}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1160px;margin:auto}
+.buy{background:var(--red);color:#fff;border:0;border-radius:14px;min-height:56px;padding:0 26px;font-weight:600;font-size:18px;width:100%;transition:transform .12s}
+.buy:hover{background:#b92c13}.buy:active{transform:scale(.98)}
+.ghost{background:none;border:1.5px solid currentColor;border-radius:14px;min-height:48px;padding:0 20px;font-weight:600}
+
+/* hero */
+.hero{position:relative;min-height:max(100svh,700px);display:flex;flex-direction:column;color:#fff;overflow:hidden;background:#125aa8}
+.hero>canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero>*:not(canvas){position:relative}
+header{display:flex;justify-content:space-between;gap:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));font-weight:600;font-size:15px}
+.say{flex:1;text-align:center;padding-top:clamp(18px,5vh,56px);text-shadow:0 1px 14px #0005}
+.say h1{font:500 clamp(18px,2.4vw,24px)/1.3 Figtree,system-ui,sans-serif}
+.clock{font:400 clamp(92px,min(23vw,25vh),232px)/.95 var(--num);letter-spacing:-.035em;font-variant-numeric:lining-nums;white-space:nowrap;margin-top:8px}
+.clock small{font-size:.2em;letter-spacing:0;margin-left:.18em}
+.date{font-size:clamp(18px,2.4vw,24px);font-weight:500}
+.no{font-size:15px;margin-top:2px}
+.dock{background:var(--bg);color:var(--ink);border-radius:24px;padding:18px;width:min(100% - 24px,760px);margin:clamp(110px,20vh,220px) auto calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:3px 18px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;background:none;border:1px solid var(--line);border-radius:99px;min-height:44px;padding:0 16px;font-weight:500}
+.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+label{font-size:14px;font-weight:500;color:var(--soft);display:grid;gap:4px}
+input:not([type=range],[type=checkbox]),textarea{font-size:17px;font-weight:500;color:var(--ink);background:none;border:1px solid var(--line);border-radius:12px;height:48px;padding:0 12px;width:100%;-webkit-appearance:none;appearance:none;text-align:left}
+textarea{height:76px;padding:10px 12px;resize:none}
+.day{-webkit-appearance:none;appearance:none;width:100%;height:44px;border-radius:12px;margin:0;cursor:grab;touch-action:pan-y}
+.day::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:52px;border-radius:7px;background:#fff;border:0;box-shadow:0 0 0 2px #1b1622,0 3px 10px #0006}
+.day::-moz-range-thumb{width:14px;height:52px;border-radius:7px;background:#fff;border:0;box-shadow:0 0 0 2px #1b1622}
+.under{font-size:14px;color:var(--soft);text-align:center}
+
+/* year */
+.year{padding-block:clamp(56px,8vw,104px) 0}
+.year .wrap{display:grid;gap:12px;margin-bottom:26px}
+.year p,.takes p{color:var(--soft);max-width:58ch;font-size:17px}
+.map{position:relative;height:clamp(300px,44vw,520px);cursor:crosshair;touch-action:pan-y;overflow:hidden}
+.map canvas{width:100%;height:100%;display:block}
+.map i{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0006;pointer-events:none}
+.map .pin{width:22px;height:22px;margin:-11px;background:var(--red);border:4px solid #fff}
+.map span{position:absolute;left:8px;color:#fff;font-size:13px;font-weight:500;pointer-events:none;text-shadow:0 1px 4px #000a}
+.months{display:grid;grid-template-columns:repeat(12,1fr);font-size:13px;color:var(--soft);padding:8px 0;text-align:center}
+.year .pick{display:flex;margin-bottom:0;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-block:14px}
+.pick b{font:400 26px/1.2 var(--num)}
+.pick .buy{width:auto}
+
+/* takeover */
+.takes{padding-block:clamp(64px,9vw,120px)}
+.takes .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:center}
+.takes .txt{display:grid;gap:18px;justify-items:start}
+.screen{position:relative;aspect-ratio:16/11;border-radius:18px;overflow:hidden;color:#fff;background:#125aa8;border:0;padding:0;width:100%;display:block}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:7% 6%;text-align:center;text-shadow:0 1px 14px #0006}
+.over b{font:400 clamp(30px,5vw,54px)/1.05 var(--num);overflow-wrap:anywhere}
+.over span{font-size:clamp(15px,1.8vw,19px);margin-top:8px;overflow-wrap:anywhere}
+.get{border-top:1px solid var(--line)}
+.get .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,56px);padding-block:clamp(40px,6vw,72px)}
+.get h3{font:400 28px/1.1 var(--num);margin:0 0 8px}.get p{color:var(--soft)}
+.faq{padding-block:0 clamp(56px,8vw,96px)}
+.faq h2{margin-bottom:18px}
+details{border-top:1px solid var(--line)}details:last-child{border-bottom:1px solid var(--line)}
+summary{padding:18px 0;font-weight:600;font-size:18px;cursor:pointer}
+details p{color:var(--soft);padding-bottom:20px;max-width:64ch}
+.end{position:relative;color:#fff;text-align:center;padding-block:clamp(56px,8vw,96px) clamp(150px,22vw,250px);overflow:hidden;background:#141a4a}
+.end canvas{position:absolute;inset:0;width:100%;height:100%}
+.end>div{position:relative;display:grid;gap:22px;justify-items:center;text-shadow:0 1px 14px #0005}
+.end .buy{width:auto;text-shadow:none}
+footer{padding-block:22px calc(22px + env(safe-area-inset-bottom,0px));font-size:14px;color:var(--soft)}
+
+/* dialogs */
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);max-width:none;max-height:none}
+dialog::backdrop{background:#0b0812cc}
+#own{width:min(940px,100%);max-height:100dvh;margin:auto;border-radius:24px;overflow:auto}
+.sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sheet figure{margin:0;background:light-dark(#efebf2,#0e0c13);padding:28px;display:grid;place-items:center}
+.sheet img{width:100%;max-width:370px;display:block;border-radius:6px;box-shadow:0 14px 34px #0004;aspect-ratio:4/5}
+.form{padding:28px;display:grid;gap:15px;align-content:center}
+.form h2{font-size:36px;padding-right:44px}
+.x{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);font-size:24px;line-height:1;z-index:2}
+.check{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--red)}
+.sum{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;font-weight:600;font-size:18px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.copy{background:light-dark(#f4f1f6,#221d2a);border-radius:12px;padding:14px;font-size:16px}
+[hidden]{display:none!important}
+#live{width:100vw;height:100dvh;color:#fff;background:#125aa8;overflow:hidden}
+#live canvas{position:absolute;inset:0;width:100%;height:100%}
+#live .over{padding-top:max(9vh,70px)}
+#live .over em{font:400 clamp(72px,18vw,190px)/1 var(--num);letter-spacing:-.03em;white-space:nowrap}
+#live .over b{font-size:clamp(34px,6vw,76px);margin-top:10px}
+#live .over span{font-size:clamp(18px,2.4vw,26px);max-width:34ch}
+#live .x{background:#0006;color:#fff;top:calc(14px + env(safe-area-inset-top,0px))}
+@media(min-width:761px){.dock{width:min(100% - 24px,900px);grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:end;margin-top:clamp(120px,19vh,220px)}.dock .chips,.dock .day,.dock .under{grid-column:1/-1}.dock .buy{min-height:50px}.say{padding-top:clamp(14px,3vh,48px)}}
+@media(max-width:760px){
+ .takes .wrap,.get .wrap{grid-template-columns:minmax(0,1fr)}
+ .sheet{grid-template-columns:minmax(0,1fr)}.sheet figure{padding:20px}.sheet img{max-width:218px}
+ .form{padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px))}.form h2{font-size:30px;padding:0}
+ #own{border-radius:0;height:100dvh}.pick .buy{width:100%}
+ .dock{margin-top:clamp(100px,15vh,150px)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.buy{transition:none}}
+</style></head><body>
+
+<section class="hero" id="top"><canvas id="sky"></canvas>
+<header class="pad"><span>Every Minute of 2027</span><span id="until"></span></header>
+<div class="say pad"><h1>Which minute of 2027 is yours?</h1>
+<div class="clock" id="clock" aria-live="off"></div><div class="date" id="date"></div><div class="no" id="no"></div></div>
+<div class="dock" id="dock">
+<div class="chips" id="chips"></div>
+<input class="day" id="day" type="range" min="0" max="1439" aria-label="Time of day">
+<div class="two"><label for="d">Day<input id="d" type="date" min="2027-01-01" max="2027-12-31" required></label><label for="t">Exact time<input id="t" type="time" required></label></div>
+<button class="buy" id="cta"></button>
+<div class="under" id="under"></div>
+</div></section>
+
+<section class="year"><div class="pad"><div class="wrap"><h2>This is all of 2027</h2><p>Every day runs left to right, midnight to midnight from top to bottom. The bright shape is daylight, and the two steps are the clocks changing. Touch anywhere to land on a minute.</p></div></div>
+<div class="map" id="map"><canvas id="ycv"></canvas><span style="top:8px">Midnight</span><span style="top:calc(50% - 10px)">Noon</span><span style="bottom:8px">Midnight</span><div id="dots"></div><i class="pin" id="pin"></i></div>
+<div class="months" id="months"></div>
+<div class="pad"><div class="wrap pick"><b id="ytxt"></b><button class="buy" data-own></button></div></div></section>
+
+<section class="takes pad"><div class="wrap"><div class="txt"><h2>When it arrives, this whole site becomes yours</h2><p>For sixty seconds there is nothing here but your name, your words and your sky. It happens in each time zone as the clock reaches your minute, so it travels around the world.</p><button class="ghost" data-live>Watch it happen</button></div>
+<button class="screen" data-live aria-label="Watch it full screen"><canvas id="mini"></canvas><div class="over"><b id="mname"></b><span id="mmsg"></span></div></button></div></section>
+
+<section class="get pad"><div class="wrap">
+<div><h3>One owner</h3><p>Each minute is sold once. After that, nobody else can have it.</p></div>
+<div><h3>Your own sky</h3><p>A poster drawn for that exact minute, with its season, its light and the real phase of the moon.</p></div>
+<div><h3>Ready to give</h3><p>It's ready as soon as you pay. Send the poster now and let the minute itself be the surprise.</p></div></div></section>
+
+<section class="faq pad"><div class="wrap"><h2>Before you buy</h2>
+<details><summary>What do I actually own?</summary><p>The only listing for that minute on this site, your 60 seconds on screen, and the poster. It's a keepsake. It isn't legal ownership of time, and it isn't an investment.</p></details>
+<details><summary>Which time zone is it?</summary><p>All of them. Someone in Tokyo sees your minute when it's that time in Tokyo, and someone in New York sees it when it's that time in New York.</p></details>
+<details><summary>What does it cost?</summary><p>Most minutes are $2. Midnight, 11:11 and 12:34 are $20 on any day. The first and last minutes of the year are $500 each.</p></details>
+<details><summary>Can I write anything?</summary><p>Almost. Every message is checked before it appears. Hate, threats, nudity and private information are refused, and you get your money back.</p></details></div></section>
+
+<section class="end pad"><canvas id="endc"></canvas><div><h2>It's going to happen anyway.<br>It might as well be yours.</h2><button class="buy" data-own></button></div></section>
+<footer class="pad"><div class="wrap">Preview: payments are pretend, and the owners shown on the year map are samples. Skies are drawn for 40° north.</div></footer>
+
+<dialog id="own" aria-labelledby="oh"><button class="x" data-x aria-label="Close">×</button><div class="sheet"><figure><img id="poster" alt="Your minute as a poster"></figure>
+<form class="form" id="form"><h2 id="oh">Make it yours</h2>
+<label for="name"><span id="lname">Your name</span><input id="name" maxlength="28" autocomplete="off" placeholder="Name on the minute" required></label>
+<label for="msg">What should the world read?<textarea id="msg" maxlength="90" placeholder="The minute everything changed"></textarea></label>
+<label class="check" for="gift"><input type="checkbox" id="gift">It's a gift</label>
+<div class="sum"><span id="sumt"></span><span id="sump"></span></div>
+<button class="buy" id="pay"></button><div class="under">Preview only. Nothing is charged.</div></form>
+<div class="form" id="done" hidden><h2 id="dh" tabindex="-1"></h2><p id="dp"></p><div class="copy" id="ct"></div>
+<button class="buy" id="copy">Copy post</button><div class="row"><button class="ghost" id="save" hidden>Save poster</button><button class="ghost" id="play">Watch it</button></div><div class="under">On a phone, press and hold the poster to save it.</div></div></div></dialog>
+
+<dialog id="live" aria-label="Your minute, full screen"><canvas id="lcv"></canvas><button class="x" data-x aria-label="Close">×</button><div class="over"><em id="lt"></em><b id="ln"></b><span id="lm"></span></div></dialog>
+
+<script>{
+const $=i=>document.getElementById(i),all=s=>document.querySelectorAll(s),{sin,cos,asin,PI,max,min,abs,round,floor}=Math,R=PI/180;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---------- time ---------- */
+const DAYS=365,dateOf=d=>new Date(2027,0,1+d),iso=d=>{const x=dateOf(d);return`2027-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const doyOf=(m,d)=>round((Date.UTC(2027,m-1,d)-Date.UTC(2027,0,1))/864e5);
+const hm=m=>`${floor(m/60)%12||12}:${String(m%60).padStart(2,'0')}`,ap=m=>m<720?'AM':'PM',time=m=>hm(m)+' '+ap(m);
+const long=d=>dateOf(d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),short=d=>dateOf(d).toLocaleDateString('en-US',{month:'long',day:'numeric'});
+const price=(d,m)=>(d===0&&m===0)||(d===364&&m===1439)?500:[0,671,1391,754,34].includes(m)?20:2;
+/* ---------- sky ---------- */
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),css=(c,a=1)=>`rgba(${c.map(round)},${a})`,clamp=(v,a=0,b=1)=>min(b,max(a,v));
+const KEY=[[-18,'#070a20','#10143a','#20204f'],[-9,'#131a4c','#2d2d6c','#6a4a88'],[-3,'#22306f','#63488a','#e2737c'],[2,'#29508f','#84659a','#ff9d66'],[10,'#1f5fa6','#3f7fbd','#ffd3a0'],[28,'#0f55a2','#2b78bd','#94c9ec'],[90,'#0b4c98','#2371ba','#8cc6ec']].map(k=>[k[0],...k.slice(1).map(hex)]);
+const LAT=40*R,altAt=(dec,ha)=>asin(sin(LAT)*sin(dec*R)+cos(LAT)*cos(dec*R)*cos(ha*R))/R;
+/* clocks run an hour ahead of the sun from March 14 to November 6 */
+const sol=(d,m)=>m-(d>=72&&d<310?60:0),sunAt=(d,m)=>altAt(-23.44*cos(2*PI*(d+10)/365),(sol(d,m)-720)/4);
+function tones(alt,am){let i=0;while(i<KEY.length-2&&alt>KEY[i+1][0])i++;const a=KEY[i],b=KEY[i+1],t=clamp((alt-a[0])/(b[0]-a[0]));const c=[1,2,3].map(k=>mix(a[k],b[k],t));if(am){const w=clamp(1-abs(alt-1)/9);c[2]=mix(c[2],hex('#ffb3c0'),w*.6);c[1]=mix(c[1],hex('#7a78b8'),w*.4)}return c}
+const LAND=[[-20,'#e4ebf4'],[45,'#c6d3c4'],[105,'#86b25c'],[190,'#4e8c48'],[260,'#7d9446'],[292,'#cb7a34'],[325,'#a08a72'],[345,'#e4ebf4'],[400,'#e4ebf4']].map(([d,c])=>[d,hex(c)]);
+const land=d=>{let i=0;while(d>LAND[i+1][0])i++;return mix(LAND[i][1],LAND[i+1][1],(d-LAND[i][0])/(LAND[i+1][0]-LAND[i][0]))};
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const STARS=(r=>Array.from({length:240},()=>[r(),r()**1.3,r()]))(rnd(2027));
+function moonOf(d,m){const p=((Date.UTC(2027,0,1+d,5,m)-Date.UTC(2000,0,6,18,14))/864e5/29.530588853)%1;let ha=(m-720)/4-p*360;ha=((ha+540)%360+360)%360-180;return{p,ha,alt:altAt(23.44*sin(2*PI*((d-80)/365+p)),ha)}}
+/* hz: where the far hills meet the sky; top: where the text ends, so the sun and moon stay below it. Shares of the height. */
+function sky(c,w,h,d,m,hz=.74,top=.45){
+ const alt=sunAt(d,m),[a,b,e]=tones(alt,m<720),H=h*hz,u=min(w,h*1.1)/100,dark=clamp((-alt-3)/11);
+ let g=c.createLinearGradient(0,0,0,H*1.04);g.addColorStop(0,css(a));g.addColorStop(.58,css(b));g.addColorStop(1,css(e));c.fillStyle=g;c.fillRect(0,0,w,h);
+ if(dark>0)for(const[x,y,s]of STARS){c.fillStyle=`rgba(255,255,255,${dark*(.25+s*.7)*(1-y*.7)})`;c.beginPath();c.arc(((x+m/2400)%1)*w,y*H*.95,(.12+s*s*.26)*min(u,h/170),0,7);c.fill()}
+ const at=(ha,al)=>[w*(.5+ha/250),H-clamp(al/64)*max(H-top*h-u*6,u*3)];
+ if(alt>-7){const[x,y]=at((sol(d,m)-720)/4,alt),r=u*(5.2-clamp(alt/40)*1.6),q=c.createRadialGradient(x,y,r*.8,x,y,r*9);const s=mix(hex('#ffc27a'),hex('#fff3cf'),clamp(alt/25));q.addColorStop(0,css(s,.55));q.addColorStop(1,css(s,0));c.fillStyle=q;c.fillRect(0,0,w,h);c.fillStyle=css(s);c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+ const mo=moonOf(d,sol(d,m));if(mo.alt>0&&alt<4){const[x,y]=at(mo.ha,mo.alt*.9),r=u*4.2,wane=mo.p>.5,k=cos(2*PI*mo.p),al=clamp((5-alt)/9);
+  c.save();c.translate(x,y);c.rotate(.3*(mo.ha>0?1:-1));const q=c.createRadialGradient(0,0,r,0,0,r*6);q.addColorStop(0,`rgba(230,235,255,${.2*al*(1-k)/2})`);q.addColorStop(1,'rgba(230,235,255,0)');c.fillStyle=q;c.fillRect(-r*6,-r*6,r*12,r*12);
+  if(wane)c.scale(-1,1);c.fillStyle=`rgba(250,246,230,${al})`;c.beginPath();c.arc(0,0,r,-PI/2,PI/2);c.ellipse(0,0,abs(k)*r,r,0,PI/2,-PI/2,k>0);c.fill();c.restore()}
+ const L=.13+.87*clamp((alt+7)/22),ld=land(d),tint=(f,k)=>{let q=mix(ld,hex('#33415f'),k);q=mix(q.map(v=>v*L),mix(a,e,.35),(1-L)*.55);return mix(q,e,f)};
+ const ridge=(y,A,f,s)=>x=>H+y*u+sin(x/w*f+s)*A*u+sin(x/w*f*2.3+s*2)*A*.35*u;
+ const hill=(fn,col,col2)=>{c.beginPath();c.moveTo(0,h);for(let x=0;x<=w+8;x+=8)c.lineTo(x,fn(x));c.lineTo(w+8,h);const q=c.createLinearGradient(0,H-6*u,0,H+30*u);q.addColorStop(0,css(col));q.addColorStop(1,css(col2));c.fillStyle=q;c.fill()};
+ const f1=ridge(-3,4,5,1.2),f2=ridge(2,3.4,4.2,3.6),f3=ridge(10,3,3.4,.4);
+ hill(f1,tint(.58,.35),tint(.4,.35));hill(f2,tint(.26,.18),tint(.12,.3));
+ const tree=(x,s,fn,f)=>{const y=fn(x)+.6*u;c.fillStyle=css(tint(f,.75));c.fillRect(x-.25*s*u,y-2.4*s*u,.5*s*u,2.4*s*u);c.fillStyle=css(tint(f,.42));c.beginPath();c.ellipse(x,y-4.3*s*u,1.9*s*u,2.8*s*u,0,0,7);c.fill();c.fillStyle=css(tint(f,.2),.8);c.beginPath();c.ellipse(x+(m<720?.5:-.5)*s*u,y-4.9*s*u,1.1*s*u,1.7*s*u,0,0,7);c.fill()};
+ [[.08,.9],[.13,1.2],[.17,.8],[.86,1],[.91,1.35]].forEach(([x,s])=>tree(x*w,s,f2,.1));
+ {const x=w*.74,y=f2(x)+1.2*u,wall=tint(.1,.05).map((v,i)=>v*.55+[235,225,215][i]*L*.45);c.fillStyle=css(wall);c.fillRect(x-3.4*u,y-4*u,6.8*u,4*u);c.fillStyle=css([120,52,44].map((v,i)=>v*L+a[i]*.3));c.beginPath();c.moveTo(x-4.3*u,y-3.8*u);c.lineTo(x-2.4*u,y-6.8*u);c.lineTo(x+2.4*u,y-6.8*u);c.lineTo(x+4.3*u,y-3.8*u);c.fill();c.fillRect(x+1.1*u,y-8*u,.9*u,2*u);
+  const lit=alt<1;if(lit){const q=c.createRadialGradient(x-1.4*u,y-2.2*u,0,x-1.4*u,y-2.2*u,8*u);q.addColorStop(0,'rgba(255,205,120,.45)');q.addColorStop(1,'rgba(255,205,120,0)');c.fillStyle=q;c.fillRect(x-10*u,y-11*u,18*u,18*u)}c.fillStyle=lit?'#ffd88a':css(mix(a,[20,20,40],.4));c.fillRect(x-2.2*u,y-3*u,1.6*u,1.5*u);c.fillRect(x+.9*u,y-3*u,1.6*u,1.5*u)}
+ hill(f3,tint(.04,.12),tint(0,.4));
+}
+const fit=(cv,d,m,hz,top)=>{const b=cv.getBoundingClientRect();if(!b.width)return;const k=min(2,devicePixelRatio||1),W=round(b.width*k),H=round(b.height*k);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}sky(cv.getContext('2d'),W,H,d,m,hz,top)};
+/* ---------- state ---------- */
+const SAMPLE=[[45,1140,'Nora & Eli'],[6,403,'Baby June'],[171,1229,'The Okafors'],[364,1438,'Sam'],[78,561,'Priya'],[121,725,'Marcus'],[203,1021,'Lena'],[248,372,'Tomás'],[298,1290,'Wren'],[325,845,'Grandpa Joe'],[151,1111,'Class of 27'],[27,960,'Yuki'],[227,75,'Dee']];
+const taken=new Map(SAMPLE.map(([d,m,n])=>[d*1440+m,n]));let mine=[];
+try{mine=JSON.parse(localStorage.getItem('minutes27')||'[]');mine.forEach(o=>taken.set(o.d*1440+o.m,o.n))}catch{}
+let S={d:171,m:1222,chip:'',last:null},raf=0,anim=0;
+const CHIPS=[['Birthday',()=>{$('d').focus();try{$('d').showPicker()}catch{}}],["New Year's",()=>go(0,1)],["Valentine's",()=>go(44,1201)],['11:11',()=>go(S.d,1391)],['Sunrise',()=>{let m=180;while(sunAt(S.d,m)<0)m++;go(S.d,m)}],['Christmas',()=>go(358,480)],['Surprise me',()=>go(floor(Math.random()*365),floor(Math.random()*1440))]];
+$('chips').innerHTML=CHIPS.map(([n],i)=>`<button type="button" data-c="${i}" aria-pressed="false">${n}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.chip=b.textContent;CHIPS[b.dataset.c][1]();mark()};
+const mark=()=>all('#chips button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===S.chip));
+function go(d,m){cancelAnimationFrame(anim);if(still)return set(d,m);const a=S.d*1,b=S.m*1,t0=performance.now();const f=t=>{const k=clamp((t-t0)/650),q=1-(1-k)**3;set(round(a+(d-a)*q),round(b+(m-b)*q));if(k<1)anim=requestAnimationFrame(f)};anim=requestAnimationFrame(f)}
+function set(d,m){S.d=d;S.m=m;if(!raf)raf=requestAnimationFrame(draw)}
+const free=()=>{let k=S.d*1440+S.m;while(taken.has(k))k=(k+1)%525600;return k};
+const hero=()=>{const h=$('top').clientHeight,k=$('dock').offsetTop;return clamp((k-max(30,min($('top').clientWidth,h*1.1)*.06))/h,.3,.9)},textEnd=(el,box)=>{const b=box.getBoundingClientRect();return(el.getBoundingClientRect().bottom-b.top)/(b.height||1)};
+function draw(){raf=0;const{d,m}=S,k=d*1440+m,who=taken.get(k),p='$'+price(d,m);
+  $('clock').innerHTML=`${hm(m)}<small>${ap(m)}</small>`;$('date').textContent=long(d);$('no').textContent=`Minute ${(k+1).toLocaleString('en-US')} of 525,600`;fit($('sky'),d,m,hero(),textEnd($('no'),$('top')));
+ if(document.activeElement!==$('d'))$('d').value=iso(d);if(document.activeElement!==$('t'))$('t').value=`${String(floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+ $('day').value=m;$('day').setAttribute('aria-valuetext',time(m));
+ if($('day').dataset.d!=d){$('day').dataset.d=d;$('day').style.background=`linear-gradient(90deg,${Array.from({length:33},(_,i)=>{const q=i*45,t=tones(sunAt(d,q),q<720);return css(mix(t[1],t[2],.45))})})`}
+ const f=free(),label=who?`Take ${time(f%1440)} instead`:`Own ${time(m)} for ${p}`;
+ $('cta').textContent=label;all('[data-own]').forEach(b=>b.textContent=label);
+ $('under').textContent=who?`${who} already owns this one.`:'Still free. Once someone buys it, it’s gone.';
+ $('ytxt').textContent=`${short(d)}, ${time(m)}`;$('pin').style.cssText=`left:${(d+.5)/3.65}%;top:${m/14.4}%`;
+ later()}
+let lt=0;const later=()=>{clearTimeout(lt);lt=setTimeout(()=>{words();fit($('mini'),S.d,S.m,.8,textEnd($('mmsg'),$('mini')));fit($('endc'),S.d,S.m,.8,textEnd($('endc').nextElementSibling,$('endc')))},90)};
+const who=()=>({n:$('name').value.trim()||'Your name here',t:$('msg').value.trim()||'and your words, for everyone to read'});
+const words=()=>{const w=who();$('mname').textContent=w.n;$('mmsg').textContent=w.t};
+/* ---------- controls ---------- */
+$('day').oninput=e=>{cancelAnimationFrame(anim);S.chip='';mark();set(S.d,+e.target.value)};
+$('d').onchange=$('d').oninput=e=>{const[y,mo,da]=e.target.value.split('-').map(Number);if(y===2027&&mo&&da){cancelAnimationFrame(anim);set(doyOf(mo,da),S.m)}};
+$('t').onchange=$('t').oninput=e=>{const[h,mi]=e.target.value.split(':').map(Number);if(h>=0&&mi>=0){cancelAnimationFrame(anim);set(S.d,h*60+mi)}};
+['d','t'].forEach(i=>$(i).onblur=()=>set(S.d,S.m));
+{const mp=$('map');let on=0;const hit=e=>{const b=mp.getBoundingClientRect();cancelAnimationFrame(anim);set(clamp(floor((e.clientX-b.left)/b.width*365),0,364),clamp(floor((e.clientY-b.top)/b.height*1440),0,1439))};mp.onpointerdown=e=>{on=1;hit(e)};mp.onpointermove=e=>{if(on||e.pointerType==='mouse'&&e.buttons)hit(e)};for(const x of['pointerup','pointercancel'])addEventListener(x,()=>on=0)}
+{const y=$('ycv'),c=y.getContext('2d');y.width=365;y.height=288;const im=c.createImageData(365,288);for(let j=0;j<288;j++)for(let i=0;i<365;i++){const t=tones(sunAt(i,j*5),j<144),q=mix(t[1],t[2],.42),o=(j*365+i)*4;im.data.set([...q.map(round),255],o)}c.putImageData(im,0,0)}
+$('months').innerHTML='JFMAMJJASOND'.split('').map(x=>`<span>${x}</span>`).join('');
+const dots=()=>$('dots').innerHTML=[...taken.keys()].map(k=>`<i style="left:${(floor(k/1440)+.5)/3.65}%;top:${k%1440/14.4}%"></i>`).join('');dots();
+const until=()=>{const s=max(0,new Date(2027,0,1)-Date.now())/6e4,d=floor(s/1440),h=floor(s/60)%24;$('until').textContent=s?`Starts in ${d?d+(d>1?' days':' day'):h+' h '+floor(s%60)+' min'}`:'It has begun'};until();setInterval(until,2e4);
+/* ---------- poster ---------- */
+const pc=document.createElement('canvas');pc.width=1080;pc.height=1350;
+function wrap(c,t,x,y,w,lh,maxL=3){let l='',n=0;for(const q of t.split(/\s+/)){if(l&&c.measureText(l+' '+q).width>w){c.fillText(l,x,y+n++*lh);l=q;if(n>=maxL)return}else l=l?l+' '+q:q}c.fillText(l,x,y+n*lh)}
+function poster(o){const c=pc.getContext('2d'),N='"Bodoni Moda",Didot,Georgia,serif',F='Figtree,system-ui,sans-serif';sky(c,1080,1350,o.d,o.m,.8,o.t?.56:.45);c.fillStyle='#fff';c.textAlign='center';c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=22;
+ c.font=`500 32px ${F}`;c.fillText('This minute belongs to',540,120);
+ let z=96;do{c.font=`400 ${z}px ${N}`;z-=4}while(c.measureText(o.n).width>940&&z>34);c.fillText(o.n,540,226);
+ c.font=`400 270px ${N}`;const w=c.measureText(hm(o.m)).width;c.font=`400 62px ${N}`;const w2=c.measureText(ap(o.m)).width+22,x=540-(w+w2)/2;c.textAlign='left';c.fillText(ap(o.m),x+w+22,500);c.font=`400 270px ${N}`;c.fillText(hm(o.m),x,500);c.textAlign='center';
+ c.font=`500 40px ${F}`;c.fillText(long(o.d)+', 2027',540,580);if(o.t){c.font=`400 38px ${F}`;wrap(c,o.t,540,668,820,52)}
+ c.font=`500 27px ${F}`;c.fillText(`Minute ${(o.d*1440+o.m+1).toLocaleString('en-US')} of 525,600`,540,1296);c.shadowBlur=0;$('poster').src=pc.toDataURL('image/jpeg',.92)}
+let O=null,pt=0;const sync=()=>{O={d:O.d,m:O.m,n:$('name').value.trim()||'Your name',t:$('msg').value.trim()};poster(O);words()};
+for(const i of['name','msg'])$(i).oninput=()=>{clearTimeout(pt);pt=setTimeout(()=>O?sync():words(),120)};
+$('gift').onchange=e=>$('lname').textContent=e.target.checked?'Who is it for?':'Your name';
+function open(){const k=free();O={d:floor(k/1440),m:k%1440};set(O.d,O.m);$('form').hidden=false;$('done').hidden=true;$('sumt').textContent=`${short(O.d)}, ${time(O.m)}`;$('sump').textContent='$'+price(O.d,O.m);$('pay').textContent=`Pay $${price(O.d,O.m)}`;$('gift').onchange({target:$('gift')});sync();$('own').showModal();$('own').scrollTop=0}
+$('cta').onclick=open;all('[data-own]').forEach(b=>b.onclick=open);
+$('form').onsubmit=e=>{e.preventDefault();if(!$('name').value.trim()){$('name').value='';$('name').reportValidity();return}clearTimeout(pt);sync();taken.set(O.d*1440+O.m,O.n);mine.push(O);try{localStorage.setItem('minutes27',JSON.stringify(mine))}catch{}
+ const g=$('gift').checked;$('dh').textContent=g?`${O.n} will love this`:'It’s yours';$('dp').textContent=`${time(O.m)} on ${short(O.d)}, 2027 now has one owner, and nobody else can buy it.`;
+ $('ct').textContent=g?`I got ${O.n} a minute of 2027. ${short(O.d)}, ${time(O.m)}. It's gone now, find your own.`:`I own ${time(O.m)} on ${short(O.d)}, 2027. Nobody else can have it. Which minute is yours?`;
+ $('form').hidden=true;$('done').hidden=false;$('copy').textContent='Copy post';$('own').scrollTop=0;$('dh').focus({preventScroll:true});dots();set(O.d,O.m)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('ct').textContent);$('copy').textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents($('ct'));getSelection().removeAllRanges();getSelection().addRange(r);$('copy').textContent='Selected, now copy it'}};
+/* ---------- the minute itself ---------- */
+let tick=0;function live(){const o=O&&$('own').open?O:{d:S.d,m:S.m},w=who();$('ln').textContent=w.n;$('lm').textContent=w.t;$('lt').textContent=hm(o.m)+':00';$('live').showModal();fit($('lcv'),o.d,o.m,.78,textEnd($('lm'),$('live')));const t0=Date.now(),f=()=>{const s=floor((Date.now()-t0)/1e3);if(s>59)return $('live').close();$('lt').textContent=`${hm(o.m)}:${String(s).padStart(2,'0')}`};f();clearInterval(tick);tick=setInterval(f,250)}
+$('live').onclose=()=>clearInterval(tick);all('[data-live]').forEach(b=>b.onclick=live);$('play').onclick=live;
+all('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());$('own').onclose=()=>{O=null;words()};$('own').onclick=e=>{if(e.target===$('own'))$('own').close()};
+/* ---------- start ---------- */
+const ro=new ResizeObserver(()=>{set(S.d,S.m);if($('live').open)fit($('lcv'),S.d,S.m,.78,textEnd($('lm'),$('live')))});ro.observe($('top'));
+document.fonts?.load('400 90px "Bodoni Moda"').then(()=>O&&sync()).catch(()=>{});
+const hot=window.claude?.hot;hot?.snapshot(()=>({d:S.d,m:S.m,n:$('name').value,t:$('msg').value,g:$('gift').checked}));
+const boot=x=>{if(x?.d>=0){S.d=x.d;S.m=x.m;$('name').value=x.n||'';$('msg').value=x.t||'';$('gift').checked=!!x.g}set(S.d,S.m)};hot?.ready?hot.ready(boot):boot(hot?.data);set(S.d,S.m);
+window.claude?.use?.('downloads').then(dl=>{if(!dl)return;$('save').hidden=false;$('save').onclick=()=>pc.toBlob(async b=>{try{await dl.save({filename:'my-minute-of-2027.png',data:b})}catch{$('save').textContent='Not saved, try again'}},'image/png')}).catch(()=>{});
+}</script></body></html>
