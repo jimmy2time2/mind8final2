@@ -83,27 +83,32 @@ Tap the screen, or either key, and you go into the machine: a full-page desktop 
 
 ### Run it
 
-It needs Node 22.13 or later (`cd stamp-field/server && npm ci --ignore-scripts && npm start`), or Docker (`stamp-field/Dockerfile`), or Render (`render.yaml`). Wallets only connect on https or localhost. Settings, as environment variables:
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/jimmy2time2/mind8final2/tree/claude/peaceful-archimedes-k7tn8y)
+
+Render asks for two things: `TREASURY` and `XAI_API_KEY`. Anywhere else, it needs Node 22.13 or later (`cd stamp-field/server && npm ci --ignore-scripts && npm start`), or Docker (`stamp-field/Dockerfile`), or Render (`render.yaml`). Wallets only connect on https or localhost. Settings, as environment variables:
 
 | Name | What it is |
 |---|---|
 | `TREASURY` | your Solana address, where the SOL goes |
-| `RPC_URL` | a Solana RPC address. Whether it is mainnet or devnet is read from the network itself |
-| `ANTHROPIC_API_KEY` | pays for the bots. They use Claude with web search; the model is at the top of `brain.js` |
-| `FAL_KEY` | pays for the pictures, painted by Z-Image Turbo on [fal.ai](https://fal.ai/models/fal-ai/z-image/turbo). Listed at $0.005 per megapixel, so about 1 cent for four |
+| `XAI_API_KEY` | Grok reads the day's news (once every two hours, shared by everything), speaks for the bots and paints the coins, two pictures at a time at $0.02 each |
+| `FAL_KEY` | optional, cheaper pictures: four by Z-Image Turbo on [fal.ai](https://fal.ai/models/fal-ai/z-image/turbo) for about 1 cent |
+| `ANTHROPIC_API_KEY` | optional: Claude speaks for the bots instead of Grok. The model is at the top of `brain.js` |
+| `RPC_URL` | optional. Free public Solana addresses are used if unset; `devnet` means the test network. For real traffic use your own from a provider such as Helius; several can be given with commas, and a busy one is skipped |
 | `SITE_URL` | the site's https address. Not needed on Render until you add your own domain. Coin pictures are served from it for good, so settle it before the first launch |
 | `MAX_COINS_A_DAY` | the most coins the computer may launch by itself in 24 hours. 24 if unset; left alone it aims for three to eight |
 | `DATA_DIR`, `PORT` | where the database file lives, and the port |
 
-Without the first four it still starts, with paying switched off. To try it with free test SOL, use a devnet `RPC_URL`. Run one copy only: the machine's state lives in one process and one SQLite file. Prices and lengths are at the top of `server.js`.
+Without `TREASURY` and a key it still starts, with paying switched off. To try it with free test SOL, set `RPC_URL` to `devnet`. Run one copy only: the machine's state lives in one process and one SQLite file. Prices and lengths are at the top of `server.js`.
 
-`npm test` (after a plain `npm ci --ignore-scripts`) plays the whole path against a local Solana engine running the real Pump.fun program copied from mainnet, with stand-ins for Claude and the painter.
+`npm test` (after a plain `npm ci --ignore-scripts`) plays the whole path against a local Solana engine running the real Pump.fun program copied from mainnet, with stand-ins for Claude, Grok and the painter: once with Claude and fal.ai, once with only Grok.
 
 ### Files
 
 - `server/server.js`: who has paid, the shared conversation, coins and requests
 - `server/chain.js`: payments and launches on Solana
 - `server/brain.js`: what the bots are told, and the calls to Claude
+- `server/xai.js`: the calls to Grok, for words and pictures
+- `server/news.js`: the day's news, read once and shared
 - `server/picture.js`: turns a painting into the computer's dots and puts them on its screen
 - `server/store.js`: the database
 - `bots.js`: the characters

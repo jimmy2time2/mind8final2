@@ -1,4 +1,4 @@
-# The Last Computer on Render. It asks for the four values below when you create it; none of them belong in this file.
+# The Last Computer on Render. It asks for the two values below when you create it; neither belongs in this file.
 services:
   - type: web
     name: last-computer
@@ -14,9 +14,6 @@ services:
     envVars:
       - key: TREASURY # your own Solana address. The SOL people pay goes there
         sync: false
-      - key: RPC_URL # a Solana RPC address, from a provider such as Helius or QuickNode
+      - key: XAI_API_KEY # Grok: reads the news, writes the bots' lines and paints the coins
         sync: false
-      - key: ANTHROPIC_API_KEY # pays for the bots' thinking
-        sync: false
-      - key: FAL_KEY # pays for the pictures, from fal.ai
-        sync: false
+      # Optional, added later in the dashboard: FAL_KEY (cheaper pictures), ANTHROPIC_API_KEY (Claude writes the bots), RPC_URL

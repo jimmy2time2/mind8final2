@@ -6,7 +6,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)),oops=(code,why)=>Object.assign(E
 const key=s=>{try{const k=new PublicKey(s);return typeof s=='string'&&k.toBase58()==s?k:null}catch{return null}};
 const same=(a,b)=>a.length==b.length&&a.every((x,i)=>x==b[i]);
 
-module.exports=({rpc})=>{const conn=new Connection(rpc,{commitment:'confirmed',confirmTransactionInitialTimeout:60000});let net='',start=0,hash=null;
+// free public addresses, so nobody needs an account to start. A busy one is left for the next
+const FREE={mainnet:'https://solana-rpc.publicnode.com,https://api.mainnet-beta.solana.com',devnet:'https://api.devnet.solana.com'};
+module.exports=({rpc})=>{const L=(FREE[rpc||'mainnet']||rpc).split(',').map(s=>s.trim()).filter(Boolean);let at=0;
+ const hop=async(_,o)=>{let last;for(let i=0;i<L.length*2;i++){try{const r=await fetch(L[at],{...o,signal:AbortSignal.timeout(20000)});if(r.status!=429&&r.status!=403&&r.status<500)return r;last=r}catch(e){last=e}at=(at+1)%L.length;if(i>=L.length-1)await wait(700)}if(last instanceof Error)throw last;return last};
+ const conn=new Connection(L[0],{commitment:'confirmed',confirmTransactionInitialTimeout:60000,disableRetryOnRateLimit:true,fetch:hop});let net='',start=0,hash=null;
  // which network this is comes from the network itself, never from a setting that could be wrong
  async function open(){const g=await conn.getGenesisHash();net=GENESIS[g]||'local';const G=await new OnlinePumpSdk(conn).fetchGlobal();start=Number(G.initialVirtualSolReserves)/Number(G.initialVirtualTokenReserves);if(!(start>0))throw Error('Could not read the Pump.fun settings');return net}
  const recent=async()=>{if(!hash||Date.now()-hash.at>8000)hash={...await conn.getLatestBlockhash('confirmed'),at:Date.now()};return hash};

@@ -1,15 +1,15 @@
 // The last computer, for everyone at once: one screen, one conversation, one set of controls.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),{createHash,randomBytes}=require('node:crypto'),{gzipSync}=require('node:zlib');
-const E=process.env,PORT=+E.PORT||8080,TREASURY=E.TREASURY||'',RPC=E.RPC_URL||'',SITE=(E.SITE_URL||E.RENDER_EXTERNAL_URL||'http://localhost:'+PORT).replace(/\/+$/,''),DAY=+E.MAX_COINS_A_DAY||24,SPEED=+E.TEST_SPEED||1;
+const E=process.env,PORT=+E.PORT||8080,TREASURY=E.TREASURY||'',RPC=E.RPC_URL||'mainnet',SITE=(E.SITE_URL||E.RENDER_EXTERNAL_URL||'http://localhost:'+PORT).replace(/\/+$/,''),DAY=+E.MAX_COINS_A_DAY||24,SPEED=+E.TEST_SPEED||1;
 // what it costs, how long you get, how many coins come with it. SOL, minutes
 const PRICE={chat:{sol:.1,min:5,coins:1},control:{sol:1,min:3,coins:5}},LAMPORT=1e9,CAP={chat:30,control:60};
 // what each included coin puts in the computer's own wallet to pay for its launch, and what that wallet needs to launch one
 const INK=5e6,NEED=4e6;
-const db=require('./store')(E.DATA_DIR||path.join(__dirname,'data')),pic=require('./picture'),chain=RPC?require('./chain')({rpc:RPC}):null,brain=require('./brain')();
+const db=require('./store')(E.DATA_DIR||path.join(__dirname,'data')),pic=require('./picture'),chain=require('./chain')({rpc:RPC}),xai=require('./xai')(E.XAI_API_KEY),brain=require('./brain')(xai);
 const say=(...a)=>console.log(new Date().toISOString(),...a),now=()=>Date.now(),short=a=>a?a.slice(0,4)+'…'+a.slice(-4):'',id=()=>randomBytes(6).toString('hex');
 let bot=null,ink=0;// the computer's own wallet: made here, kept in the database, only ever used to pay for launches
 if(chain){let s=db.kv('bot');if(!s){s=JSON.stringify(chain.fresh());db.setKv('bot',s)}bot=JSON.parse(s)}
-let up=false,down=0,fails=0;const treasuryOk=!!chain&&!!chain.key(TREASURY),keyOk=!!(E.ANTHROPIC_API_KEY||E.ANTHROPIC_AUTH_TOKEN),artOk=!!E.FAL_KEY,artist=require('./artist')(E.FAL_KEY);
+let up=false,down=0,fails=0;const treasuryOk=!!chain&&!!chain.key(TREASURY),keyOk=xai.on||!!(E.ANTHROPIC_API_KEY||E.ANTHROPIC_AUTH_TOKEN),artOk=xai.on||!!E.FAL_KEY,artist=require('./artist')(E.FAL_KEY,xai),news=require('./news')({xai,db,say});
 const open=()=>up&&treasuryOk&&keyOk&&artOk&&now()>down;
 
 /* ---- who is watching ---- */
@@ -51,12 +51,12 @@ function clock(){const dt=(now()-lastT)*SPEED;lastT=now();let news=false;const h
 
 /* ---- the bots at work ---- */
 let job=null,reveal=0;const thinking=new Set;
-function trouble(e){const A=brain.Anthropic,code=e?.code||'';if(code=='artist'){if(e.key)down=now()+6e5;say('The painter failed:',e.message);if(!open())all({t:'open',open:false});return}if(e instanceof A.AuthenticationError||e instanceof A.PermissionDeniedError||e instanceof A.BadRequestError){down=now()+6e5;say('AI refused the request:',e.status,e.message)}else if(e instanceof A.APIError&&!(e instanceof A.APIUserAbortError)){if(++fails>=3){down=now()+3e5;fails=0}say('AI error:',e.status||'',e.message)}else say('AI answer unusable:',code||e?.message);if(!open())all({t:'open',open:false})}
+function trouble(e){const A=brain.Anthropic,code=e?.code||'';if(code=='artist'){if(e.key)down=now()+6e5;say('The painter failed:',e.message);if(!open())all({t:'open',open:false});return}if(code=='xai'){if(e.key)down=now()+6e5;else if(++fails>=3){down=now()+3e5;fails=0}say('Grok error:',e.message);if(!open())all({t:'open',open:false});return}if(e instanceof A.AuthenticationError||e instanceof A.PermissionDeniedError||e instanceof A.BadRequestError){down=now()+6e5;say('AI refused the request:',e.status,e.message)}else if(e instanceof A.APIError&&!(e instanceof A.APIUserAbortError)){if(++fails>=3){down=now()+3e5;fails=0}say('AI error:',e.status||'',e.message)}else say('AI answer unusable:',code||e?.message);if(!open())all({t:'open',open:false})}
 // four paintings, one choice. If none is good, the bots describe it again and get one more try
 const DRAW=9000;async function draw(o,signal){for(let k=0;k<2;k++){const L=[];for(const b of await artist(o.scene,o.glow,signal))try{const d=await pic.dots(b);L.push([d,await pic.small(d),await pic.tiny(d)])}catch{}
   if(L.length){const r=await brain.pick(o,L.map(l=>l.slice(1)),signal);if(r.i>=0)return L[r.i][0];if(r.scene)o.scene=r.scene;if(r.glow)o.glow=r.glow}say('no good picture of',o.name+(k?', giving up':', trying again'))}throw Object.assign(Error('no good picture'),{code:'picture'})}
 async function make(topic,p,story,said){const j=job={sid:p?.sid||'',ac:new AbortController},t0=now();const stop=setTimeout(()=>j.ac.abort(),330000);all({t:'job',on:true,sid:j.sid});tellAll();
- try{const used=JSON.parse(db.kv('used')||'[]'),o=await brain.invent(topic,used,j.ac.signal,story,said);if(job!=j)return;fails=0;
+ try{const used=JSON.parse(db.kv('used')||'[]'),o=await brain.invent(topic,used,j.ac.signal,story,said,await news());if(job!=j)return;fails=0;
   if(!/^ok\b/i.test(o.check)){job=null;all({t:'job',on:false});if(p){db.run('UPDATE passes SET used=used+1 WHERE id=?',p.id);undo(p,true);to(p.sid,{t:'no',why:'That one can’t be sent: '+(o.check||'it broke a rule')+'.'+other(p),idea:topic})}else setLook(now()+6e5);tellAll();return}
   const art=await draw(o,j.ac.signal);if(job!=j)return;
   const t=(o.tick||o.name.toUpperCase().replace(/[^A-Z0-9]/g,'')||'MEME').slice(0,7),cid=id(),k=chain?chain.fresh():{pub:'',secret:''},data={name:o.name,tick:t,line:o.line,news:o.news,src:o.src,url:o.url,fut:o.fut};
@@ -74,7 +74,7 @@ const owed=()=>db.get("SELECT count(*) n FROM coins WHERE maker<>'' AND sent IS 
 let looking1=false,mood=db.kv('mood')||'',nextLook=+db.kv('look')||0;const setLook=t=>{nextLook=t;db.setKv('look',t)},ago=t=>{const m=Math.round((now()-t)/6e4);return m<90?m+' minutes ago':Math.round(m/60)+' hours ago'};
 // the computer wakes up, reads the news, and decides for itself. It never spends what belongs to coins people paid for. Talking to it makes it restless
 async function mind(){if(looking1||job||held()||thinking.size||!open()||line1().length||ink-owed()*INK<8e6||now()<reveal||now()<nextLook)return;if(db.get("SELECT count(*) n FROM coins WHERE maker='' AND at>?",now()-864e5).n>=DAY)return setLook(now()+36e5);
- looking1=true;all({t:'mind',look:true,mood});try{const last=db.get("SELECT at FROM coins WHERE maker='' ORDER BY at DESC LIMIT 1"),d=await brain.decide({since:last?ago(last.at):'never; this would be the first',coins:coins(8).map(c=>`$${c.tick} (${c.news.slice(0,70)}; ${words(c)})`).join(', '),said:db.all("SELECT text FROM lines WHERE sid<>'' AND at>? ORDER BY i DESC LIMIT 12",now()-6*36e5).map(l=>l.text),here:live.size,wired:wired()});fails=0;
+ looking1=true;all({t:'mind',look:true,mood});try{const last=db.get("SELECT at FROM coins WHERE maker='' ORDER BY at DESC LIMIT 1"),d=await brain.decide({since:last?ago(last.at):'never; this would be the first',coins:coins(8).map(c=>`$${c.tick} (${c.news.slice(0,70)}; ${words(c)})`).join(', '),said:db.all("SELECT text FROM lines WHERE sid<>'' AND at>? ORDER BY i DESC LIMIT 12",now()-6*36e5).map(l=>l.text),here:live.size,wired:wired(),news:await news()});fails=0;
   mood=d.mood;db.setKv('mood',mood);setLook(now()+(live.size?d.next:Math.max(40,d.next))*6e4);if(held()||job){if(d.make)setLook(now()+3e5);return}
   voices=[];nextAt=0;speak(...d.say);if(d.make){say('decided to make one:',d.story);looking1=false;make('',null,d.story)}else say('decided to wait,',d.next,'minutes')}
  catch(e){trouble(e);setLook(now()+6e5)}finally{looking1=false;all({t:'mind',look:false,mood})}}
@@ -116,7 +116,7 @@ const pay={
  async pay(sid,b){limit('p'+sid,20);const o=db.get('SELECT * FROM orders WHERE id=? AND sid=?',String(b.id),sid);if(!o)throw no(404,'That order is gone. Try again.');if(o.state=='paid')return{ok:true};if(o.state!='open'||now()-o.at>18e4)throw no(409,NO.late);const sig=await chain.pay(o,b.tx),got=await chain.paid(o,sig);if(!got||!grant(o,got))throw no(502,NO.slow);return{ok:true}},
  async say(sid,b){const t=words1(b.text);limit('s'+sid,30);const p=mine(sid);if(!p)throw no(402,'Your time is up.');if(p.kind=='chat'&&held())throw no(409,'Someone is hacking it. Your time is paused.');if((p.kind=='control'?p.makes*10:0)+p.used>=CAP[p.kind])throw no(429,'That’s all they can take. Rest a little.');if(thinking.has(sid)||p.kind=='control'&&job)throw no(409,'One at a time.');if(!open())throw no(503,'The signal dropped. Try again.');
   const ctl=p.kind=='control',t0=now();thinking.add(sid);voices=[];
-  try{const o=await brain.talk(ctl,t,history(),coinList(),wired(),owes(p)&&p.wish==null);fails=0;db.run('UPDATE passes SET used=used+1 WHERE id=?',p.id);if(!ctl&&held()){giveBack(p,0);line(short(p.wallet),t,sid,sid);return{ok:true,late:true}}line(short(p.wallet),t,sid,sid);nextAt=0;
+  try{const o=await brain.talk(ctl,t,history(),coinList(),wired(),owes(p)&&p.wish==null,news.have());fails=0;db.run('UPDATE passes SET used=used+1 WHERE id=?',p.id);if(!ctl&&held()){giveBack(p,0);line(short(p.wallet),t,sid,sid);return{ok:true,late:true}}line(short(p.wallet),t,sid,sid);nextAt=0;
    if(ctl){if(o.bots.length){const b={...hack.bots};for(const[k,v]of o.bots)if(/^normal\b/i.test(v))delete b[k];else b[k]=v;setHack({...hack,bots:b})}if(o.sign||o.effect)all({t:'fx',sign:o.sign,effect:o.effect})}
    speak(...o.say);if(o.url)speak(['~',(o.src||'Source').replace(/\|/g,' ')+'|'+o.url]);if(!ctl&&o.coin&&owes(p)&&wish(p,o.coin))tell(sid);if(!ctl)setLook(Math.min(nextLook,now()+(3+Math.random()*6)*6e4));
    if(ctl&&o.coin&&held()?.id==p.id){if(p.makes>=PRICE.control.coins)speak(['COMPUTER','Five coins is all the ink there was.']);else if(!job&&now()>=reveal){db.run('UPDATE passes SET makes=makes+1 WHERE id=?',p.id);make(o.coin,p)}}return{ok:true}}
@@ -144,6 +144,6 @@ function page(title,text,img,at){const T=attr(title),D=attr(text);return Buffer.
 async function wake(){if(up||!chain)return;try{const n=await chain.open();up=true;say('Solana network:',n);say('The computer’s own wallet:',bot.pub);await purse();if(ink<8e6)say('The computer can’t launch: send a little SOL to its own wallet',bot.pub);all({t:'open',open:open(),net:n})}catch(e){say('Solana not reachable:',e.message)}}
 let crowd=0;const T=[setInterval(clock,1000/SPEED),setInterval(voice,250/Math.min(SPEED,5)),setInterval(serve,1000/SPEED),setInterval(mind,5000/SPEED),setInterval(ship,1000/SPEED),setInterval(purse,30000/SPEED),setInterval(()=>{if(live.size!=crowd)all({t:'here',n:crowd=live.size})},4000),setInterval(sweep,15000/SPEED),setInterval(prices,30000/SPEED),setInterval(wake,20000),setInterval(()=>{for(const L of live.values())for(const r of L)r.write(': \n\n')},20000)];
 let wasOpen=false;T.push(setInterval(()=>{if(open()!=wasOpen){wasOpen=open();all({t:'open',open:wasOpen})}},2000));
-srv.listen(PORT,()=>{say('listening on',PORT,'as',SITE);if(!treasuryOk)say('Payments are off: set TREASURY to your Solana address and RPC_URL to a Solana RPC address.');if(!keyOk)say('The bots can’t think: set ANTHROPIC_API_KEY.');if(!artOk)say('The computer can’t draw: set FAL_KEY.');wake()});
+srv.listen(PORT,()=>{say('listening on',PORT,'as',SITE);if(!treasuryOk)say('Payments are off: set TREASURY to your Solana address.');if(!keyOk)say('The bots can’t think: set XAI_API_KEY (or ANTHROPIC_API_KEY).');if(!artOk)say('The computer can’t draw: set XAI_API_KEY (or FAL_KEY).');wake()});
 for(const s of['SIGTERM','SIGINT'])process.on(s,()=>{T.forEach(clearInterval);clock();srv.close();for(const L of live.values())for(const r of L)r.end();setTimeout(()=>{db.close();process.exit(0)},300)});
 process.on('unhandledRejection',e=>say('unhandled:',e?.stack||e));
