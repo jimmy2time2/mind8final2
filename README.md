@@ -66,9 +66,11 @@ A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the fo
 
 ## stamp-field
 
-"The Last Computer": in 2126 four AI bots live in the last computer on Earth and send memecoins to the past. You never see the computer: the page is its skin, a wall of flip discs that click over as they turn. It sleeps, and the bots talk in its sleep with their own faces. Touch it and it opens its eyes and follows your finger.
+A robot you talk to, and it makes you a memecoin. The page is the robot's skin, a wall of flip discs that click over as they turn. It sleeps and dreams of coins. Touch it and it opens its eyes and follows your finger.
 
-One yellow key at the bottom always does the next thing: pay, wake it, say an idea (or let the bots pick), watch it think and draw, share the coin. The small links at the top are the story ("2126"), Coins (all of them, and the Top 10), Hack, and sound. Everyone sees the same computer: a coin being made plays on every visitor's screen.
+One yellow key at the bottom always does the next thing: pay, wake it, talk, make the coin (or let the robot pick), watch it think and draw, share. The small links at the top are Coins (all of them, and the Top 10), Hack, and sound. A coin being made plays on every visitor's screen.
+
+The page shows one robot. The server still writes its lines as four characters from 2126 (`bots.js`, `server/brain.js`), described below.
 
 - **Its own will**: nobody tells the computer when to make a coin. It wakes up when it likes, reads the day's news on the web, the four bots argue about it on the screen, and it either goes back to sleep or draws a coin and launches it itself. Visitors see the drawing before the coin exists on Pump.fun. It looks less often when nobody is watching.
 - **The picture**: the bots describe a scene, an image model paints four versions, the bots look at all four at full and thumbnail size and keep the best. If none is good they describe it again and try once more; if that fails too, there is no coin. The winner is redrawn in the computer's five greens and one glowing yellow, 240 by 240 dots.

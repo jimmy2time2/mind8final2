@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>The Last Computer</title>
-<meta name="description" content="Pay the last computer. It wakes up and makes you a memecoin, live on Pump.fun, with you as its creator.">
+<meta name="description" content="Wake the robot and talk to it. It makes you a memecoin, live on Pump.fun, with you as its creator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
 <meta name="theme-color" content="#04110c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2304110c'/%3E%3Cg fill='%23dcfbdd'%3E%3Cellipse cx='10' cy='16' rx='5' ry='7'/%3E%3Cellipse cx='22' cy='16' rx='5' ry='7'/%3E%3C/g%3E%3Cg fill='%2304110c'%3E%3Ccircle cx='11' cy='18' r='2.6'/%3E%3Ccircle cx='23' cy='18' r='2.6'/%3E%3C/g%3E%3C/svg%3E">
@@ -18,7 +18,7 @@ button,input{font:inherit;color:inherit;border-radius:0}
 button,.link{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 header{display:flex;justify-content:space-between;padding-top:env(safe-area-inset-top);font-size:20px}header>*{pointer-events:auto;background:var(--bg)}
-header nav{display:flex}header button{min-height:46px;padding:0 13px}header button:active{color:var(--lit)}#snd{width:46px;padding:0;display:grid;place-items:center}#snd svg{width:20px;height:20px;fill:currentColor}
+header nav{display:flex}#top nav{margin-left:auto}header button{min-height:46px;padding:0 13px}header button:active{color:var(--lit)}#snd{width:46px;padding:0;display:grid;place-items:center}#snd svg{width:20px;height:20px;fill:currentColor}
 #gap{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:0}
 #say{pointer-events:auto;background:var(--bg);margin:0 14px 10px;padding:9px 14px 10px;max-width:560px;text-wrap:pretty;overflow-wrap:anywhere}#say p{margin:0}#say b,.tag{font-weight:600;color:var(--soft)}#say .me{color:var(--soft);font-size:18px;margin-bottom:4px}#say a{color:var(--lit)}
 #plate{pointer-events:auto;background:var(--bg);padding:13px var(--r) 14px var(--l);max-height:62%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#2b6a52 #0000}
@@ -38,10 +38,10 @@ body.dark #ui{opacity:.55}.hide{position:absolute;width:1px;height:1px;overflow:
 </style></head><body>
 <h1 class="hide">The Last Computer</h1>
 <canvas id="wall" aria-hidden="true"></canvas>
-<div id="ui"><header id="top"><button id="b1"></button><nav><button id="b2">Coins</button><button id="b3">Hack</button><button id="snd"></button></nav></header>
+<div id="ui"><header id="top"><button id="b1" hidden>Back</button><nav><button id="b2">Coins</button><button id="b3">Hack</button><button id="snd"></button></nav></header>
 <div id="gap"><div id="say" role="log" hidden></div></div>
 <main id="plate" aria-live="polite"><div></div></main><button id="key"></button></div>
 <div id="sheet" role="dialog" aria-label="Coins" hidden><header><nav><button data-tab="new">New</button><button data-tab="top">Top 10</button></nav><button id="shut">Close</button></header><div id="grid"></div></div>
-<noscript><p style="position:fixed;inset:auto 18px 40px">The last computer needs JavaScript to wake up.</p></noscript>
-<script src="bots.js"></script><script src="world.js"></script><script src="os.js"></script><script src="wallet.js"></script><script src="app.js"></script>
+<noscript><p style="position:fixed;inset:auto 18px 40px">The robot needs JavaScript to wake up.</p></noscript>
+<script src="world.js"></script><script src="os.js"></script><script src="wallet.js"></script><script src="app.js"></script>
 </body></html>
