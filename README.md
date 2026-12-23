@@ -66,20 +66,20 @@ A scroll-driven three.js page (`stamp3d/index.html`, no build step; serve the fo
 
 ## stamp-field
 
-A robot you talk to, and it makes you a memecoin. The page is the robot's skin, a wall of flip discs that click over as they turn. It sleeps and dreams of coins. Touch it and it opens its eyes and follows your finger.
+A computer you talk to, and it makes you a memecoin. The page is its skin, a wall of flip discs that click over as they turn. The computer is friendly. Inside it lives **Gus**, who is mean and controls the drawing part. Each has a face, and the wall shows whoever is speaking.
 
-One yellow key at the bottom always does the next thing: pay, wake it, talk, make the coin (or let the robot pick), watch it think and draw, share. The small links at the top are Coins (all of them, and the Top 10), Hack, and sound. A coin being made plays on every visitor's screen.
+- **Gus says no**: in about two chats out of three (`GUS_SAYS_NO`) he refuses to let the coin be made, and the visitor has to talk him round with a joke, a reason, charm or a bribe. The AI judges whether they did. He gives in on the fourth try at the latest, and if the time runs out first the coin is made anyway, so everyone who paid gets one. A hack goes around him.
 
-The page shows one robot. The server still writes its lines as four characters from 2126 (`bots.js`, `server/brain.js`), described below.
+One yellow key at the bottom always does the next thing: pay, talk, make the coin (or let the computer pick), share. The small links at the top are Coins (all of them, and the Top 10), Hack, and sound. A coin being made plays on every visitor's screen.
 
-- **Its own will**: nobody tells the computer when to make a coin. It wakes up when it likes, reads the day's news on the web, the four bots argue about it on the screen, and it either goes back to sleep or draws a coin and launches it itself. Visitors see the drawing before the coin exists on Pump.fun. It looks less often when nobody is watching.
-- **The picture**: the bots describe a scene, an image model paints four versions, the bots look at all four at full and thumbnail size and keep the best. If none is good they describe it again and try once more; if that fails too, there is no coin. The winner is redrawn in the computer's five greens and one glowing yellow, 240 by 240 dots.
+- **Its own will**: nobody tells the computer when to make a coin. It wakes up when it likes, reads the day's news on the web, argues with Gus about it on the screen, and it either goes back to sleep or draws a coin and launches it itself. Visitors see the drawing before the coin exists on Pump.fun. It looks less often when nobody is watching.
+- **The picture**: the computer describes a scene, an image model paints four versions, it looks at all four at full and thumbnail size and keep the best. If none is good it describes it again and tries once more; if that fails too, there is no coin. The winner is redrawn in the computer's five greens and one glowing yellow, 240 by 240 dots.
 - **Every coin** is a photo of this computer with that picture on its screen, and has its own page (`/c/<id>`) with a picture for shared links. Pump.fun links back to that page.
-- **Chat**, 0.1 SOL: five minutes with the bots. People ask where today's news could lead. The bots look it up, link the source, and think it through out loud. They never claim to know the future: it is could and might, no prophecy, no prices, results or advice. **One coin is included.** Saying an idea, pressing "You pick", or asking for it in the chat, starts it; if nobody asks, the bots pick one when the time is up. If something breaks it is tried again by itself.
-- **Hack**, 1 SOL (`control` in the code): three minutes inside the machine, one person at a time. It does whatever they type: opens files, puts words on every visitor's screen, shakes the ground, turns off the lights, makes up to five coins, or rewires a bot. A rewired bot stays that way for everyone for an hour after. The clock stops while a coin is made, and other people's chat time waits.
+- **Chat**, 0.1 SOL: five minutes with the computer and Gus. They answer, play with ideas, and look up today's news with a link to the source when it comes up. They never claim to know the future: no prophecy, no prices, results or advice. **One coin is included.** "Make it", or asking for it in the chat, starts it once Gus is out of the way; the idea is taken from the conversation. If nobody asks, the computer picks one when the time is up. If something breaks it is tried again by itself.
+- **Hack**, 1 SOL (`control` in the code): three minutes inside the machine, one person at a time. It does whatever they type: opens files, puts words on every visitor's screen, shakes the ground, turns off the lights, makes up to five coins, or changes who Gus is. That lasts for everyone for an hour after. The clock stops while a coin is made, and other people's chat time waits.
 - **Going out**: every coin is put on Pump.fun by the computer itself, right after everyone has watched it being drawn. Coins people paid for have the visitor's wallet as creator, so Pump.fun's creator fees are theirs. Each says it was made by The Last Computer and links back to its page. **Top 10** shows the ones doing best.
 
-**This takes real SOL on Solana mainnet.** Payments go straight from the visitor's wallet. The server can't touch what reaches `TREASURY`, so it can't send refunds: if the bots fail, people get their time back instead.
+**This takes real SOL on Solana mainnet.** Payments go straight from the visitor's wallet. The server can't touch what reaches `TREASURY`, so it can't send refunds: if it fails, people get their time back instead.
 
 **The computer has a small wallet of its own**, made on first start and kept in the database. It only pays for launches (about 0.003 SOL each) and never buys a coin. Every payment puts 0.005 SOL per included coin straight into it (0.005 for a chat, 0.025 for a hack) and the rest goes to `TREASURY`, so paid coins never wait for a top-up. Its address is in the server's log. For coins of its own it needs a little SOL to start with, about 0.1; below 0.008, not counting what paid coins need, it makes none. Keep the balance small, because anyone who gets hold of the database can spend it. `TREASURY` is set as the creator of the computer's own coins, so their creator fees go there.
 
@@ -92,12 +92,13 @@ Render asks for two things: `TREASURY` and `XAI_API_KEY`. Anywhere else, it need
 | Name | What it is |
 |---|---|
 | `TREASURY` | your Solana address, where the SOL goes |
-| `XAI_API_KEY` | Grok reads the day's news (once every two hours, shared by everything), speaks for the bots and paints the coins, two pictures at a time at $0.02 each |
+| `XAI_API_KEY` | Grok reads the day's news (once every two hours, shared by everything), speaks for the computer and Gus and paints the coins, two pictures at a time at $0.02 each |
 | `FAL_KEY` | optional, cheaper pictures: four by Z-Image Turbo on [fal.ai](https://fal.ai/models/fal-ai/z-image/turbo) for about 1 cent |
-| `ANTHROPIC_API_KEY` | optional: Claude speaks for the bots instead of Grok. The model is at the top of `brain.js` |
+| `ANTHROPIC_API_KEY` | optional: Claude speaks for them instead of Grok. The model is at the top of `brain.js` |
 | `RPC_URL` | optional. Free public Solana addresses are used if unset; `devnet` means the test network. For real traffic use your own from a provider such as Helius; several can be given with commas, and a busy one is skipped |
 | `SITE_URL` | the site's https address. Not needed on Render until you add your own domain. Coin pictures are served from it for good, so settle it before the first launch |
 | `MAX_COINS_A_DAY` | the most coins the computer may launch by itself in 24 hours. 24 if unset; left alone it aims for three to eight |
+| `GUS_SAYS_NO` | how often Gus refuses at first, from 0 (never) to 1 (always). 0.67 if unset |
 | `DATA_DIR`, `PORT` | where the database file lives, and the port |
 
 Without `TREASURY` and a key it still starts, with paying switched off. To try it with free test SOL, set `RPC_URL` to `devnet`. Run one copy only: the machine's state lives in one process and one SQLite file. Prices and lengths are at the top of `server.js`.
@@ -108,7 +109,7 @@ Without `TREASURY` and a key it still starts, with paying switched off. To try i
 
 - `server/server.js`: who has paid, the shared conversation, coins and requests
 - `server/chain.js`: payments and launches on Solana
-- `server/brain.js`: what the bots are told, and the calls to Claude
+- `server/brain.js`: what the computer and Gus are told, and the calls to Claude
 - `server/xai.js`: the calls to Grok, for words and pictures
 - `server/news.js`: the day's news, read once and shared
 - `server/picture.js`: turns a painting into the computer's dots and puts them on its screen
