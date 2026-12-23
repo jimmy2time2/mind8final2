@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>The building</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}html,body{height:100%;margin:0;background:#04190f;overflow:hidden;color:#f1fff0;font:600 24px/1.28 "Shippori Mincho",Georgia,serif}#s{position:absolute;inset:0;margin:auto;max-width:max(56vh,min(100vw,440px));overflow:hidden;display:flex;flex-direction:column}#v{flex:1;position:relative;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#talk{flex:none;padding:16px 20px max(18px,env(safe-area-inset-bottom));background:#04190f;border-top:2px solid #54a880}#t{margin:0 0 14px;height:3.84em;text-wrap:pretty}#t b{font-weight:800;color:#a0dab4}#t .y{color:#dbff45}
+#key{width:100%;height:64px;border:0;background:#dbff45;color:#04190f;font:800 24px/1 "Shippori Mincho",Georgia,serif;display:flex;justify-content:space-between;align-items:center;padding:0 20px;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}#key:active{background:#f1fff0}#key[disabled]{background:#18543c;color:#04190f}#key:focus-visible{outline:3px solid #f1fff0;outline-offset:3px}#fine{margin:10px 0 0;font-size:14px;line-height:1.2;color:#a0dab4;text-align:center}
+#pre{position:absolute;right:14px;top:max(10px,env(safe-area-inset-top));font-size:14px;color:#dcfbdd;background:#04190f;padding:3px 8px}</style></head><body>
+<div id="s"><div id="v"><canvas id="c" aria-label="A computer the size of a building stands dark in an empty field at night. Power poles lead to it. An office chair faces it."></canvas><div id="pre">Preview, pretend money</div></div>
+<div id="talk"><p id="t" role="status">The last computer. Pay it, and it wakes up and makes you a memecoin.</p><button id="key"><span>Turn it on</span><span>0.1 SOL</span></button><p id="fine">Payments and coins are final</p></div></div>
+<script>/*KIT*/</script><script>
+{const FERN='%%fern%%',IM=['%%m2a1%%','%%m2a2%%','%%m2b1%%','%%m2b2%%'];const cv=$('#c'),v=$('#v'),key=$('#key'),T=$('#t');
+const FR=`uniform sampler2D A,B,C,D,S,F;uniform vec2 R,par,cen;uniform float dot_,t,pw,scr,shot,wid,pic,pan,bolt,zoom;uniform vec4 box;
+float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return vn(p)*.5+vn(p*2.1+3.)*.25+vn(p*4.3+7.)*.14+vn(p*8.7)*.07;}
+float bay(vec2 p){ivec2 q=ivec2(p)&3;int m[16]=int[](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);return (float(m[q.y*4+q.x])+.5)/16.;}
+vec3 pal(float i){return i<.5?vec3(4,25,15):i<1.5?vec3(24,84,60):i<2.5?vec3(84,168,128):i<3.5?vec3(160,218,180):vec3(241,255,240);}
+float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
+void main(){vec2 c=floor(gl_FragCoord.xy/dot_);vec2 sz=R/dot_;float yel=0.,L=0.;
+ if(pic>.5){vec2 o=c-floor(sz*.5);float k=min(sz.x,sz.y)/240.;vec2 q=(gl_FragCoord.xy-.5*R)/(max(R.x,min(R.y,R.x))/240.);q.y-=0.;vec2 u=(floor(q)+.5)/240.+.5;vec3 col=(u.y<0.||u.y>1.)?vec3(4,25,15)/255.:texture(F,vec2(u.x,1.-u.y)).rgb;float r=length(q/240.);if(h(floor(q)+7.)>pan*1.4-r*.5)col=vec3(4,25,15)/255.;O=vec4(col,1);return;}
+ float asp=620./420.;vec2 p=(c-sz*.5)/sz.x;p/=zoom;vec2 uv=vec2(p.x+.5,p.y/asp+.5+cen.y);
+ float d0=(shot<.5?texture(B,vec2(uv.x,1.-uv.y)):texture(D,vec2(uv.x,1.-uv.y))).g;vec2 pu=uv+par*.009*(1.+step(d0,.12)*step(.001,d0)*0.);pu.y=max(pu.y,.002);vec2 tu=vec2(clamp(pu.x,.001,.999),1.-pu.y);
+ vec3 a=shot<.5?texture(A,tu).rgb:texture(C,tu).rgb;vec2 b=shot<.5?texture(B,tu).rg:texture(D,tu).rg;bool ins=tu.y>0.;float al=ins?a.b:0.;
+ // sky
+ vec2 w=vec2(uv.x-.5,(uv.y-.5)*asp)+par*.004;float hz=clamp((uv.y-.2)*1.25,0.,1.);float cl=fb(vec2(w.x*2.2+t*.012,w.y*5.));float sky=mix(.52,.10,pow(hz,.7))+(cl-.48)*.55*(1.-hz*.35);
+ vec2 mc=shot<.5?vec2(.285,.40):vec2(.36,.52);vec2 m=w-mc;float md=length(m),mr=.165;float cr=m.x*.85+m.y*.4+.012*sin(m.y*60.)+.007*sin(m.y*150.+1.);
+ if(md<mr&&abs(cr-.02)>.0055){float s=.98-.42*smoothstep(-.13,.16,m.x-m.y*.6);for(int i=0;i<6;i++){vec2 k=(vec2(h(vec2(i,3)),h(vec2(i,8)))-.5)*.25;s-=.22*smoothstep(.034*h(vec2(i,5))+.012,.0,length(m-k));}sky=s+(cl-.5)*.35;}
+ else{sky+=.16*exp(-max(md-mr,0.)*16.);vec2 g=floor(c/7.);if(h(g)>.965&&hz>.25&&c==floor(g*7.+vec2(h(g+1.),h(g+2.))*6.))sky=.55+.45*sin(t*1.5+h(g)*50.);}
+ float fl=1.+scr*.12*sin(t*13.)*step(.93,h(vec2(floor(t*9.),1.)));
+ L=pow(a.r,.9)*(shot<.5?1.38:.95)*(shot<.5?smoothstep(-.05,.26,uv.y)*.55+.45:1.)*(1.-scr*.45)+a.g*scr*.95*fl;L=mix(L,.42,clamp((b.g-.33)*1.6,0.,.75));
+ // the electricity
+ float o=b.r;bool lit=o>.015&&o<=pw+.004;if(lit&&pw-o<.05&&h(vec2(floor(t*24.),floor(o*300.)))<.45)lit=false;
+ float halo=0.;for(int i=0;i<12;i++){float an=float(i)*.5236,rr=(i%2==0?.018:.034);vec2 q=tu+vec2(cos(an),sin(an)/asp)*rr;float s=shot<.5?texture(B,q).r:texture(D,q).r;if(s>.015&&s<=pw)halo+=.05;}L+=halo*al;
+ if(o>.015&&!lit)L=min(L,.05);
+ // its screen
+ vec2 q=(tu-box.xy)/box.zw;if(a.g>.93&&q.x>-.02&&q.y>-.02&&q.x<1.02&&q.y<1.02){vec2 z=q-.5;z*=1.+.10*dot(z,z);vec3 sc=texture(S,clamp(z+.5,0.,1.)).rgb;float l=lum(sc);L=mix(.05+.10*(1.-q.y)*(1.-q.x),l*1.02,min(1.,scr*1.4));if(scr>.3&&min(sc.r,sc.g)-sc.b>.45)yel=1.;}
+ else if(lit)yel=1.;
+ L=mix(sky,L,al);if(al<.4)yel=0.;
+ L+=bolt*(.25+.5*al);
+ // ash in the air
+ for(int i=0;i<2;i++){float s=float(i)+1.;vec2 g=c+vec2(sin(t*.4+s)*9.+t*(5.+4.*s),t*(8.+7.*s));vec2 id=floor(g/34.);vec2 pp=floor(vec2(h(id+s),h(id+s*3.))*33.);if(a.g<.93&&h(id+s*9.)>.8&&floor(mod(g,34.))==pp)L=max(L,.62);}
+ float th=bay(c)-.5;float st=L+th*.21;float i=st<.2?0.:st<.42?1.:st<.64?2.:st<.85?3.:4.;vec3 col=pal(i);if(yel>.5)col=vec3(219,255,69);O=vec4(col/255.,1);}`;
+const sc=document.createElement('canvas');sc.width=480;sc.height=362;const x=sc.getContext('2d',{willReadFrequently:true}),W=480,H=362;
+let gl,now=0,last=performance.now(),mode='off',m0=0,fern,layers,S={pw:0,scr:0,shot:0,pic:0,pan:0,bolt:0,zoom:1},G={},par=[0,0],pt=[0,0],R,dotp;
+const to=(o,s)=>{for(const k in o)G[k]={a:S[k],b:o[k],t:now,s}},go=m=>{mode=m;m0=now};
+const eyes=(e,lx=0,ly=0)=>{x.fillStyle='#f1fff0';for(const s of[-1,1]){const h=Math.max(12,140*e);x.beginPath();x.roundRect(W/2+s*92-31+lx,165-h/2+ly,62,h,Math.min(28,h/2));x.fill()}};
+const D={off(){},eyes(t){const o=ease(t/.7)*(Math.abs(t-1.5)<.1?Math.abs(t-1.5)*10:1)*(Math.abs(t-3.4)<.1?Math.abs(t-3.4)*10:1);eyes(Math.max(.05,o),t<1.9?0:S.shot?0:Math.sin(t)*20,S.shot?34*ease(t/.8):0)},
+ look(t){eyes(Math.abs(t-1.4)<.1?Math.abs(t-1.4)*10:1,0,40*ease(t*2))},read(t){eyes(.55,-60+120*((t*.9)%1),30)},
+ // it paints the way those games did: darks, mids, lights, and the glowing colour last
+ paint(t){const n=5,p=t/6.4*n;for(let i=0;i<n;i++){const q=clamp(p-i,0,1);if(q>0){x.save();x.beginPath();for(let k=0;k<12;k++){const y=k*31;x.rect(0,y,W*clamp(q*3-((k*5)%12)/6),31)}x.clip();x.imageSmoothingEnabled=false;x.drawImage(layers[i],0,-59,480,480);x.restore()}}},
+ done(){x.imageSmoothingEnabled=false;x.drawImage(fern,0,-59,480,480)}};
+function size(){const r=v.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,3);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);dotp=Math.max(1,Math.round(cv.width/330));R=[cv.width,cv.height]}
+function frame(n){requestAnimationFrame(frame);const dt=Math.min(.4,(n-last)/1000);last=n;now+=dt;for(const k in G){const q=G[k],p=clamp((now-q.t)/q.s);S[k]=q.a+(q.b-q.a)*p;if(p>=1)delete G[k]}
+ x.fillStyle='#04190f';x.fillRect(0,0,W,H);D[mode](now-m0);gl.tex('S',sc);const idle=calm?0:1;for(const i of[0,1])par[i]+=((pt[i]+idle*[Math.sin(now*.31),Math.sin(now*.23)*.35][i])-par[i])*Math.min(1,dt*3);
+ // where the screen sits in each view, measured from the camera
+ const b=S.shot?[.5-22.4/30.5/2,.5-(37+8.45-33.5)/45.02,22.4/30.5,16.9/45.02]:[.5+1/60-22.4/60/2,.5-(37+8.45-27.5)/88.57,22.4/60,16.9/88.57];
+ const vh=R[1]/R[0],cy=S.shot?.02:vh<1.476?-(1.476-vh)/2/1.476*.25:.0;gl.set({R,par,cen:[0,cy],dot_:dotp,t:now%2000,...S,wid:1,box:b});gl.draw()}
+const say=async(w,t,y)=>{T.textContent='';if(w){const b=document.createElement('b');b.textContent=w+'  ';T.append(b)}const s=document.createElement('span');if(y)s.className='y';T.append(s);for(let i=1;i<=t.length;i++){s.textContent=t.slice(0,i);if(i%2)tone({MOTHER:200,BISCUIT:480,AUDIT:310,NULL:95}[w]||150,140,.04,.05,'square');await wait(.026)}};
+const clack=(i=0)=>{hiss(2200,2,.05,.5);thunk(.5);tone(100+i*8,99+i*8,.5,.05,'sawtooth')};
+let busy=false;key.onclick=async()=>{if(busy)return;wakeAudio();busy=true;if(mode=='done'){to({pic:0,pan:0,pw:0,scr:0,shot:0},.01);go('off');T.textContent='The last computer. Pay it, and it wakes up and makes you a memecoin.';key.innerHTML='<span>Turn it on</span><span>0.1 SOL</span>';$('#fine').style.visibility='';busy=false;return}
+ key.disabled=true;key.innerHTML='<span>Paid</span><span>0.1 SOL</span>';$('#fine').style.visibility='hidden';T.textContent='…';clack();await wait(.5);
+ for(let i=0;i<5;i++){to({pw:.055+.07*i},.02);clack(i);await wait(.36-.04*i)}await wait(.2);to({pw:.41},.05);thunk(1);motor(true,.07);await wait(.45);
+ to({pw:.83},1.5);for(let i=0;i<22;i++)hiss(1800+i*90,5,.04,.22,i*.066);await wait(1.7);to({pw:.98},.05);tone(1568,1568,.3,.08,'square');await wait(.5);
+ go('eyes');tone(58,44,1.4,.5,'sawtooth');tone(116,88,1.2,.25,'square');to({bolt:1},.03);to({scr:1},.5);await wait(.06);to({bolt:0},.5);await say('NULL','someone is there');await wait(1.3);
+ to({shot:1},.001);go('look');thunk(.9);await say('BISCUIT','A human! A real one!');await wait(.9);go('read');await say('MOTHER','Offices are filling up with plants. One could end up the boss.');await wait(.9);
+ go('paint');T.innerHTML='<b>AUDIT</b>  ';say('AUDIT','Drawing it. This will be on your record.');for(let i=0;i<64;i++){hiss(900+(i%13)*220,10,.05,.22,i*.1);if(i%13==0)tone(196*(1+i/26),196*(1+i/26),.25,.06,'square',i*.1)}await wait(6.6);to({bolt:.5},.03);await wait(.05);to({bolt:0},.4);await wait(1.1);
+ S.pic=1;S.pan=0;go('done');motor(false);thunk(1);to({pan:1.2},.9);for(let i=0;i<4;i++)tone([392,523,659,784][i],[392,523,659,784][i],.35,.07,'square',.1+i*.12);T.innerHTML='<b style="color:#dbff45">$FERN</b> is live on Pump.fun. You are its creator.';key.disabled=false;key.innerHTML='<span>Share it</span><span>↗</span>';busy=false};
+v.addEventListener('pointermove',e=>{const r=v.getBoundingClientRect();pt=[((e.clientX-r.left)/r.width-.5)*2.4,((e.clientY-r.top)/r.height-.5)*-1.2]});
+(async()=>{const I=await Promise.all([...IM,FERN].map(load));fern=I[4];const k=document.createElement('canvas');k.width=k.height=240;const kx=k.getContext('2d');kx.drawImage(fern,0,0);const px=kx.getImageData(0,0,240,240),lv=i=>{const r=px.data[i],b=px.data[i+2];return r>200&&b<120?4:r<14?0:r<50?1:r<120?2:3};
+ layers=[0,1,2,3,4].map(n=>{const c=document.createElement('canvas');c.width=c.height=240;const y=c.getContext('2d'),q=y.createImageData(240,240);for(let i=0;i<px.data.length;i+=4){const l=lv(i);if(l<=n||l==4&&n<4&&0){q.data[i]=px.data[i];q.data[i+1]=px.data[i+1];q.data[i+2]=px.data[i+2];q.data[i+3]=255}else if(n==0){q.data.set([4,25,15,255],i)}}y.putImageData(q,0,0);return c});
+ gl=shader(cv,FR);if(!gl)return;['A','B','C','D'].forEach((n,i)=>gl.tex(n,I[i]));gl.tex('F',fern,{near:true});size();new ResizeObserver(size).observe(v);await document.fonts.load('600 24px "Shippori Mincho"').catch(()=>{});requestAnimationFrame(frame)})()}
+</script></body></html>

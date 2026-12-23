@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Coin in, coin out</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+1+Code:wght@500;700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}html,body{height:100%;margin:0;background:#04130d;overflow:hidden;color:#dcfbdd;font:500 16px/1.3 "M PLUS 1 Code",ui-monospace,monospace}#s{position:absolute;inset:0;margin:auto;max-width:max(56vh,min(100vw,440px));overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#key{position:absolute;border:0;background:none;color:#0a2519;font:700 26px/1 "M PLUS 1 Code",ui-monospace,monospace;display:flex;align-items:center;justify-content:space-between;padding:0 7.5%;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .08s,opacity .2s;letter-spacing:-.03em}#key.in{transform:scale(.975) translateY(1px)}#key.off{color:#0a251999;pointer-events:none}#key:focus-visible{outline:3px solid #04130d;outline-offset:-10px;border-radius:18px}
+#fine{position:absolute;text-align:center;color:#03110b;font-weight:700;font-size:13px;margin:0;transition:opacity .4s;pointer-events:none}
+#sol{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(circle at 34% 28%,#fbffd8,#dbff45 38%,#92b81a 78%,#5d7a0c);box-shadow:inset 0 0 0 4px #7e9f1388,inset 0 0 0 5px #f4ffb0aa,0 6px 14px #0006;display:grid;place-items:center;color:#4a6208;font-weight:700;font-size:20px}
+#pre{position:absolute;right:14px;top:max(10px,env(safe-area-inset-top));font-size:13px;color:#8fc4a8}</style></head><body>
+<div id="s"><canvas id="c" aria-label="The last computer: a worn machine standing in dead grass, with a screen, a coin slot, one lit key and a tray"></canvas><button id="key"><span>Wake me</span><span>0.1 SOL</span></button><p id="fine">Payments and coins are final</p><div id="sol">0.1</div><div id="pre">Preview, pretend money</div></div>
+<script>/*KIT*/</script><script>
+{const T1='%%m1a%%',T2='%%m1b%%',FERN='%%fern%%';
+const cv=$('#c'),st=$('#s'),key=$('#key'),sol=$('#sol');
+// the machine, in its own units: 10 wide, z up from the ground
+const VZ=[-3.6,20.4],TUBE=[0,11.35,7.44,6.84,.95],KEY=[0,4.95,7.9,1.8],SLOT=[3.35,6.75];
+const FR=`uniform sampler2D A,B,S,P;uniform vec2 R;uniform float u,z0,t,amb,kg,tg,on,press,warp,led,tip,flash;uniform vec3 gt,gb;uniform vec4 coin;uniform float spin;
+float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
+float rr(vec2 p,vec2 b,float r){p=abs(p)-b+r;return length(max(p,0.))+min(max(p.x,p.y),0.)-r;}
+vec3 lin(vec3 c){return pow(c,vec3(2.2));}
+const vec3 Y=vec3(.72,1.,.055);
+void main(){vec2 f=gl_FragCoord.xy;vec2 w=vec2((f.x-R.x*.5)/u,f.y/u+z0);vec2 q=w;
+ float kd=rr(w-vec2(0.,4.95),vec2(3.94,.89),.42);if(kd<0.)q=vec2(0.,4.95)+(w-vec2(0.,4.95))*(1.+press*.022);
+ vec2 uv=vec2(q.x/10.+.5,1.-(q.y+3.6)/24.);vec3 a=lin(texture(A,uv).rgb),b=lin(texture(B,uv).rgb);float al=texture(B,uv).b;
+ // sky: a broken moon, a few stars
+ float sy=(w.y-6.)/15.;vec3 sky=mix(vec3(.012,.075,.05),vec3(.002,.014,.01),clamp(sy,0.,1.));vec2 m=w-vec2(-2.9,17.6);float md=length(m);float cr=m.x*.8+m.y*.35+.16*sin(m.y*5.)+.08*sin(m.y*13.+1.);
+ float disc=smoothstep(1.92,1.88,md)*smoothstep(.05,.09,abs(cr-.35));float sh=.55+.45*smoothstep(-2.,1.6,dot(m,vec2(-.6,.7)));float cra=0.;for(int i=0;i<5;i++){vec2 k=vec2(h(vec2(i,3))-.5,h(vec2(i,7))-.5)*2.6;float d=length(m-k),r=.15+.3*h(vec2(i,9));cra+=smoothstep(r,r*.7,d)*.16-smoothstep(r*1.25,r,d)*.05;}
+ sky+=disc*(sh-cra)*vec3(.42,.62,.44)*.8+exp(-max(md-1.9,0.)*1.1)*vec3(.03,.09,.05);
+ vec2 sg=floor(w*3.4);float s1=h(sg);if(s1>.93&&md>2.1){vec2 o=(fract(w*3.4)-.5)-(vec2(h(sg+1.),h(sg+2.))-.5)*.7;sky+=smoothstep(.07,.0,length(o))*(.3+.7*h(sg+3.))*(.7+.3*sin(t*2.+s1*90.))*vec3(.4,.6,.45);}
+ vec3 tint=vec3(.50,1.,.70);
+ vec3 c=a.r*tint*amb*1.75+(a.g*gt+a.b*gb)*vec3(.62,1.,.76)+b.r*Y*kg*.62+b.g*Y*tg*1.6;
+ if(kd<0.){float e=smoothstep(0.,-.25,kd);c=a.r*tint*amb*.7+(a.g*gt+a.b*gb)*.5+Y*kg*(.50+.34*e+.12*(w.y-4.95))*(1.-press*.3)+vec3(.10,.10,.0)*kg*e;}
+ // tray tip and lamp
+ float ld=length(w-vec2(-.15,6.75));c=mix(c,mix(vec3(.02,.06,.03),vec3(1.,.12,.02)*.0+Y*1.1,led),smoothstep(.12,.09,ld))+Y*led*.10*exp(-ld*3.);
+ // the glass
+ vec2 g=(w-vec2(0.,11.35))/vec2(3.72,3.42);float gd=rr(w-vec2(0.,11.35),vec2(3.72,3.42),.95);
+ vec2 bz=g*(1.+.035*g.yx*g.yx);bz.x+=warp*.12*sin(g.y*7.+t*34.)*(1.-abs(g.y));vec2 su=vec2(bz.x*.5+.5,.5-bz.y*.5);
+ vec3 bloom=(textureLod(S,clamp(su,0.02,.98),4.5).rgb*.6+textureLod(S,clamp(su,.05,.95),6.).rgb*.7);
+ if(gd<0.){vec3 px=lin(vec3(texture(S,su+vec2(.0009,0.)).r,texture(S,su).g,texture(S,su-vec2(.0009,0.)).b));float ln=.93+.07*sin(su.y*240.*6.2832);float vg=1.-.42*pow(max(abs(g.x),abs(g.y)),5.);
+  vec3 G=vec3(.0012,.0085,.0055)*(1.+on)*vg;c=G+px*ln*vg*1.12+lin(bloom)*.22*vg+flash*vec3(.8,1.,.85)*exp(-dot(g,g)*.5);
+  float rf=smoothstep(.0,1.,1.-length((g-vec2(-.55,1.05))*vec2(.9,1.25)));c+=rf*rf*vec3(.03,.06,.045)*(amb+.25);c+=smoothstep(-.10,-.02,gd)*vec3(.02,.05,.035)*(amb+on*.3);
+ }else c+=lin(bloom)*.05*exp(-gd*2.2);
+ vec3 col=mix(sky,c,al);float td=length(w-vec2(4.,19.95));col+=Y*tip*(smoothstep(.16,.10,td)+.5*exp(-td*2.4));
+ // the coin itself: a thick disc that can turn
+ if(coin.z>0.){vec2 d=(w-coin.xy)/coin.z;float cs=cos(spin),ac=max(abs(cs),.02),th=.11*sin(spin);bool in_=coin.w<.5?(abs(w.x)<4.&&w.y>1.12&&w.y<3.2):true;
+  if(in_){float bd=1e3;float face=length(vec2((d.x-th)/ac,d.y)),back=length(vec2((d.x+th)/ac,d.y));float px=1.5/(u*coin.z);
+   float side=max(abs(d.y)-1.,abs(d.x)-(sqrt(max(0.,1.-d.y*d.y))*ac+abs(th)));float body=min(min(face,back)-1.,side);float mk=smoothstep(px,-px,body);
+   vec3 rim=mix(vec3(.10,.22,.13),vec3(.62,.95,.6),.5+.5*sin(d.y*3.+1.2))*(.55+.45*step(.5,fract(asin(clamp(d.y,-1.,1.))*16.)));vec3 k=rim;
+   if(face<1.){vec2 q2=vec2((d.x-th)/ac*sign(cs),d.y);if(face>.90)k=mix(vec3(.70,1.,.72),vec3(.09,.25,.15),smoothstep(-.7,.8,dot(normalize(q2+1e-4),vec2(.6,-.7))))*1.05;else{vec2 pu=vec2(q2.x,-q2.y)*.56+.5;vec3 im=lin(texture(P,pu).rgb);k=cs>0.?im*1.05+vec3(.005,.02,.012):vec3(.05,.16,.1)+.25*smoothstep(.02,.0,abs(length(q2)-.55));k*=.55+.45*smoothstep(1.4,.2,length(q2-vec2(-.4,.5)));k*=smoothstep(.90,.86,face)*.5+.5;}
+    float gl=smoothstep(.16,0.,abs(q2.x+q2.y*.55-1.9*sin(spin*.5+t*.6)));k+=gl*vec3(.12,.17,.12);}
+   float shd=exp(-max(length(d-vec2(.06,-.12))-1.,0.)*5.);col=mix(col*(1.-.55*shd*step(.5,coin.w)),k,mk);if(coin.w<.5)col+=Y*.05*tg*mk;}
+ }
+ col=col*1.25;col=1.-exp(-col*1.35);col=pow(col,vec3(1./2.2));col=mix(col,col*col*(3.-2.*col),.45);col+=(h(f+t)-.5)*.018;O=vec4(col,1);}`;
+const sc=document.createElement('canvas');sc.width=1024;sc.height=942;const x=sc.getContext('2d'),tiny=document.createElement('canvas');tiny.width=2;tiny.height=2;const tx=tiny.getContext('2d',{willReadFrequently:true});
+const F='"M PLUS 1 Code",ui-monospace,monospace',MINT='#dcfbdd',LIME='#dbff45';
+let V={amb:1,kg:.9,tg:0,on:.25,press:0,warp:0,led:0,tip:0,flash:0},G={},u,z0,R,coin=[0,0,0,0],spin=0,shake=0,mode='sleep',m0=0,now=0,fern,gl;
+const go=(m)=>{mode=m;m0=now},to=(o,s=.4)=>{for(const k in o)G[k]={a:V[k],b:o[k],t:now,s}};
+function text(L,size,y,col=MINT,n=1e9){x.font=`700 ${size}px ${F}`;x.textBaseline='alphabetic';x.fillStyle=col;let i=0;for(const l of L){const s=l.slice(0,Math.max(0,n-i));i+=l.length;x.fillText(s,84,y);y+=size*1.2}return i}
+function eyes(e,lx,ly,w=92,h=230,X=512,Yy=430){for(const s of[-1,1]){const H=Math.max(14,h*e);x.fillStyle=MINT;x.beginPath();x.roundRect(X+s*165-w/2+lx,Yy-H/2+ly,w,H,Math.min(44,H/2));x.fill()}}
+const D={sleep(t){const L=['Pay me.','I’ll make you','a memecoin.'];x.globalAlpha=.94;text(L,122,310);x.globalAlpha=1;if(t%1.1<.6){x.fillStyle=LIME;x.fillRect(84,664,66,104)}},
+ off(){},
+ boot(t){const a=t<.12?0:t<.3?(t-.12)/.18:1,b=ease((t-.3)/.22);x.fillStyle='#f4fff2';const w=12+1000*ease(a),h=6+930*b;x.globalAlpha=1-ease((t-.62)/.3);x.beginPath();x.roundRect(512-w/2,471-h/2,w,h,h>40?60:3);x.fill();x.globalAlpha=1;if(t>.7)eyes(.04,0,0)},
+ eyes(t){const bl=k=>Math.abs((t-k)/.09)<1?Math.abs((t-k)/.09):1,o=ease(t/.5)*bl(.95)*bl(1.12)*bl(2.6),lx=t<.8?0:t<1.4?-110*ease((t-.8)*6):t<2?-110+220*ease((t-1.4)*6):110-110*ease((t-2)*6);eyes(Math.max(.05,o),lx,ease((t-2)*6)*26);if(t>2.2){x.textAlign='center';x.font=`700 78px ${F}`;x.fillStyle=MINT;x.fillText('A human!'.slice(0,Math.floor((t-2.2)*22)),512,800);x.textAlign='left'}},
+ news(t){text(['Offices are','filling up','with plants.'],96,250,MINT,Math.floor(t*34));if(t>1.9)text(['One could end','up the boss.'],96,670,LIME,Math.floor((t-1.9)*34))},
+ draw(t){const p=clamp(t/6.2),r=Math.floor(p*240)/240,Yy=r*1024-41;x.imageSmoothingEnabled=false;x.drawImage(fern,0,0,240,240*r,0,-41,1024,1024*r);if(p<1){for(let i=0;i<9;i++){x.globalAlpha=(1-i/9)*.55;x.fillStyle=LIME;x.fillRect(0,Yy-i*7,1024,7)}x.globalAlpha=1;x.fillStyle='#fdffe8';x.fillRect(0,Yy,1024,9);x.fillStyle='#dcfbdd22';for(let i=0;i<26;i++)x.fillRect(Math.random()*1024,Yy+Math.random()*(942-Yy),Math.random()*90,4)}},
+ hold(){x.imageSmoothingEnabled=false;x.drawImage(fern,0,-41,1024,1024)},
+ send(t){const k=1-ease(t/.35),h=Math.max(6,942*k),w=t<.35?1024:1024*(1-ease((t-.35)/.2));if(t>.6)return;x.imageSmoothingEnabled=false;x.save();x.beginPath();x.rect(512-w/2,471-h/2,w,h);x.clip();x.drawImage(fern,0,-41,1024,1024);x.globalAlpha=1-k;x.fillStyle='#f4fff2';x.fillRect(0,0,1024,942);x.restore()},
+ live(t){x.textAlign='center';x.font=`700 150px ${F}`;x.fillStyle=LIME;x.fillText('$FERN',512,205);x.font=`700 62px ${F}`;x.fillStyle=MINT;x.fillText('is live on Pump.fun',512,300);x.textAlign='left'}};
+function size(){const r=st.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,3),W=r.width,H=r.height;cv.width=W*d;cv.height=H*d;const uc=Math.min(W/10,H/17.3),h=H/uc;z0=Math.max(VZ[0],(h<21?8.05:8.4)-h/2);u=uc*d;R=[cv.width,cv.height];const X=v=>W/2+v*uc,Z=v=>H-(v-z0)*uc;key.style.cssText=`left:${X(-3.95)}px;top:${Z(5.85)}px;width:${7.9*uc}px;height:${1.8*uc}px;font-size:${.68*uc}px`;$('#fine').style.cssText=`left:${X(-4)}px;width:${8*uc}px;top:${Z(3.86)}px;line-height:${.62*uc}px;font-size:${Math.max(12.5,.335*uc)}px;opacity:${mode=='sleep'?1:0}`;size.X=X;size.Z=Z;size.uc=uc}
+let last=performance.now();function frame(n){requestAnimationFrame(frame);const dt=Math.min(.4,(n-last)/1000);last=n;now+=dt;for(const k in G){const q=G[k],p=ease((now-q.t)/q.s);V[k]=q.a+(q.b-q.a)*p;if(p>=1)delete G[k]}
+ x.globalAlpha=1;x.fillStyle='#000';x.fillRect(0,0,1024,942);D[mode](now-m0);tx.imageSmoothingQuality='medium';tx.drawImage(sc,0,0,2,2);const d=tx.getImageData(0,0,2,2).data,av=i=>[0,1,2].map(k=>Math.pow((d[i+k]+d[i+4+k])/510,1.35));const mul=mode=="boot"?1.7:mode=="draw"?4.2:2.4;const f=mode=='draw'?.92+.16*Math.random():1;
+ gl.tex('S',sc,{mip:true});shake*=Math.pow(.02,dt);const j=calm?0:shake+(mode=='draw'?.012:0),br=mode=='sleep'?.8+.2*Math.sin(now*1.9):1;gl.set({R,u,z0:z0+(Math.random()-.5)*j,t:now%1000,...V,kg:V.kg*br,led:mode=='draw'||mode=='news'?(now*7%1<.5?1:.15):V.led,gt:av(0).map(v=>v*mul*f),gb:av(8).map(v=>v*mul*f),coin,spin});gl.draw();if(mode=='sleep'&&now>.6)key.classList.remove('off')}
+async function arc(){const[X,Z]=[size.X,size.Z],a=[X(0),Z(4.95)],b=[X(SLOT[0]),Z(SLOT[1])];ting(0,.05);await sol.animate([{transform:`translate(${a[0]}px,${a[1]}px) scale(.3)`,opacity:0},{transform:`translate(${(a[0]+b[0])/2-20}px,${b[1]-size.uc*3.2}px) scale(1.15) rotate(-20deg)`,opacity:1,offset:.45,easing:'ease-in'},{transform:`translate(${b[0]}px,${b[1]-size.uc*.5}px) scale(.62) rotate(8deg)`,opacity:1,offset:.78},{transform:`translate(${b[0]}px,${b[1]}px) scale(.6,.07)`,opacity:1,offset:.93},{transform:`translate(${b[0]}px,${b[1]}px) scale(.3,.02)`,opacity:0}],{duration:820,easing:'ease-out'}).finished;hiss(5200,6,.12,.3);tone(1900,900,.12,.12,'triangle');thunk(.35,.16);tone(700,420,.16,.08,'triangle',.24)}
+const move=(f,s)=>new Promise(r=>{const a=now,k=()=>{const p=clamp((now-a)/s);f(p);p<1?requestAnimationFrame(k):r()};k()});
+let busy=false;key.onclick=async()=>{if(busy)return;wakeAudio();if(mode=='live'){thunk(.4);key.classList.add('off');coin=[0,0,0,0];to({amb:1,kg:.9,tg:0,on:.25,tip:0,led:0},.5);key.innerHTML='<span>Wake me</span><span>0.1 SOL</span>';go('sleep');size();return}
+ busy=true;key.classList.add('in');to({press:1},.07);thunk(.8);shake=.05;$('#fine').style.opacity=0;await wait(.16);await arc();key.classList.add('off');key.textContent='';to({kg:0,amb:.10,on:0},.12);go('off');thunk(.9);await wait(.75);
+ go('boot');to({warp:1},.05);tone(54,40,1.2,.55,'sawtooth');tone(118,96,1,.3,'square');hiss(1800,.6,.5,.25,.1,'lowpass',200);tone(9000,14500,.5,.012,'sine',.3);shake=.22;await wait(.35);to({warp:0,amb:.34,on:1,tip:1},1);motor(true,.05);await wait(.75);
+ go('eyes');for(const k of[.8,1.4,2])tone(420,640,.07,.05,'square',k);for(let i=0;i<4;i++)tone([523,659,784,1047][i],[523,659,784,1047][i],.09,.05,'square',2.2+i*.08);await wait(3.3);
+ go('news');for(let i=0;i<17;i++)hiss(3000+Math.random()*1500,8,.025,.16,i*.07);for(let i=0;i<12;i++)hiss(3600+Math.random()*1500,8,.025,.16,1.9+i*.07);await wait(3.9);
+ go('draw');motor(true,.11);const dr=m0;let row=-1;await new Promise(r=>{const k=()=>{const p=(now-dr)/6.2,q=Math.floor(p*48);if(q!=row&&p<1){row=q;hiss(1500+q*50,12,.05,.3);tone(180+q*9,180+q*9,.05,.05,'square')}p<1?requestAnimationFrame(k):r()};k()});motor(true,.03);tone(880,880,.12,.08,'square');tone(1320,1320,.2,.08,'square',.12);to({flash:.5},.05);await wait(.08);to({flash:0},.5);go('hold');await wait(1.5);
+ go('send');thunk(.5);hiss(2400,1,.4,.2,0,'bandpass',200);await wait(.5);motor(false);to({tg:1},.08);hiss(700,3,.3,.3,.02);
+ const bz=1.12+.93;spin=.2;coin=[0,4.4,.93,0];let v=0,zc=4.4,hit=0;await new Promise(r=>{let a=now;const k=()=>{const d=now-a;a=now;v-=32*d;zc+=v*d;if(zc<bz){zc=bz;v=-v*.38;hit++;ting(0,.16/hit);thunk(.5/hit);shake=.07/hit;if(hit>3)return r(coin=[0,bz,.93,0])}spin+=v*d*.25;coin=[.0,zc,.93,0];requestAnimationFrame(k)};k()});await wait(.45);
+ const s0=spin;await move(p=>{const e=ease(p);coin=[0,bz+(9.75-bz)*e+Math.sin(p*3.14)*1.2,.93+(2.45-.93)*e,p>.12?1:0];spin=s0*(1-e)+e*Math.PI*4},1.15);spin=0;ting(0,.14);go('live');to({kg:1,press:0,led:1,tg:.25},.3);key.classList.remove('in','off');key.innerHTML='<span>Share it</span><span>↗</span>';busy=false;
+ const a=now;(function idle(){if(mode!='live')return;spin=Math.sin((now-a)*.9)*.5;coin[1]=9.75+Math.sin((now-a)*1.4)*.12;requestAnimationFrame(idle)})()};
+// for looking at a still: #making or #live
+(async()=>{const[a,b,f]=await Promise.all([load(T1),load(T2),load(FERN)]);await document.fonts.load('700 40px "M PLUS 1 Code"').catch(()=>{});fern=f;gl=shader(cv,FR);if(!gl){st.append('This phone can’t show it.');return}gl.tex('A',a);gl.tex('B',b);gl.tex('P',f,{near:true});size();addEventListener('resize',size);requestAnimationFrame(frame)})()}
+</script></body></html>
