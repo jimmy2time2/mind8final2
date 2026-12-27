@@ -8,9 +8,9 @@ const mid=(g,t,y,z,c,e)=>{while(z>1&&wide(t,z)>g.w-6)z--;text(g,t,Math.round((g.
 function wrap(t,max){const L=[''];for(const w of up(t).split(/\s+/)){const n=(L.at(-1)+' '+w).trim();if(wide(n,1)>max&&L.at(-1))L.push(w);else L[L.length-1]=n}return L}
 // three reels spin, then each person's part lands
 function reveal(ps,who,name){const W=108,H=140,out=[],land=[14,24,34],r=P.rng(ps[0].seed+ps[2].seed*3),col=['#8f6bff','#ff9ed2','#ffc03a'],HT=[40,24,20],TOP=[0,40,64];
- for(let t=0;t<78;t++){const g=new G(W,H),done=t>=40;g.r(0,0,W,H,done?'#ffe9a8':'#d9ceff');if(done)for(let y=0;y<112;y++)for(let x=0;x<W;x++)if(Math.floor(Math.atan2(y-66,x-54)/Math.PI*9+t*.06)&1)g.p(x,y,'#ffdc7a');g.r(0,112,W,28,INK);
+ for(let t=0;t<78;t++){const g=new G(W,H),done=t>=40;g.r(0,0,W,H,done?INK:'#d9ceff');g.r(0,112,W,28,INK);
   if(!done){land.forEach((L,k)=>g.r(19,20+TOP[k],70,HT[k],t>=L?WH:col[k]));const now=[0,1,2].map(k=>t>=land[k]?ps[k]:{kind:P.pick(r,P.kinds[k]),seed:1+Math.floor(r()*40)});g.put(P.whole(now,0,land.map(L=>t==L?-3:0)),22,17);for(const y of[60,84])g.r(19,y,70,1,INK);mid(g,'THREE PEOPLE. ONE BODY.',7,1,INK)}
-  else{const d=t-40,j=d<4?[-6,3,-2,1][d]:0;g.r(34,108,40,3,'#d9b45a');g.put(P.whole(ps,d),22,22+j)}
+  else{const d=t-40,j=d<4?[-6,3,-2,1][d]:0;g.put(P.square(ps,d),16,22+j);mid(g,'THREE PEOPLE MADE THIS',8,1,WH)}
   const L=[0,1,2].filter(k=>t>=land[k]);if(!done&&L.length){const k=L.at(-1);mid(g,up(P.WHAT[k]+' by '+who[k]),122,1,WH)}if(done){mid(g,up(name),116,2,'#ffd84a');mid(g,'WHAT WOULD YOU ADD?',130,1,WH)}out.push(g)}
  return{frames:out,W,H,hold:120}}
 const bg='#ffffff';
@@ -20,7 +20,7 @@ function fight(word,lines,win,ps,name,lose){const W=108,H=158,out=[],L=lines.sli
  const base=(o,b)=>{const g=new G(W,H);g.r(0,0,W,H,bg);const[a,c]=row(o,b,T);g.put(a,6,16+(o.talk?-(T>>1&1):0));g.put(c,W-32,16+(b.talk?-(T>>1&1):0));mid(g,up('SOMEBODY SAID '+word).slice(0,30),5,1,INK);T++;return g};
  L.forEach((l,i)=>{const q=wrap(l.t,82),h=q.length*8+7,full=i==L.length-1?14:11;for(let f=0;f<full;f++){const me=l.w,g=base({mood:i>1?'mad':'',talk:me==0&&f<8&&f%4<2},{mood:i>1?'mad':'',talk:me==1&&f<8&&f%4<2});
   const pr=L[i-1];if(pr){const p=wrap(pr.t,82),y=136-h-(p.length*8+7);box(g,pr.w,y,p)}box(g,me,142-h+(f==0?4:0),q);out.push(g)}});
- for(let f=0;f<44;f++){const g=new G(W,H);g.r(0,0,W,H,win?'#c9dcff':'#ffd3c2');for(let y=0;y<134;y++)for(let x=0;x<W;x++)if(Math.floor(Math.atan2(y-70,x-54)/Math.PI*9+f*.06)&1)g.p(x,y,win?'#b4cdff':'#ffc3ad');g.put(P.whole(ps,f),22,26+(f<4?[-6,3,-2,1][f]:0));mid(g,win?'BLUE WON.':'ORANGE WON.',5,2,INK);g.r(0,132,W,26,INK);mid(g,up(name),136,2,'#ffd84a');mid(g,"WHO'S RIGHT?",149,1,WH);const s=P.bot(P.BOTS[1-win],{mood:'sad',drip:f});g.put(s,win?-4:W-22,106);out.push(g)}
+ for(let f=0;f<44;f++){const g=new G(W,H);g.r(0,0,W,H,win?'#c9dcff':'#ffd3c2');g.put(P.square(ps,f),16,30+(f<4?[-6,3,-2,1][f]:0));mid(g,win?'BLUE WON.':'ORANGE WON.',5,2,INK);g.r(0,132,W,26,INK);mid(g,up(name),136,2,'#ffd84a');mid(g,"WHO'S RIGHT?",149,1,WH);const s=P.bot(P.BOTS[1-win],{mood:'sad',drip:f});g.put(s,win?-4:W-22,106);out.push(g)}
  return{frames:out,W,H,hold:140};
  function box(g,w,y,q){const m=Math.max(...q.map(s=>wide(s,1)))+10,h=q.length*8+4,x=w?W-m-4:4;g.r(x+1,y,m-2,h,w?'#a9c4ff':'#ffb79f');g.r(x,y+1,m,h-2,w?'#a9c4ff':'#ffb79f');q.forEach((s,i)=>text(g,s,x+5,y+4+i*8,1,INK))}}
 async function gif(r,z=4){const w=r.W*z,h=r.H*z,ids=new Map(),pal=[],out=[],s16=(b,v)=>b.push(v&255,v>>8);const near=c=>{if(ids.has(c))return ids.get(c);const n=parseInt(c.slice(1),16),v=[n>>16,n>>8&255,n&255];let i;if(pal.length<255){i=pal.length;pal.push(v)}else{let b=1e9;pal.forEach((q,k)=>{const d=(q[0]-v[0])**2+(q[1]-v[1])**2+(q[2]-v[2])**2;if(d<b){b=d;i=k}})}ids.set(c,i);return i};
