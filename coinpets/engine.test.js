@@ -1,0 +1,13 @@
+const t=require('node:test'),a=require('node:assert'),{read,bite,fromPair}=require('./engine.js');
+const M=(o={})=>{const k=o.k||1;return{vol:{h1:1000*k,h6:6000*k,h24:24000*k},buys:{h1:20,h6:120,h24:480},sells:{h1:18,h6:110,h24:440},change:{h1:0,h6:0,h24:0},liq:50000*k,cap:400000*k,...o}};
+t('a normal day is calm and well fed',()=>{const r=read(M());a.equal(r.mood,'calm');a.ok(r.stats.food>80&&r.stats.clean>50)});
+t('size does not change food: only its own normal day matters',()=>{a.ok(Math.abs(read(M()).stats.food-read(M({k:100})).stats.food)<1)});
+t('buyers disappearing makes it hungry',()=>{const r=read(M({vol:{h1:20,h6:900,h24:24000}}));a.equal(r.mood,'hungry')});
+t('heavy selling makes it dirty',()=>a.equal(read(M({buys:{h1:8,h6:50,h24:480},sells:{h1:32,h6:150,h24:440},vol:{h1:3000,h6:12000,h24:24000}})).mood,'dirty'));
+t('a crash makes it sick',()=>a.equal(read(M({change:{h1:-45,h6:-50,h24:-60}})).mood,'sick'));
+t('a rally makes it happy, a rush makes it hyper',()=>{a.equal(read(M({change:{h1:9,h6:20,h24:30}})).mood,'happy');a.equal(read(M({change:{h1:9,h6:20,h24:30},buys:{h1:90,h6:200,h24:480}})).mood,'hyper')});
+t('no trades or an empty pool is a ghost',()=>{const z={h1:0,h6:0,h24:0};a.equal(read(M({buys:z,sells:z,vol:z})).mood,'ghost');a.equal(read(M({liq:100})).mood,'ghost');a.equal(read({}).mood,'ghost')});
+t('care cannot hide a bad market',()=>{const m=M({vol:{h1:20,h6:900,h24:24000}});a.equal(read(m,1000).mood,'hungry');a.ok(read(M({change:{h1:-45}}),1000).mood==='sick')});
+t('trade size is relative to the pool',()=>{a.equal(bite(500,5000),2);a.equal(bite(500,5e6),0)});
+t('stats are always 0 to 100, whatever comes in',()=>{for(const m of[{},{vol:null,liq:'x'},M({cap:0}),M({change:{h1:1e9}}),fromPair({})])for(const v of Object.values(read(m).stats))a.ok(v>=0&&v<=100)});
+t('a new coin without a pool is alive, and a newborn is not a ghost',()=>{const m=M({cap:9000,age:3});delete m.liq;a.notEqual(read(m).mood,'ghost');const z={h1:0,h6:0,h24:0};a.equal(read({buys:z,sells:z,vol:z,cap:4000,liq:1500,age:0}).mood,'calm')});
