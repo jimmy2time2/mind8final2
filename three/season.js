@@ -42,7 +42,7 @@ P.scene = (n, t = 3) => { const g = new P.Grid(S, S); scenes[n].draw(g, t); retu
 const TOP = 20, STEP = 40, FREE = [2, 6, 10, 14, 18], SCENE = { 1: 0, 10: 1, 19: 2 }, memo = {};
 const shuffled = (L, r) => { const a = [...L]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 P.season = {
- TOP, STEP, PRICE: 1e8, LAST: 3, POINTS: { part: [10, 3], trio: [15, 2] }, MONTH: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+ TOP, STEP, PRICE: 1e8, LAST: 3, COST: [.003, .006], POINTS: { part: [10, 3], trio: [15, 2] }, MONTH: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
  of: day => day.slice(0, 7), name: id => T[+id.slice(5) - 1][0], month: id => P.season.MONTH[+id.slice(5) - 1],
  left: day => new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7), 0)).getUTCDate() - +day.slice(8, 10) + 1,
  level: pts => Math.min(TOP, 1 + Math.floor(pts / STEP)),

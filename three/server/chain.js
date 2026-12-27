@@ -72,8 +72,9 @@ module.exports = ({ rpc, kv, setKv, say, treasury, price }) => {
  const many = async K => { const out = []; for (let i = 0; i < K.length; i += 10) out.push(...await conn.getMultipleAccountsInfo(K.slice(i, i + 10))); return out; };
  return {
   open, key, fresh, get net() { return net; }, get table() { return !!table; }, setup: () => table ? null : setup(),
-  // the whole price is `price`. What Solana itself charges comes out of it, and the rest is ours
-  async launchTx(c, makers, payer) { if (await conn.getBalance(key(payer)) < price + 2e6) throw oops('poor'); const T = tableFor(makers, payer), rent = await cost(await pack(payer, 700000, await launchIxs(c, makers, payer, 1), T), payer) - 1, ours = price - rent; if (ours < 0) throw oops('failed', 'Solana costs more than the price: ' + rent); return { tx: b64(await pack(payer, 700000, await launchIxs(c, makers, payer, ours), T)), ours, rent }; },
+  // with a pass our part is nothing, and only Solana's own cost is left.
+  // Otherwise the whole price is `price`. What Solana itself charges comes out of it, and the rest is ours
+  async launchTx(c, makers, payer, free) { if (free) { const T = tableFor(makers, payer), tx = await pack(payer, 700000, await launchIxs(c, makers, payer, 0), T), rent = await cost(tx, payer); return { tx: b64(tx), ours: 0, rent }; } if (await conn.getBalance(key(payer)) < price + 2e6) throw oops('poor'); const T = tableFor(makers, payer), rent = await cost(await pack(payer, 700000, await launchIxs(c, makers, payer, 1), T), payer) - 1, ours = price - rent; if (ours < 0) throw oops('failed', 'Solana costs more than the price: ' + rent); return { tx: b64(await pack(payer, 700000, await launchIxs(c, makers, payer, ours), T)), ours, rent }; },
   // the coin's own signature goes on last, here. Until then nothing can be sent, so nobody can pay twice
   async launch(c, makers, payer, ours, raw) { const tx = check(raw, payer, await launchIxs(c, makers, payer, ours), tableFor(makers, payer)); tx.sign([kp(c.secret)]); return push(tx); },
   exists: async mint => !!(await conn.getAccountInfo(bondingCurvePda(key(mint)))),

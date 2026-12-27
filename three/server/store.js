@@ -14,7 +14,8 @@ module.exports = dir => {
  CREATE TABLE IF NOT EXISTS owns(wallet TEXT NOT NULL,item TEXT NOT NULL,season TEXT NOT NULL,at INTEGER NOT NULL,used TEXT NOT NULL DEFAULT '',PRIMARY KEY(wallet,item));
  CREATE TABLE IF NOT EXISTS gifts(id INTEGER PRIMARY KEY AUTOINCREMENT,make TEXT NOT NULL,wallet TEXT NOT NULL,gift TEXT NOT NULL,at INTEGER NOT NULL);CREATE INDEX IF NOT EXISTS given ON gifts(make);
  CREATE TABLE IF NOT EXISTS pays(sig TEXT PRIMARY KEY,wallet TEXT NOT NULL,what TEXT NOT NULL,at INTEGER NOT NULL)`);
- if (!db.prepare('PRAGMA table_info(makes)').all().some(c => c.name == 'bg')) db.exec("ALTER TABLE makes ADD COLUMN bg TEXT NOT NULL DEFAULT ''");
+ // bg: the background. tried: when its launch was last sent. launch: the creature this pass launched
+ for (const [t, c, d] of [['makes', 'bg', "TEXT NOT NULL DEFAULT ''"], ['makes', 'tried', 'INTEGER NOT NULL DEFAULT 0'], ['passes', 'launch', "TEXT NOT NULL DEFAULT ''"]]) if (!db.prepare(`PRAGMA table_info(${t})`).all().some(x => x.name == c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${d}`);
  const memo = new Map, q = s => { let p = memo.get(s); if (!p) memo.set(s, p = db.prepare(s)); return p; };
  return { run: (s, ...a) => q(s).run(...a), get: (s, ...a) => q(s).get(...a), all: (s, ...a) => q(s).all(...a), close: () => db.close(),
   kv: k => q('SELECT v FROM kv WHERE k=?').get(k)?.v, setKv: (k, v) => q('INSERT INTO kv VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run(k, String(v)),
