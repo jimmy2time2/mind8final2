@@ -136,8 +136,9 @@ const far=(a,b)=>[1,3,5].reduce((s,i)=>s+Math.abs(parseInt(a.slice(i,i+2),16)-pa
 function backdrop(ps){const r=rng(ps[0].seed*7+ps[1].seed*13+ps[2].seed*29+ps[0].kind.length*101+ps[1].kind.length*977),n={};[0,1].forEach(k=>raw(k,ps[k],7).g.forEach(c=>{if(c&&c!=INK)n[c]=(n[c]||0)+1}));const top=Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
  // never a background that hides the creature
  const ok=BGC.filter(c=>top.every(x=>far(c,x)>150));return{c:pick(r,ok.length?ok:BGC),s:pick(r,BGS)}}
-function square(ps,t=0){const g=new Grid(SQ,SQ),{c,s}=backdrop(ps),d=mix(c,c=='#2b2450'?'#ffffff':'#3a1060',.13),m=SQ/2;
+function square(ps,t=0){const g=new Grid(SQ,SQ),own=ps[0].bg&&Parts.scenes?.[ps[0].bg],{c,s}=own?{c:own.c,s:'plain'}:backdrop(ps),d=mix(c,c=='#2b2450'?'#ffffff':'#3a1060',.13),m=SQ/2;
  for(let y=0;y<SQ;y++)for(let x=0;x<SQ;x++){const X=x-m+.5,Y=y-m+.5,q=s=='rays'?Math.floor(Math.atan2(Y,X)/Math.PI*8+.01)&1:s=='check'?(x>>3)+(y>>3)&1:s=='dots'?(x%10-5)**2+((y+(Math.floor(x/10)%2)*5)%10-5)**2<7:s=='stripes'?((x+y)>>3)&1:s=='split'?x>=m:s=='rings'?Math.floor(Math.hypot(X,Y)/7)&1:s=='stars'?(x*7+y*13)%97<2&&(x+y)%3==0||((x%19==9&&Math.abs(y%19-9)<3)||(y%19==9&&Math.abs(x%19-9)<3)):s=='sunset'?y>m&&(y>>2)&1||Math.hypot(X,Y+4)<27&&y<=m:s=='grid'?x%9==4||y%9==4:s=='confetti'?((x>>2)*31+(y>>2)*17)%23<4:s=='bricks'?y%9==0||(x+(Math.floor(y/9)%2)*8)%16==0:0;g.p(x,y,q?d:c)}
+ if(own)own.draw(g,t);
  const f=new Grid(SQ,SQ),b=[0,1,1,0][(t>>2)%4],cut=(k,from,to,y)=>{const R=raw(k,ps[k],t);for(let j=from;j<to;j++)for(let i=0;i<60;i++){const v=R.g[j*60+i];if(v)f.p(i+8,y+j-from,v)}};cut(2,3,20,58);cut(1,0,21,38+b);cut(0,0,40,b-1);g.put(finish(f),0,0);return g}
 function paint(cv,g){if(cv.width!=g.w||cv.height!=g.h){cv.width=g.w;cv.height=g.h}const c=cv.getContext('2d'),I=c.createImageData(g.w,g.h);g.g.forEach((v,i)=>{if(v){const n=parseInt(v.slice(1),16);I.data.set([n>>16,n>>8&255,n&255,255],i*4)}});c.putImageData(I,0,0)}
 // two robots

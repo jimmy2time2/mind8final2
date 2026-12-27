@@ -9,6 +9,12 @@ module.exports = dir => {
  CREATE UNIQUE INDEX IF NOT EXISTS once ON parts(make,wallet) WHERE wallet<>'';CREATE INDEX IF NOT EXISTS mine ON parts(wallet);CREATE INDEX IF NOT EXISTS bystate ON makes(state,at);
  CREATE TABLE IF NOT EXISTS news(id INTEGER PRIMARY KEY AUTOINCREMENT,day TEXT NOT NULL,k INTEGER NOT NULL,kind TEXT NOT NULL UNIQUE,data TEXT NOT NULL,src TEXT NOT NULL DEFAULT '',url TEXT NOT NULL DEFAULT '');
  CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY,v TEXT NOT NULL)`);
+ db.exec(`CREATE TABLE IF NOT EXISTS points(wallet TEXT NOT NULL,season TEXT NOT NULL,why TEXT NOT NULL,ref TEXT NOT NULL,pts INTEGER NOT NULL,at INTEGER NOT NULL,PRIMARY KEY(wallet,season,why,ref));
+ CREATE TABLE IF NOT EXISTS passes(wallet TEXT NOT NULL,season TEXT NOT NULL,at INTEGER NOT NULL,PRIMARY KEY(wallet,season));
+ CREATE TABLE IF NOT EXISTS owns(wallet TEXT NOT NULL,item TEXT NOT NULL,season TEXT NOT NULL,at INTEGER NOT NULL,used TEXT NOT NULL DEFAULT '',PRIMARY KEY(wallet,item));
+ CREATE TABLE IF NOT EXISTS gifts(id INTEGER PRIMARY KEY AUTOINCREMENT,make TEXT NOT NULL,wallet TEXT NOT NULL,gift TEXT NOT NULL,at INTEGER NOT NULL);CREATE INDEX IF NOT EXISTS given ON gifts(make);
+ CREATE TABLE IF NOT EXISTS pays(sig TEXT PRIMARY KEY,wallet TEXT NOT NULL,what TEXT NOT NULL,at INTEGER NOT NULL)`);
+ if (!db.prepare('PRAGMA table_info(makes)').all().some(c => c.name == 'bg')) db.exec("ALTER TABLE makes ADD COLUMN bg TEXT NOT NULL DEFAULT ''");
  const memo = new Map, q = s => { let p = memo.get(s); if (!p) memo.set(s, p = db.prepare(s)); return p; };
  return { run: (s, ...a) => q(s).run(...a), get: (s, ...a) => q(s).get(...a), all: (s, ...a) => q(s).all(...a), close: () => db.close(),
   kv: k => q('SELECT v FROM kv WHERE k=?').get(k)?.v, setKv: (k, v) => q('INSERT INTO kv VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run(k, String(v)),

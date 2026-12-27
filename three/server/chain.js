@@ -10,6 +10,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms)), oops = (code, why) => Ob
 const key = s => { try { const k = new PublicKey(s); return typeof s == 'string' && k.toBase58() == s ? k : null; } catch { return null; } };
 const kp = s => Keypair.fromSecretKey(Buffer.from(s, 'base64')), b64 = tx => Buffer.from(tx.serialize()).toString('base64');
 const ata = (owner, mint) => PublicKey.findProgramAddressSync([owner.toBuffer(), TOKEN22.toBuffer(), mint.toBuffer()], ATA)[0];
+// a signature, the way Solana writes it
+const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz', b58 = u => { let n = BigInt('0x' + Buffer.from(u).toString('hex')), s = ''; while (n) { s = B58[Number(n % 58n)] + s; n /= 58n; } for (const b of u) { if (b) break; s = '1' + s; } return s; };
 const FREE = { mainnet: 'https://solana-rpc.publicnode.com,https://api.mainnet-beta.solana.com', devnet: 'https://api.devnet.solana.com' };
 const SUPPLY = 1e15;// a billion coins with six decimals
 
@@ -60,7 +62,7 @@ module.exports = ({ rpc, kv, setKv, say, treasury, price }) => {
  }
  const why = (s, d) => oops(/insufficient|"?Custom"?:\s?1\b|0x1\b|debit an account|rent/i.test(s) ? 'poor' : /blockhash/i.test(s) ? 'late' : /signature verif/i.test(s) ? 'changed' : /TooMuchSol|0x1772|6002|slippage/i.test(s) ? 'moved' : d || 'failed', s.slice(0, 400));
  async function push(tx) {
-  const raw = tx.serialize(); let sig; try { sig = await conn.sendRawTransaction(raw, { maxRetries: 0, preflightCommitment: 'confirmed' }); } catch (e) { throw why(String(e.message) + (e.logs || e.transactionLogs || []).join(' ')); }
+  const raw = tx.serialize(); let sig; try { sig = await conn.sendRawTransaction(raw, { maxRetries: 0, preflightCommitment: 'confirmed' }); } catch (e) { const s = String(e.message) + (e.logs || e.transactionLogs || []).join(' '); if (/Transaction simulation failed|[Bb]lockhash|signature verif/.test(s)) throw why(s); /* no clear answer: it may well have been sent, so look for it */ sig = b58(tx.signatures[0]); }
   for (let i = 0; i < 50; i++) { await wait(1200); const s = (await conn.getSignatureStatuses([sig]).catch(() => null))?.value?.[0]; if (s?.err) throw oops('failed', JSON.stringify(s.err)); if (s && s.confirmationStatus != 'processed') return sig; if (i % 2) conn.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }).catch(() => { }); } throw oops('slow');
  }
  // tried on Solana without sending it: what would really leave this wallet?
@@ -81,6 +83,12 @@ module.exports = ({ rpc, kv, setKv, say, treasury, price }) => {
   async buyIxs(mint, wallet, q) { const m = key(mint), me = key(wallet), [A, B] = await conn.getMultipleAccountsInfo([bondingCurvePda(m), ata(me, m)]); return PUMP_SDK.buyV2Instructions({ global, bondingCurveAccountInfo: A, bondingCurve: PUMP_SDK.decodeBondingCurve(A), associatedUserAccountInfo: B, mint: m, user: me, amount: new BN(q.amount), quoteAmount: new BN(q.lamports), slippage: 3, tokenProgram: TOKEN22 }); },
   // `ixs` are kept between asking and sending, because the price moves and what was agreed must not
   async buyTx(wallet, ixs) { const tx = await pack(wallet, 300000, ixs), c = await cost(tx, wallet); return { tx: b64(tx), cost: c }; },
+  // a payment from one wallet straight to others. The first of them, us, also pays the network's cost, so the price is the whole price
+  FEE: 11000, giveIxs: (from, list) => list.map(([to, lamports], i) => SystemProgram.transfer({ fromPubkey: key(from), toPubkey: key(to), lamports: lamports - (i ? 0 : 11000) })),
+  async giveTx(wallet, ixs) { const tx = await pack(wallet, 60000, ixs), c = await cost(tx, wallet); return { tx: b64(tx), cost: c }; },
+  // `before` hears the signature before anything is sent, so a payment is never lost
+  async give(wallet, ixs, raw, before) { const tx = check(raw, wallet, ixs); before(b58(tx.signatures[0])); return push(tx); },
+  async status(sig) { const s = (await conn.getSignatureStatuses([sig], { searchTransactionHistory: true })).value[0]; return !s ? '' : s.err ? 'failed' : s.confirmationStatus == 'processed' ? '' : 'paid'; },
   buy: async (wallet, ixs, raw) => push(check(raw, wallet, ixs)),
   curves: async M => (await many(M.map(m => bondingCurvePda(key(m))))).map((a, j) => { try { const b = a && PUMP_SDK.decodeBondingCurve(a), p = b && Number(b.virtualQuoteReserves) / Number(b.virtualTokenReserves); return b ? { mint: M[j], done: b.complete, up: Math.round((p / start - 1) * 100) } : null; } catch { return null; } }),
   // how much of a coin each maker holds, read from Solana. null when it couldn't be read

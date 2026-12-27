@@ -41,7 +41,7 @@ const light = c => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * .3 
 const base = P.kinds.map(k => [...k]), whites = new Set([INK, '#ffffff']);
 P.baseKinds = base; P.base = n => n.split(' ').pop();
 // eyes, teeth, ink and other small details stay as they were: only the colours that cover the part change
-base.forEach((names, k) => names.forEach(n => Object.keys(M).forEach(m => { const draw = P.KITS[k][n]; P.KITS[k][m + ' ' + n] = (g, r, t) => { draw(g, r, t); const N = {}; let all = 0; for (const c of g.g) if (c && !whites.has(c)) { N[c] = (N[c] || 0) + 1; all++; } for (let i = 0; i < g.g.length; i++) { const c = g.g[i]; if (c && c != INK && (N[c] > all * .09 || c == '#ffffff' && k && !g.eye)) g.g[i] = M[m](i % g.w, i / g.w | 0, light(c), (t | 0) % 840); } }; })));
+P.tone = { hash, by }; P.dress = M => base.forEach((names, k) => names.forEach(n => Object.keys(M).forEach(m => { const draw = P.KITS[k][n]; P.KITS[k][m + ' ' + n] = (g, r, t) => { draw(g, r, t); const N = {}; let all = 0; for (const c of g.g) if (c && !whites.has(c)) { N[c] = (N[c] || 0) + 1; all++; } for (let i = 0; i < g.g.length; i++) { const c = g.g[i]; if (c && c != INK && (N[c] > all * .09 || c == '#ffffff' && k && !g.eye)) g.g[i] = M[m](i % g.w, i / g.w | 0, light(c), (t | 0) % 840); } }; }))); P.dress(M);
 const START = 20450, num = day => Math.max(0, Math.floor(Date.parse(day + 'T00:00:00Z') / 864e5) - START), memo = {};
 const shuffled = (n, seed) => { const r = P.rng(seed), a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // four of each a day, no material twice in a day, and no part comes back until its material has been on everything (about six months)
@@ -57,7 +57,7 @@ P.label = (old => n => n[0] == '#' ? n.split(' ').slice(1).join(' ') : n.split('
 // everyone gets a face: the same wallet always gets the same creature
 P.faceOf = a => { let h = 7; for (const c of a) h = (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0; const r = P.rng(h); return [0, 1, 2].map(k => ({ kind: P.pick(r, base[k]), seed: 1 + Math.floor(r() * 9999) })); };
 // cards. In a hundred: 84 common, 15 rare (only made today), 1 legendary. The same odds for everybody, and nothing to buy
-P.ODDS = [84, 15, 1]; P.RARITY = ['Common', 'Rare', 'Legendary']; P.rarity = kind => kind[0] == '#' ? 1 : !kind.includes(' ') ? 0 : P.legends.includes(kind.split(' ')[0]) ? 2 : 1;
+P.ODDS = [84, 15, 1]; P.RARITY = ['Common', 'Rare', 'Legendary', 'Season']; P.rarity = kind => kind[0] == '#' ? 1 : !kind.includes(' ') ? 0 : P.legends.includes(kind.split(' ')[0]) ? 2 : P.materials.includes(kind.split(' ')[0]) ? 1 : 3;
 P.random = (k, r = Math.random, not = []) => { const x = r() * 100, day = P.group[k].Today, tier = x < P.ODDS[2] ? 2 : x < P.ODDS[2] + P.ODDS[1] && day.length ? 1 : 0, all = tier == 2 ? base[k].map(n => P.pick(r, P.legends) + ' ' + n) : tier ? day : base[k], left = all.filter(n => !not.includes(n)); return { kind: P.pick(r, left.length ? left : all), seed: 1 + Math.floor(r() * 99999) }; };
 // four different ones, skipping what was made or seen lately
 P.deal = (k, r = Math.random, not = []) => { const L = []; while (L.length < 4) { const c = P.random(k, r, [...not, ...L.map(x => x.kind)]); if (!L.some(x => x.kind == c.kind)) L.push(c); } return L; };
