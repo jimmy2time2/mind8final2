@@ -1,0 +1,22 @@
+{
+  "name": "three-devs",
+  "private": true,
+  "description": "The server behind Three people, one coin: who is here, what is being made, and Pump.fun launches.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --no-warnings server.js",
+    "test": "node --no-warnings test/run.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "@pump-fun/pump-sdk": "4.3.2",
+    "@solana/web3.js": "1.99.0",
+    "bn.js": "^5.2.1"
+  },
+  "devDependencies": {
+    "litesvm": "^1.6.5"
+  }
+}
