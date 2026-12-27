@@ -7,6 +7,7 @@ const MAX_PAGES = Number(process.env.MAX_PAGES || 5);  // 1,000 signatures per p
 const WORKERS = 16;
 const WSOL = 'So11111111111111111111111111111111111111112';
 const PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'];
+import { prices, value } from './prices.js';
 const LAMPORTS = 1e9, DUST = 0.0001, RENT = 0.0025;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -127,5 +128,11 @@ export async function scan(wallet, progress = () => {}) {
   await Promise.all(Array.from({ length: WORKERS }, worker));
   if (missed > pick.length * 0.2) throw new Error('Solana is busy');
   const s = story(got.filter(Boolean), now, accounts, !more && pick === sigs && !missed);
+  const bags = accounts.filter(a => a.amount !== '0' && a.mint !== WSOL);
+  try {
+    const { px, sol } = await prices([s.coins?.worst?.mint, ...bags.map(b => b.mint)].filter(Boolean));
+    s.solUsd = sol; s.bags = value(bags, px) / sol;
+    if (s.coins?.worst) s.coins.worst.symbol = px.get(s.coins.worst.mint)?.symbol || '';
+  } catch (e) { console.error('no prices:', e.message); }
   return { ...s, read: pick.length - missed, total: sigs.length, more };
 }

@@ -1,5 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { isAddress, readTx, story } from './scan.js';
+import { best, value } from './prices.js';
 const W = '6HpwthSNRiY2ecu7Si2uXko7vVvUqsaCBL4No3FPFyRa', SOL = 'So11111111111111111111111111111111111111112';
 const tb = o => Object.entries(o).map(([mint, a]) => ({ owner: W, mint, uiTokenAmount: { uiAmountString: String(a) } }));
 const tx = (t, a, b, pre = {}, post = {}, err = null) => readTx({ blockTime: t, transaction: { message: { accountKeys: [{ pubkey: W }] } }, meta: { err, fee: 5000, preBalances: [a * 1e9], postBalances: [b * 1e9], preTokenBalances: tb(pre), postTokenBalances: tb(post) } }, W);
@@ -14,3 +15,7 @@ test('peak, buys, sells and stuck deposits', () => {
 });
 test('wrapped SOL counts as SOL', () => { const r = tx(1, 5, 4, {}, { [SOL]: 1 }); assert(Math.abs(r.sol) < 1e-4); assert.equal(story([r], 5, [], true).peak, 5); });
 test('no coin claims when history is partial', () => assert.equal(story([tx(1, 0, 1)], 1, [], false).coins, undefined));
+test('bags are valued by the deepest pool and capped by it', () => {
+  const px = best([{ baseToken: { address: 'A', symbol: 'a<b>' }, priceUsd: '9', liquidity: { usd: 10 } }, { baseToken: { address: 'A', symbol: 'a<b>' }, priceUsd: '2', liquidity: { usd: 5000 } }, { baseToken: { address: 'B' }, priceUsd: '100', liquidity: { usd: 20 } }]);
+  assert.equal(px.get('A').usd, 2); assert.equal(px.get('A').symbol, 'ab'); assert.equal(value([{ mint: 'A', ui: 10 }, { mint: 'B', ui: 10 }], px), 20); assert.equal(value([{ mint: 'A', ui: 1e6 }], px), 2500);
+});
