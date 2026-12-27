@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Four ideas compared</title>
+<meta name="claude:search" content="Four playable business ideas side by side: Coin Fights, Tug of War, Sell Alarm and You Had It. A person taps a phone screen to try each one and compares who pays, the price and the estimated chance of making money. Large phone pictures on yellow. Similar to a prototype gallery.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--k:#151515}*{box-sizing:border-box;min-width:0}body{margin:0;background:#ffe14d;color:var(--k);font:500 17px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}h1,h2,p,dl,dd{margin:0}[hidden]{display:none!important}
+main{max-width:1240px;margin:auto;padding:calc(28px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+h1{font-weight:900;font-size:clamp(38px,8vw,72px);line-height:1;letter-spacing:-.03em;text-wrap:balance}main>p{margin-top:10px;font-size:19px;max-width:60ch}
+#g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px;margin-top:26px}
+article{display:flex;flex-direction:column}button{font:inherit;color:inherit;cursor:pointer;border:0}:focus-visible{outline:4px solid #1857ff;outline-offset:3px}
+.ph{padding:0;display:block;border:9px solid var(--k);border-radius:34px;overflow:hidden;background:var(--k);aspect-ratio:390/780;width:100%;transition:transform .15s}.ph:hover{transform:translateY(-6px)}.ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+h2{font-weight:900;font-size:27px;line-height:1.1;letter-spacing:-.02em;margin-top:16px}article>p{margin-top:6px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:12px 0}dt{font-weight:700}
+.ch{font-weight:700}.bar{height:16px;border:3px solid var(--k);border-radius:9px;background:#fff;margin:5px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:#e5261a}
+.go{margin-top:auto;background:var(--k);color:#fff;border-radius:14px;min-height:54px;font-weight:700;font-size:18px;width:100%}.go:hover{background:#1857ff}
+.pick .ph,.pick .go{border-color:#e5261a}.pick .go{background:#e5261a}.pick h2:after{content:"My pick";background:#e5261a;color:#fff;font:700 15px/1 Rubik,sans-serif;letter-spacing:0;border-radius:99px;padding:6px 11px;margin-left:9px;vertical-align:5px;white-space:nowrap}
+small{display:block;margin-top:30px;font-size:15px;max-width:75ch}
+#v{position:fixed;inset:0;z-index:9;background:var(--k);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}#v div{display:flex;gap:8px;padding:8px 12px;align-items:center;justify-content:space-between;color:#fff;font-weight:700}#v button{background:#ffe14d;color:var(--k);border-radius:99px;min-height:44px;padding:0 18px;font-weight:700}#v iframe{flex:1;border:0;width:100%;background:#fff}
+@media(max-width:900px){#g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){#g{grid-template-columns:minmax(0,1fr);gap:44px}.ph{max-width:300px;margin:auto}}
+@media(prefers-reduced-motion:reduce){.ph{transition:none}}
+</style></head><body><main id="m"><h1>Which one would you pay for?</h1><p>Tap a phone and play it. Notice the moment you’d take out your card.</p><div id="g"></div>
+<small>The chances are Claude’s judgment from market research on 27 December 2026, not calculations. Every price is a starting guess. All four are previews with simulated activity, and nothing is charged.</small></main>
+<div id="v" hidden><div><span id="vn"></span><span><button id="nx">Next idea</button> <button id="cl">Close</button></span></div><iframe id="fr" title="Idea preview" allow="clipboard-write"></iframe></div>
+<script>{
+const $=i=>document.getElementById(i),A=[['Coin Fights','coinfights','Two coins, one rope, one hour. The coin that brings more of its holders wins.','Coin communities','$29 to $99 a fight',15],['Tug of War','tug','Any rivalry, like cats against dogs. Everyone pulls for their side.','Fans','$3 to $25 for pulls',5],['Sell Alarm','sellalarm','It rings when your coin is up and reminds you what happened last time.','Coin traders','$15 a month',5],['You Had It','youhadit','Paste a wallet and see the most it ever had, next to what’s left.','Almost nobody','5% of SOL it finds',2]];
+$('g').innerHTML=A.map((a,i)=>`<article class="${i?'':'pick'}"><button class="ph" data-i="${i}" aria-label="Play ${a[0]}"><img src="${a[1]}.jpg" alt=""></button><h2>${a[0]}</h2><p>${a[2]}</p><dl><dt>Who pays</dt><dd>${a[3]}</dd><dt>Price</dt><dd>${a[4]}</dd></dl><div class="ch">About ${a[5]}% chance of $1,000 in month one</div><div class="bar"><i style="width:${a[5]}%"></i></div><button class="go" data-i="${i}">Play it</button></article>`).join('');
+let n=0,from;const open=i=>{n=i;$('vn').textContent=A[i][0];$('fr').src=A[i][1]+'.html';$('v').hidden=false;$('m').inert=true;document.body.style.overflow='hidden'};
+$('g').onclick=e=>{const b=e.target.closest('[data-i]');if(b){from=b;open(+b.dataset.i);$('cl').focus()}};$('nx').onclick=()=>open((n+1)%4);const cl=()=>{$('v').hidden=true;$('fr').src='about:blank';$('m').inert=false;document.body.style.overflow='';from?.focus()};$('cl').onclick=cl;addEventListener('keydown',e=>e.key==='Escape'&&!$('v').hidden&&cl());
+}</script></body></html>
