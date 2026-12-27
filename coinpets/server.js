@@ -1,5 +1,5 @@
 /* Coin Pets server. Run: node server.js. Settings (all optional): PORT, RPC_URL, PUBLIC_URL, PAY_TO, HATCH_SOL, DATA_FILE */
-const http=require('node:http'),fs=require('node:fs'),A=require('./pets.js'),E=require('./engine.js'),card=require('./card.js'),{make,isAddress,CODE,Oops}=require('./live.js');
+const http=require('node:http'),fs=require('node:fs'),A=require('./pets.js'),E=require('./engine.js'),card=require('./card.js'),{make,isAddress,CODE,PAGE,Oops}=require('./live.js');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),page=fs.readFileSync(__dirname+'/index.html','utf8').replaceAll('src="','src="/'),STAT={};for(const f of['pets.js','engine.js','real.js'])STAT['/'+f]=fs.readFileSync(__dirname+'/'+f);
 const CSP="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src 'self';base-uri 'none';form-action 'none';frame-ancestors 'none'";
 const line=p=>{const c=p.m.change?.h24;return Number.isFinite(c)?`PRICE ${c>=0?'+':''}${Math.round(c)}% TODAY`:'NEW COIN'};
@@ -16,7 +16,7 @@ try{const m=path.match(/^\/(p|card|art|api\/pet|api\/find|api\/wallet|api\/hatch
 if(req.method==='POST'){if(!/^application\/json/.test(req.headers['content-type']||''))throw new Oops(415,'JSON only.');if(path==='/api/hatch'){limit(req,'h',6);return json(L.hatch(await body(req)))}if(path==='/api/claim'){limit(req,'c',12);return json(await L.claim(await body(req)))}throw new Oops(404,'Not found')}
 if(req.method!=='GET'&&req.method!=='HEAD')throw new Oops(405,'Not allowed');
 if(path==='/healthz')return res.end('ok');if(path==='/')return await html(req,res);if(STAT[path]){res.setHeader('content-type','text/javascript; charset=utf-8');return res.end(STAT[path])}
-if(k==='p'&&(isAddress(id)||CODE.test(id))){limit(req,'p',60);return await html(req,res,id)}
+if(k==='p'&&(isAddress(id)||PAGE.test(id))){limit(req,'p',60);return await html(req,res,id)}
 if(k==='art'&&/^[0-4][0-5][0-7]$/.test(id)){res.writeHead(200,{'content-type':'image/png','cache-control':'public,max-age=86400'});return res.end(card.coin(A.fromLook(id)))}
 if(k==='card'){limit(req,'k',60);const p=await L.pet(id);if(p.egg)throw new Oops(404,'Not hatched yet.');res.writeHead(200,{'content-type':'image/png','cache-control':'public,max-age=300'});return res.end(card.share(A.fromLook(p.look),E.read(p.m),{n:p.n,line:line(p)}))}
 if(path.startsWith('/api/'))limit(req,'a',90);
