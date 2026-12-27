@@ -1,12 +1,13 @@
 /* Coin Pets engine: turns what a coin's market is doing into how its pet feels.
    Every coin is judged against its own normal day, so a tiny coin and a giant one play by the same rules.
-   market = {vol:{h1,h6,h24}, buys:{h1,h6,h24}, sells:{h1,h6,h24}, change:{h1,h6,h24}, liq, cap, age}  (US dollars, percent, hours)
+   market = {vol:{h1,h6,h24}, buys:{h1,h6,h24}, sells:{h1,h6,h24}, change:{h1,h6,h24}, liq, cap, age, fake}  (US dollars, percent, hours, 0 to 1)
    liq can be missing: new pump.fun coins have no separate pool yet, so it is estimated from their size. */
 (function(root){
 const clamp=(x,a=0,b=100)=>Math.max(a,Math.min(b,x)),n=x=>Number.isFinite(+x)?+x:0;
 const SIZES=[[0,'Baby'],[50e3,'Kid'],[1e6,'Grown up'],[25e6,'Giant']];
 function read(m,care=0){
-  const w=k=>({v:n(m.vol?.[k]),b:n(m.buys?.[k]),s:n(m.sells?.[k]),c:n(m.change?.[k])}),a=w('h1'),q=w('h6'),d=w('h24');
+  const fake=clamp(n(m.fake),0,1),keep=1-fake; // share of money that only went back and forth
+  const w=k=>({v:n(m.vol?.[k])*keep,b:n(m.buys?.[k])*keep,s:n(m.sells?.[k])*keep,c:n(m.change?.[k])}),a=w('h1'),q=w('h6'),d=w('h24');
   const share=x=>x.b+x.s?x.b/(x.b+x.s):0,cap=n(m.cap),known=m.liq!=null&&Number.isFinite(+m.liq),liq=known?+m.liq:cap*.3,age=m.age==null?24:Math.max(0,n(m.age)),hrs=k=>Math.max(1,Math.min(k,age));
   // Money spent buying, per hour: now, over 6 hours, and on this coin's normal day.
   const meals={now:a.v*share(a),six:q.v*share(q)/hrs(6),day:d.v*share(d)/hrs(24)};
@@ -32,14 +33,18 @@ function read(m,care=0){
   else if(stats.food<28){mood='hungry';why=turnover*busy<.25?'Very few people trade it.':'Far fewer people are buying than usual.'}
   else if(a.c<=-wild*1.2){mood='scared';why=`The price dropped ${pc(a.c)} in an hour.`}
   else if(stats.clean<32){mood='dirty';why=`${Math.round(100*(a.s+q.s?a.b+a.s>8?a.s/(a.b+a.s):q.s/(q.b+q.s):0))}% of recent trades were sales.`}
-  else if(rate>2.2&&a.c>0){mood='hyper';why=`${rate.toFixed(1)} times more trades than usual.`}
+  else if(rate>2.2&&a.c>0&&fake<.5){mood='hyper';why=`${rate.toFixed(1)} times more trades than usual.`}
   else if(stats.joy>63){mood='happy';why=a.c>=q.c/3?`The price is up ${pc(a.c>0?a.c:q.c>0?q.c:d.c)} ${a.c>0?'this hour':q.c>0?'in 6 hours':'today'}.`:`The price is up ${pc(q.c)} in 6 hours.`}
   else if(rate<.45){mood='sleepy';why='It’s a quiet hour for this coin.'}
   else if(stats.joy<30){mood='sad';why=`The price is down ${pc(Math.min(a.c,q.c,d.c))} ${a.c<=q.c&&a.c<=d.c?'this hour':q.c<=d.c?'in 6 hours':'today'}.`}
   return{stats,mood,why,size,sizeName:SIZES[size][1],meals,rate}}
+/* Wallets that buy and sell about the same amount again and again aren't feeding anyone.
+   trades = [{who, side: 1|-1, usd}] -> share of the money those wallets moved */
+function loops(trades){const by={};let all=0,back=0;for(const t of trades){const w=by[t.who]??={b:0,s:0,nb:0,ns:0};all+=t.usd;if(t.side>0){w.b+=t.usd;w.nb++}else{w.s+=t.usd;w.ns++}}
+  for(const w of Object.values(by))if(w.nb>1&&w.ns>1&&Math.min(w.b,w.s)/Math.max(w.b,w.s)>.7)back+=w.b+w.s;return all?back/all:0}
 /* A single trade: a feast, a snack or a mess, compared with the pool it hits. */
 const bite=(usd,liq)=>{const r=usd/Math.max(1,liq);return r>.05?2:r>.004?1:0};
 /* DexScreener pair -> market */
 const fromPair=p=>({vol:p.volume||{},buys:Object.fromEntries(['h1','h6','h24'].map(k=>[k,p.txns?.[k]?.buys])),sells:Object.fromEntries(['h1','h6','h24'].map(k=>[k,p.txns?.[k]?.sells])),change:p.priceChange||{},liq:p.liquidity?.usd,cap:p.marketCap||p.fdv,age:p.pairCreatedAt?(Date.now()-p.pairCreatedAt)/36e5:undefined});
-root.PetEngine={read,bite,fromPair,SIZES};if(typeof module!=='undefined')module.exports=root.PetEngine;
+root.PetEngine={read,bite,loops,fromPair,SIZES};if(typeof module!=='undefined')module.exports=root.PetEngine;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -1,11 +1,18 @@
-# You Had It on Render. No secrets needed. For more speed, add RPC_URL (your own Solana endpoint) and RPS in the dashboard.
+# Coin Pets on Render. The disk keeps hatched pets, and needs a paid plan.
 services:
   - type: web
-    name: you-had-it
+    name: coin-pets
     runtime: node
-    plan: free
+    plan: starter
     branch: claude/happy-turing-69jl6u
-    rootDir: youhadit
+    rootDir: coinpets
     buildCommand: "true"
     startCommand: node server.js
     healthCheckPath: /healthz
+    disk: { name: pets, mountPath: /data, sizeGB: 1 }
+    envVars:
+      - { key: NODE_VERSION, value: 22.24.0 }
+      - { key: DATA_FILE, value: /data/pets.json }
+      - { key: HATCH_SOL, value: "0.05" }
+      - { key: RPC_URL, sync: false }
+      - { key: PAY_TO, sync: false }

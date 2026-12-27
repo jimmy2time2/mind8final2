@@ -1,0 +1,11 @@
+# You Had It on Render. No secrets needed. For more speed, add RPC_URL (your own Solana endpoint) and RPS in the dashboard.
+services:
+  - type: web
+    name: you-had-it
+    runtime: node
+    plan: free
+    branch: claude/happy-turing-69jl6u
+    rootDir: youhadit
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /healthz
