@@ -1,7 +1,10 @@
 // Reads one wallet's public history from Solana. Read-only: it never needs a key, a signature or a connection.
-// Free endpoints by default, each with the requests per second it tolerates. RPC_URL replaces them with your own (RPS sets its pace).
-const RPCS = (process.env.RPC_URL ? process.env.RPC_URL.split(',').map(u => [u.trim(), Number(process.env.RPS || 10)])
-  : [['https://solana-rpc.publicnode.com', 12], ['https://api.mainnet-beta.solana.com', 1]]).map(([url, rps]) => ({ url, gap: 1000 / rps, at: 0 }));
+// Free endpoints by default. PublicNode is quick but keeps only recent history and answers "nothing" for older data,
+// so lists and signatures never go there, and a transaction it lacks is fetched from the archive instead.
+// RPC_URL replaces both with your own endpoint (RPS sets its pace).
+const lane = (url, tx, other) => ({ url, tx: { gap: 1000 / tx, at: 0 }, other: other ? { gap: 1000 / other, at: 0 } : null });
+const RPCS = process.env.RPC_URL ? process.env.RPC_URL.split(',').map(u => lane(u.trim(), Number(process.env.RPS || 10), Number(process.env.RPS || 10)))
+  : [lane('https://solana-rpc.publicnode.com', 12, 0), lane('https://api.mainnet-beta.solana.com', 1, 3)];
 const MAX_TX = Number(process.env.MAX_TX || 240);      // transactions opened per wallet
 const MAX_PAGES = Number(process.env.MAX_PAGES || 5);  // 1,000 signatures per page
 const WORKERS = 16;
@@ -23,18 +26,19 @@ export function isAddress(s) {
 const TX = { commitment: 'confirmed', encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 };
 /** One call, sent to whichever endpoint is free soonest. An endpoint that says "slow down" rests; one that lacks the data is skipped. */
 export async function rpc(method, params, tries = 6) {
-  let last, lacks = new Set();
+  let last, lacks = new Set(); const kind = method === 'getTransaction' ? 'tx' : 'other';
   for (let i = 0; i < tries; i++) {
-    const open = RPCS.filter(r => !lacks.has(r)); if (!open.length) break;
-    const r = open.reduce((a, b) => (b.at < a.at ? b : a)), wait = Math.max(0, r.at - Date.now());
+    const open = RPCS.filter(r => r[kind] && !lacks.has(r)); if (!open.length) break;
+    // The first endpoint is the quick one: ask it first, and use the others only for what it lacks.
+    const ep = open[0], r = ep[kind], wait = Math.max(0, r.at - Date.now());
     r.at = Math.max(r.at, Date.now()) + r.gap;
     if (wait) await sleep(wait);
     try {
-      const res = await fetch(r.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: AbortSignal.timeout(12000) });
+      const res = await fetch(ep.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }), signal: AbortSignal.timeout(12000) });
       if (res.status === 429) { r.at = Math.max(r.at, Date.now() + 1000 * Math.min(12, Number(res.headers.get('retry-after')) || 2)); last = new Error('Too many requests'); continue; }
       const j = await res.json();
-      if (j.error) { last = new Error(j.error.message || 'RPC error'); lacks.add(r); continue; }
-      if (j.result === null) { last = null; lacks.add(r); continue; }
+      if (j.error) { last = new Error(j.error.message || 'RPC error'); lacks.add(ep); continue; }
+      if (j.result === null) { last = null; lacks.add(ep); continue; }
       return j.result;
     } catch (e) { last = e; }
   }
@@ -109,7 +113,7 @@ export async function scan(wallet, progress = () => {}) {
     sigs.push(...page); more = page.length === 1000; before = page.at(-1)?.signature;
     progress({ found: sigs.length });
   }
-  if (!sigs.length) return { empty_wallet: true };
+  if (!sigs.length) { if (now > 0 || accounts.length) throw new Error('history missing for a wallet that is in use'); return { empty_wallet: true }; }
   sigs.reverse();
   let pick = sigs;
   if (sigs.length > MAX_TX) pick = Array.from({ length: MAX_TX }, (_, i) => sigs[Math.round(i * (sigs.length - 1) / (MAX_TX - 1))]);
