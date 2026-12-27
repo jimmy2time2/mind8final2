@@ -12,4 +12,4 @@ Settings: `TREASURY` (the address that receives the SOL), `SITE_URL`, `DATA_DIR`
 
 Once, at the first start, the log shows an address and asks for 0.01 SOL. It pays for a small, frozen address table that lets a launch by several people fit in one transaction. Until then only coins made by one person can launch.
 
-Tests: `npm test` in `server/` (real Pump.fun programs, copied once from mainnet, on a local Solana) and `node test/ui.js solo|trio|wide` (real browser windows).
+Tests: `npm test` in `server/` (real Pump.fun programs, copied once from mainnet, on a local Solana) and `node test/ui.js solo|trio|wide` (real browser windows) and `node test/sizes.js` (every screen at 22 window sizes).

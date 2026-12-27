@@ -25,8 +25,8 @@ const draw = f => { const c = app.querySelector('.stage canvas'); if (!c) return
 async function call(name, o = {}) { if (F) return F.post(name, o); let r; try { r = await fetch('/api/' + name, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }); } catch { throw Error('No connection. Nothing was paid.'); } const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(Error(j.why || 'Something broke. Try again.'), { status: r.status, code: j.code }); return j; }
 function hear(m) {
  if (m.t == 'state') { Object.assign(S, { open: m.open, n: m.n, people: m.people, you: m.you, price: m.price, net: m.net, ready: true, makes: new Map([...m.makes, ...m.you.mine].map(x => [x.id, x])) }); day(m); if (V.at == 'home' ||  V.at == 'one') draw1(true); if (V.at == 'load') openOne(V.id, true); }
- if (m.t == 'here') { S.n = m.n; S.people = m.people; if (V.at == 'one' && one()?.state == 'open') draw1(true); }
- if (m.t == 'day') day(m); if (m.t == 'open') { S.open = m.open; }
+ if (m.t == 'here') { S.n = m.n; S.people = m.people; if (V.at == 'one' && one()?.state == 'open') draw1(true); if ($('#now')) $('#now').innerHTML = now(); }
+ if (m.t == 'day') { day(m); if (V.at == 'home') draw1(true); } if (m.t == 'open') { S.open = m.open; }
  if (m.t == 'you') { S.you = { wallet: m.wallet, proved: m.proved }; for (const x of m.mine) S.makes.set(x.id, x); if (V.at != 'make') draw1(true); }
  if (m.t == 'gone') { S.makes.delete(m.id); if (V.at == 'home') draw1(true); if (V.at == 'one' && V.id == m.id) home(); }
  if (m.t == 'make') { const was = S.makes.get(m.make.id); S.makes.set(m.make.id, m.make); news(was, m.make); if (V.at == 'home') draw1(true); if (V.at == 'one' && V.id == m.make.id && !(V.show && was?.state == m.make.state && m.make.state == 'done' && was.lock == m.make.lock)) draw1(true); }
@@ -51,51 +51,54 @@ const lists = () => { const L = [...S.makes.values()], open = L.filter(m => m.st
 const card = (m, sub) => `<button data-one="${m.id}"><div class="pic ${m.state == 'open' ? 'dim' : ''}">${img(m.state == 'open' ? dim(m) : square(m.parts), m.name)}</div><span>${m.state == 'open' ? 'Needs ' + needs(m) : '$' + esc(m.tick)}</span><em>${sub}</em></button>`;
 const feed = () => { const E = []; for (const m of S.makes.values()) { m.parts.forEach((p, k) => p?.w && E.push({ at: p.at, w: p.w, t: `made ${a(k)}`, id: m.id })); if (m.sent && m.by) E.push({ at: m.sent, w: m.by, t: `launched $${m.tick}`, id: m.id }); } return E.sort((x, y) => y.at - x.at).slice(0, 5); };
 
+// who is here, and what they're doing. Next to the creations on a desktop, behind the button at the top on a phone
+const now = () => { const L = S.people.filter(p => p.w).slice(0, 8), rest = S.n - L.length; return `<h2>Here now</h2><div class="feed">${L.map(p => `<button data-do="crowd">${img(face(p.w))}<span><b>${mineIs(p.w) ? 'You' : short(p.w)}</b> ${p.k == null ? '' : 'making ' + a(p.k)}</span></button>`).join('')}</div>${rest > 0 ? `<p>${S.you.wallet ? rest + ' more looking around' : rest > 1 ? `You and ${rest - 1} more looking around` : L.length ? 'And you' : 'Just you. That’s enough to make one.'}</p>` : ''}`; };
 const views = {
- load: () => '<div class="fill"></div>',
+ load: () => '',
  home() {
-  const L = lists(), n = L.next, mineOpen = L.open.filter(mine), others = L.open.filter(m => m != n), E = feed();
+  const L = lists(), n = L.next, mineOpen = L.open.filter(mine), others = L.open.filter(m => m != n), E = feed(), half = L.done.length && others.length ? 'part half' : 'part';
   setTimeout(() => draw(n ? (c, t) => P.paint(c, shadow(n.parts, t)) : (c, t) => { const i = Math.floor(t / 9), r = P.rng(i + 5); if (i != c.i) { c.i = i; const p = [0, 1, 2].map(k => { const q = P.rng(Math.floor((i + k) / 3) * 3 + k + 11); return P.random(k, q); }); c.p = p; } P.paint(c, P.whole(c.p, t)); }));
-  return `<section class="top ${E.length ? 'more' : ''}"><h1>Three people. One&nbsp;coin.</h1><div class="stage"><canvas></canvas></div><p class="big">${n ? `This one needs ${needs(n)}.` : 'Nothing is waiting right now.'}</p><div class="fill"></div><p class="fine">You make one part, and nobody sees it until all three are in. It’s free, and launching costs 0.1 SOL.</p><button class="go" data-do="start">${n ? 'Make a part' : 'Start one'}</button></section>
-  <section class="board">${E.length ? `<h2>Just now</h2><div class="feed">${E.map(e => `<button data-one="${e.id}">${img(face(e.w))}<span><b>${mineIs(e.w) ? 'You' : short(e.w)}</b> ${esc(e.t)}, ${ago(e.at)}</span></button>`).join('')}</div>` : ''}
-  ${L.done.length ? `<h2>Ready to launch</h2><div class="grid">${L.done.slice(0, 6).map(m => card(m, mine(m) ? 'Yours' : devs(m).length > 1 ? devs(m).length + ' devs' : '1 dev')).join('')}</div>` : ''}
-  ${others.length ? `<h2>Being made</h2><div class="grid">${others.slice(0, 9).map(m => card(m, mine(m) ? 'Yours' : m.busy.length ? 'Someone’s on it' : ago(m.at))).join('')}</div>` : ''}
-  <h2>Live on Pump.fun</h2>${L.live.length ? `<div class="grid">${L.live.slice(0, 60).map(m => card(m, mine(m) ? 'Yours' : ago(m.sent))).join('')}</div>` : '<p>None yet. Yours could be the first.</p>'}</section>`;
+  return `<section class="top"><h1>Three people. One&nbsp;coin.</h1><div class="stage"><canvas></canvas></div><p class="big">${n ? `This one needs ${needs(n)}.` : 'Nothing is waiting right now.'}</p><p class="fine">You make one part, and nobody sees it until all three are in. It’s free, and launching costs 0.1&nbsp;SOL.</p><button class="go" data-do="start">${n ? 'Make a part' : 'Start one'}</button></section>
+  <section class="board"><div class="people"><div class="now" id="now">${now()}</div>${E.length ? `<h2>Just now</h2><div class="feed">${E.map(e => `<button data-one="${e.id}">${img(face(e.w))}<span><b>${mineIs(e.w) ? 'You' : short(e.w)}</b> ${esc(e.t)}, ${ago(e.at)}</span></button>`).join('')}</div>` : ''}</div><div class="made">
+  ${L.done.length ? `<div class="${half}"><h2>Ready to launch</h2><div class="grid">${L.done.slice(0, 6).map(m => card(m, mine(m) ? 'Yours' : devs(m).length > 1 ? devs(m).length + ' devs' : '1 dev')).join('')}</div></div>` : ''}
+  ${others.length ? `<div class="${half}"><h2>Being made</h2><div class="grid">${others.slice(0, 9).map(m => card(m, mine(m) ? 'Yours' : m.busy.length ? 'Someone’s on it' : ago(m.at))).join('')}</div></div>` : ''}
+  <h2>Live on Pump.fun</h2>${L.live.length ? `<div class="grid">${L.live.slice(0, 60).map(m => card(m, mine(m) ? 'Yours' : ago(m.sent))).join('')}</div>` : '<p>None yet. Yours could be the first.</p>'}
+  <h2>New today</h2><div class="new">${[0, 1, 2].flatMap(k => P.group[k].Today.map(kind => `<div>${img(pic('n' + k + kind, () => P.one(k, { kind, seed: 7 }, 3)))}${esc(P.label(kind))}</div>`)).join('')}</div></div></section>`;
  },
  make() {
   const k = V.k, left = Math.max(0, V.until - Date.now());
   const now = V.cards[V.card]; setTimeout(() => draw((c, t) => P.paint(c, P.one(k, now, t))));
-  return `<h1>Make the ${WHAT[k]}.</h1><div class="stage part"><span class="tag" id="left">${clock(left)}</span>${tag(RARE(now))}<canvas></canvas></div>
+  return `<h1>Make the ${WHAT[k]}.</h1><div class="stage part"><span class="tag" id="left">${clock(left)}</span>${tag(RARE(now))}<canvas></canvas></div><div class="side">
   <div class="kinds hand" role="group" aria-label="Your cards">${V.cards.map((c, i) => `<button class="c${RARE(c)}" data-card="${i}" aria-pressed="${i == V.card}">${img(pic('k' + k + c.kind + c.seed, () => P.one(k, c, 3)))}<span>${esc(P.label(c.kind))}</span></button>`).join('')}</div>
-  <p class="fine">15 in 100 cards are rare and only come out today. 1 in 100 is legendary.</p><div class="fill"></div>
-  <div class="row"><button data-do="deal" ${V.swaps ? '' : 'disabled'}>${V.swaps ? `Swap all four (${V.swaps} left)` : 'No more swaps'}</button></div><button class="go" data-do="keep">Keep ${k == 2 ? 'these feet' : 'this ' + WHAT[k]}</button>`;
+  <p class="fine">15 in 100 cards are rare and only come out today. 1 in 100 is legendary.</p><div class="acts">
+  <div class="row"><button data-do="deal" ${V.swaps ? '' : 'disabled'}>${V.swaps ? `Swap all four (${V.swaps} left)` : 'No more swaps'}</button></div><button class="go" data-do="keep">Keep ${k == 2 ? 'these feet' : 'this ' + WHAT[k]}</button></div></div>`;
  },
  one() { const m = one(); if (!m) return views.load(); return m.state == 'open' ? waiting(m) : m.state == 'done' ? ready(m) : alive(m); }
 };
 const clock = ms => `${Math.floor(ms / 6e4)}:${String(Math.floor(ms / 1e3) % 60).padStart(2, '0')} left`;
-const trio = (m, extra) => `<div class="trio">${m.parts.map((p, k) => { const N = WHAT[k][0].toUpperCase() + WHAT[k].slice(1); return p ? `<div>${p.w ? img(face(p.w)) : '<i>?</i>'}<b>${who(p)}</b><em>${extra && extra(p) || N}</em>${tag(RARE(p))}</div>` : `<div class="none ${m.busy.includes(k) ? 'on' : ''}"><i>?</i><b>${m.busy.includes(k) ? 'Being made' : 'Nobody yet'}</b><em>${N}</em></div>`; }).join('')}</div>`;
+const trio = (m, extra) => `<div class="trio">${m.parts.map((p, k) => { const N = WHAT[k][0].toUpperCase() + WHAT[k].slice(1); return p ? `<div class="c${RARE(p)}">${p.w ? img(face(p.w)) : '<i>?</i>'}<b>${who(p)}</b>${extra && extra(p) ? `<em>${extra(p)}</em>` : RARE(p) ? `<u class="r${RARE(p)}"><span>${P.RARITY[RARE(p)]} </span>${WHAT[k]}</u>` : `<em>${N}</em>`}</div>` : `<div class="none ${m.busy.includes(k) ? 'on' : ''}"><i>?</i><b>${m.busy.includes(k) ? 'Being made' : 'Nobody yet'}</b><em>${N}</em></div>`; }).join('')}</div>`;
 function waiting(m) {
  const own = m.parts.findIndex(p => p && mineIs(p.w)), n = devs(m).length, free = missing(m).filter(k => !m.busy.includes(k)), alone = S.n < 2, on = m.busy.filter(k => !m.parts[k]); setTimeout(() => draw((c, t) => P.paint(c, shadow(m.parts, t, own))));
- if (own < 0) return `<h1>${free.length ? `This one needs ${needs(m)}.` : 'Almost there.'}</h1><div class="stage"><canvas></canvas></div>${trio(m)}<div class="fill"></div>${free.length ? `<button class="go" data-do="join">Make a part</button>` : `<p class="big">Someone is making the last part right now.</p><button class="go" data-do="start">Make a different one</button>`}`;
+ if (own < 0) return `<h1>${free.length ? `This one needs ${needs(m)}.` : 'Almost there.'}</h1><div class="stage"><canvas></canvas></div><div class="side">${trio(m)}<div class="acts">${free.length ? `<button class="go" data-do="join">Make a part</button>` : `<p class="big">Someone is making the last part right now.</p><button class="go" data-do="start">Make a different one</button>`}</div></div>`;
  const fin = `<button class="${alone ? 'go' : ''}" data-do="finish" ${on.length ? 'disabled' : ''}>Finish it now</button>`, inv = `<button class="${alone ? '' : 'go'}" data-do="invite">Send it to a friend</button>`;
- return `<h1>${The[own]} done.</h1><div class="stage"><canvas></canvas></div>${trio(m)}<div class="fill"></div>
+ return `<h1>${The[own]} done.</h1><div class="stage"><canvas></canvas></div><div class="side">${trio(m)}<div class="acts">
  <p class="fine">${on.length ? 'Someone is working on it. Stay and watch, or come back later.' : alone ? `You’re the only one here right now. Finish it now and chance makes the rest: ${n > 1 ? 'you two share the coin' : 'the coin is all yours'}.` : `${S.n - 1} other ${S.n == 2 ? 'person is' : 'people are'} here and can pick this up. Or let chance make the rest.`}</p>
- ${alone ? fin + `<div class="row">${inv}<button data-do="start">Make another</button></div>` : inv + `<div class="row">${fin}<button data-do="start">Make another</button></div>`}`;
+ ${alone ? fin + `<div class="row">${inv}<button data-do="start">Make another</button></div>` : inv + `<div class="row">${fin}<button data-do="start">Make another</button></div>`}</div></div>`;
 }
 function ready(m) {
- if (V.show !== m.id) { V.show = m.id; V.done = still || V.seen; if (!V.done) { const r = Clips.reveal(m.parts, m.parts.map(p => p.w ? p.w.slice(0, 4) : 'chance'), m.name, devs(m).length), from = tick; setTimeout(() => { draw((c, t) => { const i = t - from; if (i >= r.frames.length - 1) { V.done = true; if (V.at == 'one' && V.id == m.id) draw1(true); return; } P.paint(c, r.frames[i]); }); }); return `<h1>Everyone look.</h1><div class="stage" style="height:min(62svh,560px);background:none"><canvas></canvas></div>`; } }
+ if (V.show !== m.id) { V.show = m.id; V.done = still || V.seen; if (!V.done) { const r = Clips.reveal(m.parts, m.parts.map(p => p.w ? p.w.slice(0, 4) : 'chance'), m.name, devs(m).length), from = tick; setTimeout(() => { draw((c, t) => { const i = t - from; if (i >= r.frames.length - 1) { V.done = true; if (V.at == 'one' && V.id == m.id) draw1(true); return; } P.paint(c, r.frames[i]); }); }); return `<h1>Everyone look.</h1><div class="stage all"><canvas></canvas></div>`; } }
  if (!V.done) { const c = app.querySelector('.stage canvas'); if (c) return null; V.done = true; }
  const n = devs(m).length, me = mine(m), can = me || V.payer || m.parts.some(p => !p.w) && V.payer; setTimeout(() => draw((c, t) => P.paint(c, P.square(m.parts, t))));
- return `<h1>${esc(m.name)}</h1><div class="stage sq"><canvas></canvas></div><p class="big">${esc(m.note)}</p>${trio(m)}<div class="fill"></div>${me || mineMade(m) ? `<p class="fine">${n > 1 ? `You are its ${n} devs. Any of you can launch it.` : 'You are its only dev.'}</p><button class="go" data-do="launch" ${m.lock && !busy ? 'disabled' : ''}>${m.lock && !busy ? 'Being launched right now' : 'Launch it for 0.1 SOL'}</button>` : `<p class="fine">Its devs can launch it. You can make your own.</p><button class="go" data-do="start">Make a part</button>`}<div class="row"><button data-do="clip">Show everyone</button>${me || mineMade(m) ? '<button data-do="start">Make another</button>' : ''}</div>`;
+ return `<h1>${esc(m.name)}</h1><div class="stage sq"><canvas></canvas></div><div class="side"><p class="big">${esc(m.note)}</p>${trio(m)}<div class="acts">${me || mineMade(m) ? `<p class="fine extra">${n > 1 ? `You are its ${n} devs. Any of you can launch it.` : 'You are its only dev.'}</p><button class="go" data-do="launch" ${m.lock && !busy ? 'disabled' : ''}>${m.lock && !busy ? 'Being launched right now' : 'Launch it for 0.1 SOL'}</button>` : `<p class="fine">Its devs can launch it. You can make your own.</p><button class="go" data-do="start">Make a part</button>`}<div class="row"><button data-do="clip">Show everyone</button>${me || mineMade(m) ? '<button data-do="start">Make another</button>' : ''}</div></div></div>`;
 }
 // a wallet pasted here earlier made it; now another one is connected to pay
 const made = JSON.parse(keepsake.getItem('made') || '[]'), mineMade = m => made.includes(m.id);
 function alive(m) {
  setTimeout(() => draw((c, t) => P.paint(c, P.square(m.parts, t))));
- return `<h1>$${esc(m.tick)} is live.</h1><div class="stage sq"><canvas></canvas></div><p class="big">${esc(m.name)}</p>${trio(m, p => p.held ? 'Holds ' + pct(p.held) : '')}<div class="fill"></div>
- <button class="go" data-do="clip">Show everyone</button><div class="row">${m.full ? '' : `<button data-do="buy">Buy a share</button>`}<a href="https://pump.fun/coin/${m.mint}" target="_blank" rel="noopener">See it on Pump.fun</a></div>`;
+ return `<h1>$${esc(m.tick)} is live.</h1><div class="stage sq"><canvas></canvas></div><div class="side"><p class="big">${esc(m.name)}</p>${trio(m, p => p.held ? 'Holds ' + pct(p.held) : '')}<div class="acts">
+ <button class="go" data-do="clip">Show everyone</button><div class="row">${m.full ? '' : `<button data-do="buy">Buy a share</button>`}<a href="https://pump.fun/coin/${m.mint}" target="_blank" rel="noopener">See it on Pump.fun</a></div></div></div>`;
 }
-function draw1(soft) { head(); app.className = V.at == 'home' ? 'home' : ''; const y = scrollY, f = soft && document.activeElement?.dataset, sel = f && Object.entries(f)[0], h = (views[V.at] || views.load)(); if (h == null) return; app.innerHTML = h; if (soft) { scrollTo(0, y); if (sel) app.querySelector(`[data-${sel[0]}="${CSS.escape(sel[1])}"]`)?.focus({ preventScroll: true }); } }
+function draw1(soft) { head(); app.className = V.at == 'home' ? 'home' : 'two'; const y = scrollY, f = soft && document.activeElement?.dataset, sel = f && Object.entries(f)[0], h = (views[V.at] || views.load)(); if (h == null) return; app.innerHTML = h; if (soft) { scrollTo(0, y); if (sel) app.querySelector(`[data-${sel[0]}="${CSS.escape(sel[1])}"]`)?.focus({ preventScroll: true }); } }
 setInterval(() => { if (V.at != 'make') return; const l = V.until - Date.now(), e = $('#left'); if (e) e.textContent = clock(Math.max(0, l)); if (l < 0) { toast('', 'Your four minutes are up. Someone else can make it now.'); call('drop', { id: V.id }).catch(() => { }); home(); } }, 500);
 
 /* ---- your wallet ---- */
