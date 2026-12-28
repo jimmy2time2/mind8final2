@@ -26,7 +26,7 @@ function combos(ps) {
  const mats = ps.map(p => p ? matter(p.kind) : ''); for (const m of new Set(mats.filter(Boolean))) add('same', 'Same Cloth', '#ffffff', [0, 1, 2].filter(k => mats[k] == m)); return out.sort((a, b) => b.parts.length - a.parts.length);
 }
 const ALL = [...Object.entries(SETS).map(([id, s]) => [id, s[0], s[1]]), ['same', 'Same Cloth', '#ffffff']].flatMap(([id, name, color]) => [{ id: id + '2', name, color, perfect: false }, { id: id + '3', name, color, perfect: true }]);
-const level = n => STEPS.filter(s => n >= s).length, next = n => STEPS.find(s => s > n) || 0, card = (k, kind) => k + ':' + base(kind), worth = kind => WORTH[P.rarity(kind)];
+const level = n => STEPS.filter(s => n >= s).length, next = n => STEPS.find(s => s > n) || (n < 65 ? 25 + 10 * Math.max(0, Math.floor((n - 15) / 10)) : 0), card = (k, kind) => k + ':' + base(kind), worth = kind => WORTH[P.rarity(kind)];
 // how many copies of each card these parts add up to
 const count = rows => { const C = {}; for (const r of rows) if (plain(r.kind)) { const c = card(r.k, r.kind); C[c] = (C[c] || 0) + worth(r.kind); } return C; };
 // three jobs a day, the same for everyone
@@ -51,5 +51,20 @@ const icons = {
  top: () => art(g => { g.r(5, 2, 10, 8, '#ffd23a'); g.r(2, 3, 3, 5, '#e09a12'); g.r(15, 3, 3, 5, '#e09a12'); g.r(6, 10, 8, 2, '#ffd23a'); g.r(9, 12, 2, 3, '#e09a12'); g.r(5, 15, 10, 3, '#b8671a'); g.r(7, 3, 2, 6, '#fff0a0'); })
 };
 icons.quest = () => art(g => { g.r(4, 2, 12, 16, '#fff3cf'); g.r(4, 15, 12, 3, '#e8c98a'); g.r(6, 5, 8, 1, '#b98a4a'); g.r(6, 12, 8, 1, '#b98a4a'); [[6, 9], [7, 10], [8, 9], [9, 8], [10, 7]].forEach(([x, y]) => g.r(x, y, 2, 2, '#43b52f')); });
-P.game = { STEPS, WORTH, SETS, ALL, JOBS, MORE: { quest: 5, combo: 5 }, combos, setsOf, level, next, card, worth, count, jobs, quests, sparks, icons, inSet: id => Object.keys(IN).filter(n => IN[n].includes(id)) };
+// our place: a giant coin going down behind whoever stands on the stage. Its middle is always in view, the sides only on wide screens
+const room = () => {
+ const g = new Grid(200, 176), F = 138, sky = ['#ff5c9e', '#ff7597', '#ff8f88', '#ffab74', '#ffc55f'], q = (x, y, w, h, c) => { g.r(x, y, w, h, c); g.r(200 - x - w, y, w, h, c); };
+ for (let y = 0; y < F; y++) { const s = y / F * 5, k = Math.min(4, s | 0); g.r(0, y, 200, 1, sky[k]); if (k < 4 && s % 1 > .8) for (let x = y % 2 * 2; x < 200; x += 4) g.r(x, y, 2, 1, sky[k + 1]); }
+ [[56, '#e8890c'], [54, '#ffc02e'], [47, '#e8a013'], [45, '#ffdc52']].forEach(([a, c]) => g.e(100, 88, a, a, c)); for (let i = 0; i < 26; i++) g.r(66 + i, 78 - i, 5, 1, '#fff0a0');
+ // clouds, hills, floor
+ [[14, 40], [36, 74]].forEach(([x, y]) => { q(x, y, 24, 5, '#ffe3ea'); q(x + 4, y - 4, 12, 4, '#ffe3ea'); q(x + 8, y - 7, 5, 3, '#ffe3ea'); q(x, y + 4, 24, 1, '#ffb9cb'); });
+ [[4, 134, 34, 34, '#8d3bdf'], [44, 142, 26, 26, '#7527c4']].forEach(([x, y, a, b, c]) => { g.e(x, y, a, b, c); g.e(199 - x, y, a, b, c); }); g.r(0, F, 200, 38, '#a56bff'); g.r(0, F, 200, 2, '#d0a8ff');
+ for (let y = F + 7, h = 6; y < 176; y += h, h += 3) g.r(0, y, 200, 1, '#8c4df2'); for (let i = -9; i < 10; i++) for (let y = F + 2; y < 176; y++) g.p(Math.round(100 + i * (11 + (y - F) * .5)), y, '#8c4df2');
+ [[60, 11, '#7a35e0'], [56, 9, '#c79bff'], [44, 6, '#dcbfff']].forEach(([a, b, c]) => g.e(100, 163, a, b, c)); return g;
+};
+// after the last level a card earns stars, one for every ten more uses, five at most
+const star = n => n < 25 ? 0 : Math.min(5, Math.floor((n - 15) / 10));
+// how somebody looks: the cards they chose, and where they chose none, the face their wallet gives them
+const look = (cards, w) => P.faceOf(w).map((p, k) => cards?.[k] ? { kind: cards[k].slice(2), seed: [...cards[k]].reduce((h, x) => h * 31 + x.charCodeAt(0) & 65535, 7) } : p);
+P.game = { room, star, look, STEPS, WORTH, SETS, ALL, JOBS, MORE: { quest: 5, combo: 5 }, combos, setsOf, level, next, card, worth, count, jobs, quests, sparks, icons, inSet: id => Object.keys(IN).filter(n => IN[n].includes(id)) };
 })(Parts);
