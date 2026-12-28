@@ -37,4 +37,4 @@ module.exports = ({ xai, db, say, P, on }) => {
  }
  return { all, look };
 };
-Object.assign(module.exports, { clean, fits, ASK });
+Object.assign(module.exports, { clean, fits, ASK, BAD });

@@ -124,7 +124,8 @@ const feet={
  Chicken(g,r,t){const c='#ffc03a',b=pick(r,['#ffffff','#c9803a','#ff9ed2']);g.e(30,2,15,6,b);[0,1].forEach(k=>{const u=legsUp(t,k),x=k?35:22;g.r(x,6,2,9-u,c);g.r(x-4,15-u,10,2,c);g.r(x-4,16-u,2,3,c);g.r(x,16-u,2,3,c);g.r(x+4,16-u,2,3,c)})}};
 const KITS=[heads,bodies,feet],WHAT=['head','body','feet'],kinds=KITS.map(k=>Object.keys(k).filter(n=>n!='Bag'));
 // what this one is wearing, worked out from its number
-const extra=(k,p)=>{const r=rng(p.seed*104729+k);return k==0?{hat:pick(r,HATS),face:pick(r,FACES)}:k==1?{held:p.kind.endsWith('Chef')?'none':pick(r,HELD)}:{}};
+const pinned={};
+const extra=(k,p)=>{if(pinned[p.kind])return pinned[p.kind];const r=rng(p.seed*104729+k);return k==0?{hat:pick(r,HATS),face:pick(r,FACES)}:k==1?{held:p.kind.endsWith('Chef')?'none':pick(r,HELD)}:{}};
 function raw(k,p,t){const w=extra(k,p),r=rng(p.seed*31+5);let g=new Grid(W,k?HT[k]:32);KITS[k][p.kind](g,rng(p.seed*7919+13),t|0);if(k==1)hold(g,w.held,r);if(k==0){wear(g,w.face,r);const o=new Grid(W,HT[0]);o.put(g,0,8);let y=0;const x=p.kind.endsWith('Frog')?22:29;while(y<30&&!o.at(x,y)&&!o.at(30,y))y++;y=Math.max(7,y);hat(o,y,w.hat,r);g=o}return g}
 // light from the top left, dark on the lower right, then an ink line around everything
 function finish(g){const o=new Grid(g.w,g.h);for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const c=g.g[y*g.w+x];if(!c){if(g.at(x-1,y)||g.at(x+1,y)||g.at(x,y-1)||g.at(x,y+1))o.p(x,y,INK);continue}if(c==INK){o.p(x,y,c);continue}const e=(a,b)=>!g.at(x+a,y+b);o.p(x,y,e(1,0)||e(2,0)||e(0,1)||e(0,2)?dark(c):e(-1,0)||e(0,-1)?lite(c):c)}return o}
@@ -144,4 +145,4 @@ function paint(cv,g){if(cv.width!=g.w||cv.height!=g.h){cv.width=g.w;cv.height=g.
 // two robots
 function bot(col,o={}){const g=new Grid(26,28),[c,d,l]=col;g.r(4,8,18,15,c);g.r(12,4,2,4,d);g.r(10,2+(o.up?-1:0),6,3,l);g.r(6,11,14,8,INK);g.r(4,21,18,2,d);g.r(1,12,3,5,d);g.r(22,12,3,5,d);const m=o.mood;if(o.blink||m=='sad'){g.r(8,14,3,1,l);g.r(15,14,3,1,l)}else if(m=='mad'){g.r(8,13,3,2,l);g.r(15,13,3,2,l);g.r(8,12,1,1,l);g.r(17,12,1,1,l)}else{g.r(8,12,3,3,l);g.r(15,12,3,3,l)}if(o.talk)g.r(9,16,8,2,l);else if(m=='sad'){g.r(10,16,6,1,l);g.r(9,17,1,1,l);g.r(16,17,1,1,l)}else g.r(10,17,6,1,l);if(m=='sad'&&o.drip!=null)g.r(18,15+o.drip%8,1,2,'#6fd0ff');return finish(g)}
 const BOTS=[['#ff6a3d','#c43f16','#ffffff'],['#3f7bff','#1d4fc4','#ffd84a']];
-return{kit:{INK,pick,dark,lite,eyes,mouth,arms,legsUp,skin,loud,cols},square,backdrop,SQ,BGS,raw,extra,HATS,FACES,HELD,W,H,INK,Grid,rng,pick,kinds,WHAT,KITS,one,whole,paint,bot,BOTS,finish}})();
+return{kit:{INK,pick,dark,lite,eyes,mouth,arms,legsUp,skin,loud,cols},square,backdrop,SQ,BGS,raw,extra,HATS,FACES,HELD,W,H,INK,Grid,rng,pick,kinds,WHAT,KITS,one,whole,paint,pinned,bot,BOTS,finish}})();
