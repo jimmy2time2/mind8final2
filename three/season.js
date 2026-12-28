@@ -42,7 +42,7 @@ P.scene = (n, t = 3) => { const g = new P.Grid(S, S); scenes[n].draw(g, t); retu
 const TOP = 20, STEP = 40, FREE = [2, 6, 10, 14, 18], SCENE = { 1: 0, 10: 1, 19: 2 }, memo = {};
 const shuffled = (L, r) => { const a = [...L]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 P.season = {
- TOP, STEP, PRICE: 1e8, LAST: 3, COST: [.003, .006], POINTS: { part: [10, 3], trio: [15, 2] }, MONTH: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+ TOP, STEP, PRICE: 1e8, LAST: 3, COST: .006, POINTS: { part: [10, 3], trio: [15, 2] }, MONTH: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
  of: day => day.slice(0, 7), name: id => T[+id.slice(5) - 1][0], month: id => P.season.MONTH[+id.slice(5) - 1],
  left: day => new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7), 0)).getUTCDate() - +day.slice(8, 10) + 1,
  level: pts => Math.min(TOP, 1 + Math.floor(pts / STEP)),
@@ -58,5 +58,5 @@ P.gifts = {
  donut: { name: 'Donut', price: 3e7, art: () => icon(g => { g.e(9, 9, 7.5, 7, '#d99a55'); g.e(9, 8, 7, 6, '#ff8fc4'); g.e(9, 8.5, 2.5, 2, '#8a5a34'); [[4, 6], [7, 3], [13, 6], [12, 11], [5, 11]].forEach(([x, y], i) => g.r(x, y, 2, 1, ['#ffffff', '#ffe04a', '#3f9bff'][i % 3])); }) },
  crown: { name: 'Crown', price: 1e8, art: () => icon(g => { g.r(2, 8, 14, 7, '#ffc93a'); g.r(2, 4, 3, 5, '#ffc93a'); g.r(8, 2, 3, 7, '#ffc93a'); g.r(13, 4, 3, 5, '#ffc93a'); g.r(4, 11, 2, 2, '#e8344f'); g.r(8, 11, 2, 2, '#3f9bff'); g.r(12, 11, 2, 2, '#4fd06a'); }) },
  rocket: { name: 'Rocket', price: 5e8, art: () => icon(g => { g.e(9, 7, 4, 6.5, '#f2f2f8'); g.r(6, 1, 6, 3, '#e8344f'); g.e(9, 7, 1.8, 1.8, '#3f9bff'); g.r(3, 9, 3, 5, '#e8344f'); g.r(12, 9, 3, 5, '#e8344f'); g.r(7, 13, 4, 3, '#ffb03a'); }) }
-}; P.GIFT_CUT = .1;
+}; P.GIFT_CUT = .1; P.FEE_CUT = .1;
 })(Parts);

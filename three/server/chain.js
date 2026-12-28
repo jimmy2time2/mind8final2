@@ -1,5 +1,5 @@
 // Solana. Nothing here can spend anyone's SOL: people sign with their own wallet.
-// A launch is one transaction: the price, the coin and the split of Pump.fun's creator fees between its makers. All of it happens or none of it.
+// A launch is one transaction: the price, the coin and the split of Pump.fun's creator fees: 90% for its makers in equal parts, 10% for the site. All of it happens or none of it.
 const { Connection, Keypair, PublicKey, SystemProgram, ComputeBudgetProgram, TransactionMessage, VersionedTransaction, AddressLookupTableProgram } = require('@solana/web3.js');
 const { PUMP_SDK, OnlinePumpSdk, bondingCurvePda, getBuyTokenAmountFromSolAmount, newBondingCurve } = require('@pump-fun/pump-sdk'), BN = require('bn.js'), { createHash, createPublicKey, verify } = require('node:crypto');
 const GENESIS = { '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d': 'mainnet', 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG': 'devnet' };
@@ -15,7 +15,7 @@ const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz', b58 = 
 const FREE = { mainnet: 'https://solana-rpc.publicnode.com,https://api.mainnet-beta.solana.com', devnet: 'https://api.devnet.solana.com' };
 const SUPPLY = 1e15;// a billion coins with six decimals
 
-module.exports = ({ rpc, kv, setKv, say, treasury, price }) => {
+module.exports = ({ rpc, kv, setKv, say, treasury, price, cut = .1 }) => {
  const L = (FREE[rpc || 'mainnet'] || rpc).split(',').map(s => s.trim()).filter(Boolean); let at = 0;
  const hop = async (_, o) => { let last; for (let i = 0; i < L.length * 2; i++) { try { const r = await fetch(L[at], { ...o, signal: AbortSignal.timeout(20000) }); if (r.status != 429 && r.status != 403 && r.status < 500) return r; last = r; } catch (e) { last = e; } at = (at + 1) % L.length; if (i >= L.length - 1) await wait(700); } if (last instanceof Error) throw last; return last; };
  const conn = new Connection(L[0], { commitment: 'confirmed', confirmTransactionInitialTimeout: 60000, disableRetryOnRateLimit: true, fetch: hop }), sdk = new OnlinePumpSdk(conn);
@@ -24,14 +24,14 @@ module.exports = ({ rpc, kv, setKv, say, treasury, price }) => {
  async function settings() { if (global && Date.now() - globalAt < 6e5) return; global = await sdk.fetchGlobal(); feeConfig = await sdk.fetchFeeConfig().catch(() => null); globalAt = Date.now(); start = Number(global.initialVirtualSolReserves) / Number(global.initialVirtualTokenReserves); if (!(start > 0)) throw Error('Could not read the Pump.fun settings'); }
 
  /* ---- what a launch is made of ---- */
- const shares = (makers, payer) => makers.length > 1 || makers[0] != payer;
+ // equal parts for the makers, the rest for the site. Whoever pays gets no more than the others
+ const split = makers => { const us = Math.round(cut * 1e4), each = Math.floor((1e4 - us) / makers.length), S = new Map(makers.map(m => [m, each])); S.set(treasury, (S.get(treasury) || 0) + 1e4 - each * makers.length); return [...S].filter(([, n]) => n > 0).map(([a, n]) => ({ address: key(a), shareBps: n })); };
  async function launchIxs(c, makers, payer, toUs) {
   const me = key(payer), mint = key(c.mint), out = [];
   if (toUs > 0) out.push(SystemProgram.transfer({ fromPubkey: me, toPubkey: key(treasury), lamports: toUs }));
   out.push(await PUMP_SDK.createV2Instruction({ mint, name: c.name, symbol: c.tick, uri: c.uri, creator: me, user: me, mayhemMode: false }));
-  // alone, the maker simply is the creator. Otherwise the fees are split in equal parts between the makers, fixed for good. Whoever pays gets no more than the rest
-  if (shares(makers, payer)) { const each = Math.floor(1e4 / makers.length), list = [...makers].sort((x, y) => (y == payer) - (x == payer));
-   out.push(await PUMP_SDK.createFeeSharingConfig({ creator: me, mint, pool: null }), await PUMP_SDK.updateFeeShares({ authority: me, mint, currentShareholders: [me], newShareholders: list.map((m, i) => ({ address: key(m), shareBps: each + (i ? 0 : 1e4 - each * makers.length) })), bondingCurveComplete: false })); }
+  // fixed for good: nobody can change the split afterwards, not even this server
+  out.push(await PUMP_SDK.createFeeSharingConfig({ creator: me, mint, pool: null }), await PUMP_SDK.updateFeeShares({ authority: me, mint, currentShareholders: [me], newShareholders: split(makers), bondingCurveComplete: false }));
   return out;
  }
  // the accounts that are the same for every coin live in a small table on Solana, or the transaction would be too long to send
@@ -42,7 +42,7 @@ module.exports = ({ rpc, kv, setKv, say, treasury, price }) => {
   const need = await shared(), id = createHash('sha1').update(need.join()).digest('hex').slice(0, 12), had = kv('table:' + net + ':' + id);
   if (had) { const t = (await conn.getAddressLookupTable(new PublicKey(had))).value; if (t && need.every(k => t.state.addresses.some(a => a.toBase58() == k))) { table = t; return; } }
   own = JSON.parse(kv('own') || 'null'); if (!own) { own = fresh(); setKv('own', JSON.stringify(own)); }
-  const me = kp(own.secret); if (await conn.getBalance(me.publicKey) < 8e6) { say('One step left. To launch coins made by more than one person, send 0.01 SOL, once, to', own.pub); return; }
+  const me = kp(own.secret); if (await conn.getBalance(me.publicKey) < 8e6) { say('One step left. To switch launching on, send 0.01 SOL, once, to', own.pub); return; }
   const slot = await conn.getSlot('finalized'), [make, addr] = AddressLookupTableProgram.createLookupTable({ authority: me.publicKey, payer: me.publicKey, recentSlot: slot }), add = AddressLookupTableProgram.extendLookupTable({ lookupTable: addr, authority: me.publicKey, payer: me.publicKey, addresses: need.map(k => new PublicKey(k)) });
   // frozen: nobody can change it afterwards, not even this server
   const tx = await pack(own.pub, 60000, [make, add, AddressLookupTableProgram.freezeLookupTable({ lookupTable: addr, authority: me.publicKey })]); tx.sign([me]); await push(tx); setKv('table:' + net + ':' + id, addr.toBase58());
@@ -67,16 +67,16 @@ module.exports = ({ rpc, kv, setKv, say, treasury, price }) => {
  }
  // tried on Solana without sending it: what would really leave this wallet?
  async function cost(tx, wallet) { const before = await conn.getBalance(key(wallet)), r = (await conn.simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true, accounts: { encoding: 'base64', addresses: [wallet] } })).value; if (r.err) throw why(JSON.stringify(r.err) + (r.logs || []).join(' ')); return before - r.accounts[0].lamports; }
- const tableFor = (makers, payer) => { if (!shares(makers, payer)) return null; if (!table) throw oops('table'); return table; };
+ const tableFor = () => { if (!table) throw oops('table'); return table; };
  // free addresses only answer for ten accounts at a time
  const many = async K => { const out = []; for (let i = 0; i < K.length; i += 10) out.push(...await conn.getMultipleAccountsInfo(K.slice(i, i + 10))); return out; };
  return {
   open, key, fresh, get net() { return net; }, get table() { return !!table; }, setup: () => table ? null : setup(),
   // with a pass our part is nothing, and only Solana's own cost is left.
   // Otherwise the whole price is `price`. What Solana itself charges comes out of it, and the rest is ours
-  async launchTx(c, makers, payer, free) { if (free) { const T = tableFor(makers, payer), tx = await pack(payer, 700000, await launchIxs(c, makers, payer, 0), T), rent = await cost(tx, payer); return { tx: b64(tx), ours: 0, rent }; } if (await conn.getBalance(key(payer)) < price + 2e6) throw oops('poor'); const T = tableFor(makers, payer), rent = await cost(await pack(payer, 700000, await launchIxs(c, makers, payer, 1), T), payer) - 1, ours = price - rent; if (ours < 0) throw oops('failed', 'Solana costs more than the price: ' + rent); return { tx: b64(await pack(payer, 700000, await launchIxs(c, makers, payer, ours), T)), ours, rent }; },
+  async launchTx(c, makers, payer, free) { if (free) { const T = tableFor(), tx = await pack(payer, 700000, await launchIxs(c, makers, payer, 0), T), rent = await cost(tx, payer); return { tx: b64(tx), ours: 0, rent }; } if (await conn.getBalance(key(payer)) < price + 2e6) throw oops('poor'); const T = tableFor(), rent = await cost(await pack(payer, 700000, await launchIxs(c, makers, payer, 1), T), payer) - 1, ours = price - rent; if (ours < 0) throw oops('failed', 'Solana costs more than the price: ' + rent); return { tx: b64(await pack(payer, 700000, await launchIxs(c, makers, payer, ours), T)), ours, rent }; },
   // the coin's own signature goes on last, here. Until then nothing can be sent, so nobody can pay twice
-  async launch(c, makers, payer, ours, raw) { const tx = check(raw, payer, await launchIxs(c, makers, payer, ours), tableFor(makers, payer)); tx.sign([kp(c.secret)]); return push(tx); },
+  async launch(c, makers, payer, ours, raw) { const tx = check(raw, payer, await launchIxs(c, makers, payer, ours), tableFor()); tx.sign([kp(c.secret)]); return push(tx); },
   exists: async mint => !!(await conn.getAccountInfo(bondingCurvePda(key(mint)))),
   // how much SOL buys this share of a coin right now, or how big a share this SOL buys
   async quote(mint, { sol, pct }) { await settings(); const a = await conn.getAccountInfo(bondingCurvePda(key(mint))); if (!a) throw oops('failed', 'no curve'); const curve = PUMP_SDK.decodeBondingCurve(a); if (curve.complete) throw oops('done'); const get = l => getBuyTokenAmountFromSolAmount({ global, feeConfig, mintSupply: curve.tokenTotalSupply, bondingCurve: curve, amount: new BN(l), quoteMint: curve.quoteMint });
@@ -91,6 +91,10 @@ module.exports = ({ rpc, kv, setKv, say, treasury, price }) => {
   async give(wallet, ixs, raw, before) { const tx = check(raw, wallet, ixs); before(b58(tx.signatures[0])); return push(tx); },
   async status(sig) { const s = (await conn.getSignatureStatuses([sig], { searchTransactionHistory: true })).value[0]; return !s ? '' : s.err ? 'failed' : s.confirmationStatus == 'processed' ? '' : 'paid'; },
   buy: async (wallet, ixs, raw) => push(check(raw, wallet, ixs)),
+  // creator fees wait on Solana until somebody asks Pump.fun to hand them out. Anyone may ask, and everyone gets their own part at once
+  async fees(mint) { const f = await sdk.getMinimumDistributableFee(key(mint)); return f.canDistribute ? Number(f.distributableFees) : 0; },
+  async payoutTx(mint, wallet) { const { instructions: ixs } = await sdk.buildDistributeCreatorFeesInstructions(key(mint), { payer: key(wallet) }), tx = await pack(wallet, 400000, ixs, table); await cost(tx, wallet); return { ixs, tx: b64(tx) }; },
+  payout: async (wallet, ixs, raw) => push(check(raw, wallet, ixs, table)),
   curves: async M => (await many(M.map(m => bondingCurvePda(key(m))))).map((a, j) => { try { const b = a && PUMP_SDK.decodeBondingCurve(a), p = b && Number(b.virtualQuoteReserves) / Number(b.virtualTokenReserves); return b ? { mint: M[j], done: b.complete, up: Math.round((p / start - 1) * 100) } : null; } catch { return null; } }),
   // how much of a coin each maker holds, read from Solana. null when it couldn't be read
   held: async pairs => (await many(pairs.map(([w, m]) => ata(key(w), key(m))))).map(a => a && a.data.length >= 72 ? Number(a.data.readBigUInt64LE(64)) / SUPPLY * 100 : 0),

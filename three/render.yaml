@@ -1,0 +1,21 @@
+# Three people, one coin, on Render. Private until DOOR is removed. Render asks for the two values below; neither belongs in this file.
+services:
+  - type: web
+    name: three-people-one-coin
+    runtime: docker
+    plan: starter
+    branch: claude/sharp-hamilton-2co8a7
+    autoDeployTrigger: "off"
+    dockerfilePath: ./three/Dockerfile
+    dockerContext: ./three
+    healthCheckPath: /healthz
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: TREASURY # your own public Solana address. The SOL people pay goes there
+        sync: false
+      - key: DOOR # a word you choose. Only people who know it get in. Remove it to open the site
+        sync: false
+      # optional, later: SITE_URL (your own domain), RPC_URL (a paid Solana connection), XAI_API_KEY (parts from the news)
