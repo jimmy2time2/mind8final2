@@ -22,7 +22,7 @@ function settle(c,now,cfg=R.CFG,emit=()=>{},rand=Math.random){
   c.hp=R.cl(c.hp+(target-c.hp)*(1-exp(-dt/cfg.smoothHours)),1,100);const was=c.state;R.settleState(c,now,cfg);if(was&&was!==c.state)say('state',{state:c.state,was});
   c.low=c.hp<cfg.deathHealth?(c.low||0)+dt:max(0,(c.low||0)-dt*2);if(c.low>=cfg.deathHours){die(c,now,say);return c}
   if(c.m.cap>c.ath*1.15&&now-(c.athAt||0)>8*H&&c.age>12){c.ath=c.m.cap;c.athAt=now;say('ath')}else c.ath=max(c.ath,c.m.cap);
-  if(!c.grad&&c.m.cap>=69e3){c.grad=now;c.xp+=6;say('grad')}
+  if(!c.grad&&!c.curve&&(c.m.cap>=69e3||c.left)){c.grad=now;c.xp+=6;say('grad')}
   for(const n of[10,100,500,1000,5000,10000])if(c.pals>=n&&(c.mile||0)<n){c.mile=n;if(c.age>1)say('holders',{n})}
   const yrs=[[168,'one week old'],[720,'one month old'],[2400,'100 days old'],[7200,'300 days old'],[8760,'one year old']];for(const[a,l]of yrs)if(c.age>=a&&(c.bday||0)<a){c.bday=a;say('birthday',{label:l})}
   /* growing takes time, health and company. Money alone can't rush it. */

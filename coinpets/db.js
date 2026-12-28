@@ -1,0 +1,6 @@
+/* A small SQLite database, built into Node. Migrations run in order, once each. */
+const{DatabaseSync}=require('node:sqlite'),fs=require('node:fs'),path=require('node:path');
+module.exports=(file=':memory:')=>{const d=new DatabaseSync(file);d.exec('PRAGMA journal_mode=WAL;PRAGMA synchronous=NORMAL;PRAGMA foreign_keys=ON;PRAGMA busy_timeout=4000');
+const dir=path.join(__dirname,'migrations'),v=d.prepare('PRAGMA user_version').get().user_version;fs.readdirSync(dir).filter(f=>/^\d+.*\.sql$/.test(f)).sort().forEach(f=>{const n=parseInt(f,10);if(n<=v)return;d.exec('BEGIN');try{d.exec(fs.readFileSync(path.join(dir,f),'utf8'));d.exec('PRAGMA user_version='+n);d.exec('COMMIT')}catch(e){d.exec('ROLLBACK');throw e}});
+const memo=new Map(),q=s=>{let p=memo.get(s);if(!p)memo.set(s,p=d.prepare(s));return p};
+return{run:(s,...a)=>q(s).run(...a),get:(s,...a)=>q(s).get(...a),all:(s,...a)=>q(s).all(...a),tx(f){d.exec('BEGIN IMMEDIATE');try{const r=f();d.exec('COMMIT');return r}catch(e){d.exec('ROLLBACK');throw e}},setting(k,v){if(v===undefined){const r=q('SELECT value FROM settings WHERE key=?').get(k);return r?JSON.parse(r.value):null}q('INSERT INTO settings VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run(k,JSON.stringify(v))},close:()=>d.close()}};

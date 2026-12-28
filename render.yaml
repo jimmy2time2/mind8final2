@@ -16,3 +16,9 @@ services:
       - { key: HATCH_SOL, value: "0.05" }
       - { key: RPC_URL, sync: false }
       - { key: PAY_TO, sync: false }
+      # Everything below is optional. See coinpets/.env.example.
+      - { key: ADMIN_WALLETS, sync: false }
+      - { key: FEE_ACCOUNT, sync: false }
+      - { key: TRADE_FEE_BPS, value: "100" }
+      - { key: JUP_API_KEY, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }
