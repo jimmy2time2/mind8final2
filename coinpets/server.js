@@ -1,9 +1,9 @@
 /* Coin Pets server. Run: node server.js. Settings (all optional): PORT, RPC_URL, PUBLIC_URL, PAY_TO, HATCH_SOL, DATA_FILE */
 const http=require('node:http'),fs=require('node:fs'),A=require('./pets.js'),E=require('./engine.js'),card=require('./card.js'),{make,isAddress,CODE,PAGE,Oops}=require('./live.js');
-const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),page=fs.readFileSync(__dirname+'/index.html','utf8').replaceAll('src="','src="/'),STAT={};for(const f of['pets.js','engine.js','real.js'])STAT['/'+f]=fs.readFileSync(__dirname+'/'+f);
+const SHAPE=RegExp(`^${A.LOOK}[0-3]?$`),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),page=fs.readFileSync(__dirname+'/index.html','utf8').replaceAll('src="','src="/'),STAT={};for(const f of['pets.js','engine.js','real.js'])STAT['/'+f]=fs.readFileSync(__dirname+'/'+f);
 const CSP="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src 'self';base-uri 'none';form-action 'none';frame-ancestors 'none'";
 const line=p=>{const c=p.m.change?.h24;return Number.isFinite(c)?`PRICE ${c>=0?'+':''}${Math.round(c)}% TODAY`:'NEW COIN'};
-function serve(L=make()){let hits=new Map();setInterval(()=>hits=new Map(),60e3).unref();
+function serve(L=make()){let hits=new Map(),laid=new Map();setInterval(()=>laid=new Map(),864e5).unref();setInterval(()=>hits=new Map(),60e3).unref();
 const limit=(req,k,n)=>{const ip=(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',')[0].trim()+k,c=(hits.get(ip)||0)+1;hits.set(ip,c);if(c>n)throw new Oops(429,'Slow down a little. Try again in a minute.')};
 const body=req=>new Promise((ok,no)=>{let s='';req.on('data',d=>{s+=d;if(s.length>2000){no(new Oops(413,'Too long.'));req.destroy()}});req.on('end',()=>{try{const o=JSON.parse(s);if(!o||typeof o!=='object')throw 0;ok(o)}catch{no(new Oops(400,'That didn’t make sense.'))}});req.on('error',no)});
 async function html(req,res,id){let t='Coin Pets',d='Every coin is a pet. The market decides how it feels.',img='';const base=(process.env.PUBLIC_URL||process.env.RENDER_EXTERNAL_URL)?.replace(/\/$/,'')||(/^[a-z0-9.:-]+$/i.test(req.headers.host||'')?`${req.headers['x-forwarded-proto']==='https'?'https':'http'}://${req.headers.host}`:'');
@@ -13,11 +13,11 @@ res.setHeader('content-type','text/html; charset=utf-8');res.setHeader('content-
 return http.createServer(async(req,res)=>{const u=new URL(req.url,'http://x'),path=u.pathname,json=(o,c=200)=>{res.writeHead(c,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(o))};
 res.setHeader('x-content-type-options','nosniff');res.setHeader('referrer-policy','no-referrer');
 try{const m=path.match(/^\/(p|card|art|api\/pet|api\/find|api\/wallet|api\/hatch)\/([A-Za-z0-9]{3,44})(\.png)?$/),[,k,id]=m||[];
-if(req.method==='POST'){if(!/^application\/json/.test(req.headers['content-type']||''))throw new Oops(415,'JSON only.');if(path==='/api/hatch'){limit(req,'h',6);return json(L.hatch(await body(req)))}if(path==='/api/claim'){limit(req,'c',12);return json(await L.claim(await body(req)))}throw new Oops(404,'Not found')}
+if(req.method==='POST'){if(!/^application\/json/.test(req.headers['content-type']||''))throw new Oops(415,'JSON only.');if(path==='/api/hatch'){limit(req,'h',6);const b=await body(req),ip=(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',')[0].trim(),k=laid.get(ip)||0;if(k>=20)throw new Oops(429,'That’s a lot of eggs for one day. Come back tomorrow.');const o=L.hatch(b);laid.set(ip,k+1);return json(o)}if(path==='/api/claim'){limit(req,'c',12);return json(await L.claim(await body(req)))}throw new Oops(404,'Not found')}
 if(req.method!=='GET'&&req.method!=='HEAD')throw new Oops(405,'Not allowed');
 if(path==='/healthz')return res.end('ok');if(path==='/')return await html(req,res);if(STAT[path]){res.setHeader('content-type','text/javascript; charset=utf-8');return res.end(STAT[path])}
 if(k==='p'&&(isAddress(id)||PAGE.test(id))){limit(req,'p',60);return await html(req,res,id)}
-if(k==='art'&&/^[0-4][0-5][0-7]$/.test(id)){res.writeHead(200,{'content-type':'image/png','cache-control':'public,max-age=86400'});return res.end(card.coin(A.fromLook(id)))}
+if(k==='art'&&SHAPE.test(id)){res.writeHead(200,{'content-type':'image/png','cache-control':'public,max-age=86400'});return res.end(card.coin(A.fromLook(id)))}
 if(k==='card'){limit(req,'k',60);const p=await L.pet(id);if(p.egg)throw new Oops(404,'Not hatched yet.');res.writeHead(200,{'content-type':'image/png','cache-control':'public,max-age=300'});return res.end(card.share(A.fromLook(p.look),E.read(p.m),{n:p.n,line:line(p)}))}
 if(path.startsWith('/api/'))limit(req,'a',90);
 if(path==='/api/around')return json(await L.around());if(path==='/api/coins')return json(await L.coins((u.searchParams.get('ids')||'').split(',')));
