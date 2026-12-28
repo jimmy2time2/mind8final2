@@ -12,7 +12,8 @@ Settings are in `.env.example`. Put them in your host's dashboard. **Never put a
 1. On Render, make a Blueprint from this repository. `render.yaml` sets up the server and a disk.
 2. Fill in `RPC_URL` (your own Solana connection) and `PAY_TO` (your wallet's public address).
 3. Add your wallet to `ADMIN_WALLETS`, open the site, connect, sign in, then Profile, Settings, Owner dashboard.
-4. For the trading fee, make a wrapped-SOL token account for your wallet and put its address in `FEE_ACCOUNT`.
+4. Trading and launching coins inside the site are **off**. Every coin links to pump.fun or DEX Screener instead. Money comes from hatching custom pets and from special looks (`PAY_TO`, `HATCH_SOL`).
+   To open them later, set `TRADING=on` or `LAUNCHING=on`. Ask a lawyer first. For the trading fee, also make a wrapped-SOL token account for your wallet and put its address in `FEE_ACCOUNT`.
 5. Back up the disk. It holds `pets.json` (paid eggs) and `world.db` (everything else).
 
 One server handles this well. SQLite and the live stream live in one process, so don't run two copies against the same disk.

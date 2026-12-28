@@ -16,6 +16,8 @@ services:
       - { key: HATCH_SOL, value: "0.05" }
       - { key: RPC_URL, sync: false }
       - { key: PAY_TO, sync: false }
+      - { key: TRADING, value: "off" }
+      - { key: LAUNCHING, value: "off" }
       # Everything below is optional. See coinpets/.env.example.
       - { key: ADMIN_WALLETS, sync: false }
       - { key: FEE_ACCOUNT, sync: false }

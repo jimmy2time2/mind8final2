@@ -31,3 +31,5 @@ Server-sent events. Each message has one of: `c` (creatures that changed), `e` (
 
 ## Pages
 `/p/<coin>` a creature, `/card/<coin>.png` its picture, `/embed/<coin>` for other websites, `/practice` the practice world, `/healthz`.
+
+Quotes, `swap`, `trade`, `launch` and `send` answer 403 unless the owner sets `TRADING=on` or `LAUNCHING=on`.

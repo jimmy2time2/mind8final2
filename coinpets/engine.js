@@ -30,7 +30,7 @@ function read(m,care=0){
   if(age<1&&d.b+d.s<5){stats.food=Math.max(stats.food,60);why='It just hatched.'}
   else if(d.b+d.s===0||liq<300){mood='ghost';why=liq<300?'Almost no money is left in its pool.':'Nobody traded it for a day.'}
   else if(d.c<=-55||a.c<=-35){mood='sick';why=a.c<=-35?`The price fell ${pc(a.c)} in an hour.`:`The price fell ${pc(d.c)} in a day.`}
-  else if(stats.food<28){mood='hungry';why=turnover*busy<.25?'Very few people trade it.':'Far fewer people are buying than usual.'}
+  else if(stats.food<28){mood='hungry';why=turnover*busy<.25?'Its main pool is very quiet.':'Its main pool has far fewer buys than usual.'}
   else if(a.c<=-wild*1.2){mood='scared';why=`The price dropped ${pc(a.c)} in an hour.`}
   else if(stats.clean<32){mood='dirty';why=`${Math.round(100*(a.s+q.s?a.b+a.s>8?a.s/(a.b+a.s):q.s/(q.b+q.s):0))}% of recent trades were sales.`}
   else if(rate>2.2&&a.c>0&&fake<.5){mood='hyper';why=`${rate.toFixed(1)} times more trades than usual.`}

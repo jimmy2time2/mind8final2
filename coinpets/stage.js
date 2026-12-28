@@ -23,8 +23,10 @@ const memory=c=>{const h=c.hist[1+floor(random()*(c.hist.length-1))];return({evo
 const actors=new Map(),actor=c=>{let a=actors.get(c.id);if(!a){a=new Actor(c);a.t0=now()-random()*4;actors.set(c.id,a)}a.c=c;return a};
 const moods=new WeakMap(),mooded=c=>{let m=moods.get(c);const t=performance.now();if(!m||t-m.t>900){m={t,r:E.read({...c.m,age:c.age},c.care||0)};if(c.dead)m.r={...m.r,mood:'ghost',why:c.cause||'It is resting.'};else if(m.r.mood==='ghost')m.r={...m.r,mood:'sleepy',why:'It’s very quiet around here.'};moods.set(c,m)}return m.r};
 const now=()=>performance.now()/1e3;
+/* someone facing left lunges left */
+const mirror=(p,f)=>f&&p.dx?{...p,dx:-p.dx}:p;
 /* put one creature into a picture. x = middle, y = feet, both in picture pixels */
-function act(g,a,t,x,y,o={}){const c=a.c,u=t-a.t0,p=M.pose(a.move,u,a.dur,R.PERSON[c.per]),q=mooded(c),dead=!!c.dead,z=o.z||1;let face=p.face,stage=null;
+function act(g,a,t,x,y,o={}){const c=a.c,u=t-a.t0,p=mirror(M.pose(a.move,u,a.dur,R.PERSON[c.per]),o.flip),q=mooded(c),dead=!!c.dead,z=o.z||1;let face=p.face,stage=null;
 if(face==='ok'&&!dead)face=A.FACE[q.mood]&&A.FACE[q.mood]!=='dead'?(q.mood==='sleepy'?'ok':A.FACE[q.mood]):['sad','hungry','sick','scared','dirty'].includes(q.mood)&&a.pr===0?'sad':'ok';if(dead&&a.move!=='death')face='dead';
 const so={mood:face,step:p.step&&!calm,blink:p.blink&&!calm,ghost:dead&&a.move!=='death'||a.move==='death'&&u>a.dur*.6,sick:c.state==='Sick'||c.state==='Critical',dirty:q.mood==='dirty'&&!c.washed};
 if(a.move==='hatch'&&u<a.dur){const k=u/a.dur;if(k<.66){A.eggAt(g,round(x),round(y-25),c.pal?0:c.col,k<.3?0:k<.5?1:3,k>.15?floor(sin(t*30)*1.6):0);return 26}if(k<.74){so.white=1}}

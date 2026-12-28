@@ -26,7 +26,8 @@ Done means it runs and was tested. "Needs" means the code is there but waits for
 
 ## Needs a setting from you
 - [ ] `PAY_TO`: hatch fees and paid sheets. Until then both are free
-- [ ] `FEE_ACCOUNT`: the trading fee. Until then trading is free
+- [ ] `TRADING` and `LAUNCHING`: both start off, and the server refuses those requests. Turn them on only after a lawyer says yes
+- [ ] `FEE_ACCOUNT`: the trading fee, only needed once `TRADING=on`
 - [ ] `RPC_URL`: your own Solana connection, before real visitors
 - [ ] `GEMINI_API_KEY`: smarter "describe your pet" and pets answering in chat. Built-in rules work without it
 - [ ] Hosting. Nothing is online yet
