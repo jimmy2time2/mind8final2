@@ -1,0 +1,11 @@
+/* one short video and one square picture for every coin in coins.json: node film/kit.cjs OUT [part of parts] */
+const{chromium}=require('playwright'),{spawn}=require('child_process'),fs=require('fs'),path=require('path'),{serve}=require('../server.js'),{make}=require('../live.js');
+const out=path.resolve(process.argv[2]||__dirname+'/vid/kit'),[part,parts]=(process.argv[3]||'0/1').split('/').map(Number),FPS=24;fs.mkdirSync(out,{recursive:true});
+const L=JSON.parse(fs.readFileSync(__dirname+'/coins.json','utf8')).map((c,i)=>({...c,i})).filter(c=>c.i%parts===part);
+(async()=>{const s=serve(make({}),{run:false});await new Promise(r=>s.listen(0,r));const at='http://localhost:'+s.address().port,b=await chromium.launch(),code=fs.readFileSync(__dirname+'/scenes.js','utf8').replace('__REAL__','{"o":[],"at":0}');
+for(const x of L){const c=await(await fetch(at+'/api/x/creature?id='+x.mint)).json();if(c.error){console.log('SKIP',x.n,c.error);continue}
+const p=await b.newPage({viewport:{width:900,height:900}});p.on('pageerror',e=>console.log('ERR',x.n,e.message));await p.addInitScript(()=>{let t=0,q=[];performance.now=()=>t;requestAnimationFrame=f=>{q.push(f);return q.length};let s=7;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647};window.stepTo=ms=>{while(t<ms){t=Math.min(ms,t+41.6);const L=q;q=[];for(const f of L)f(t)}}});
+await p.goto('file://'+path.join(__dirname,'../index.html'));await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.evaluate(([c,i])=>{window.KIT=c;window.KITN=i},[c,x.i]);await p.evaluate(code);const len=await p.evaluate(()=>film.start('kit')),name=String(x.i+1).padStart(2,'0')+'-'+x.n.toLowerCase().replace(/[^a-z0-9]/g,'');
+const ff=spawn('ffmpeg',['-y','-loglevel','error','-threads','2','-f','image2pipe','-framerate',FPS,'-c:v','mjpeg','-i','-','-c:v','libx264','-pix_fmt','yuv420p','-crf','24','-preset','fast','-movflags','+faststart',`${out}/${name}.mp4`]);ff.stderr.on('data',d=>console.log(''+d));
+for(let i=0;i<len*FPS;i++){const u=Buffer.from((await p.evaluate(t=>film.at(t),i/FPS)).split(',')[1],'base64');if(i===20)fs.writeFileSync(`${out}/${name}.jpg`,u);if(!ff.stdin.write(u))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();await new Promise(r=>ff.on('close',r));console.log(name);await p.close()}
+await b.close();process.exit()})();
