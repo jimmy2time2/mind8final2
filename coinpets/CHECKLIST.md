@@ -7,6 +7,7 @@ Done means it runs and was tested. "Needs" means the code is there but waits for
 - [x] 22 personalities, 19 species, 11 stages, 10 families, 11 mutations, 19 homes, day, night, weather, seasons
 - [x] 104 moves, over a million distinct creatures
 - [x] Create: surprise, parts, describe, code, locks, undo, drafts, stage and mutation preview, birth, certificate
+- [x] One-tap launch on pump.fun, create only, with a filter, a test run and a cost limit first. The steps by hand are still there
 - [x] 20 spirit sheets: search, wishlist, bundles, gifts, history. Looks only
 - [x] Explore: 4 layouts, categories, filters, search by name, address or creator
 - [x] Creature page: candles, line, holders, pool, life moments on the chart, risks, trades, genes, family tree
@@ -31,11 +32,11 @@ Done means it runs and was tested. "Needs" means the code is there but waits for
 - [ ] Hosting. Nothing is online yet
 
 ## Tested only with a pretend wallet and chain
-- [ ] A real purchase, sale, hatch payment and sheet payment. Do each once with a tiny amount before opening
+- [ ] A real purchase, sale, launch, hatch payment and sheet payment. Real Solana accepted dry runs of a purchase, a launch and a plain payment, with nothing sent. Do each once with a tiny amount before opening
 
 ## Not built
-- [ ] One-tap coin launch. You make the coin on pump.fun and paste its address, with every step filled in for you
 - [ ] Email alerts, and alerts when the page is closed
+- [ ] Buying your own coin in the same step as launching it. The launch service uses an outside program for that which we couldn't check, so buy right after instead
 - [ ] GIF search, photo and fan-art uploads, voice, sheets made by other creators
 - [ ] Badges, drafts and price alerts stay on one device
 - [ ] Weekly recap is a share picture, not something sent to you

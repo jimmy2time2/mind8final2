@@ -20,6 +20,7 @@ JSON in, JSON out. Errors are `{ "error": "plain words" }`. Signed-in calls use 
 | `swap` | `{key}` from a quote. Gives an unsigned transaction for the wallet |
 | `trade` | `{sig, id, key}`. Answers `waiting`, `failed` or `done`, read from the chain |
 | `hatch`, `pay/hatch`, `claim` | `{look, name, genome, about, links}`, `{code, wallet}`, `{code, mint}` |
+| `launch`, `send` | `{code, wallet, mint}`, then `{code, mint, tx}` signed by the wallet and the coin's one-time key |
 | `sheet` | `{ids, to?}`. Gives a transaction, or `paid` |
 | `me`, `follow`, `flower`, `battle`, `cheer`, `imagine` | profile, `{kind,id,on}`, `{id}`, `{kind,id}`, `{id,c}`, `{text}` |
 | `post`, `like`, `vote`, `pin`, `unpost`, `report` | chat |
