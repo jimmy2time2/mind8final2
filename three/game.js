@@ -30,7 +30,7 @@ const level = n => STEPS.filter(s => n >= s).length, next = n => STEPS.find(s =>
 // how many copies of each card these parts add up to
 const count = rows => { const C = {}; for (const r of rows) if (plain(r.kind)) { const c = card(r.k, r.kind); C[c] = (C[c] || 0) + worth(r.kind); } return C; };
 // three jobs a day, the same for everyone
-const JOBS = { make2: ['Make 2 parts', 2], make3: ['Make 3 parts', 3], fresh: ['Use a card you never used', 1], again: ['Use a card you already have', 1], trio: ['Finish one with 2 other people', 1], combo: ['Be in a creature with a combo', 1] };
+const JOBS = { make2: ['Make 2 parts', 2], make3: ['Make 3 parts', 3], fresh: ['Use a card you never used', 1], again: ['Use a card you already have', 1], trio: ['Finish one as three people', 1], combo: ['Be in a creature with a combo', 1] };
 const jobs = day => { const r = P.rng([...day].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)); return [['make2', 'make3'], ['fresh', 'again'], ['trio', 'combo']].map(L => L[r() < .5 ? 0 : 1]); };
 // rows: every part of one person, oldest first. done: the creatures finished today with a part of theirs, as {makers, parts}
 function quests(day, rows, done) {
@@ -50,5 +50,18 @@ const icons = {
  coins: () => art(g => { g.r(6, 2, 8, 16, '#ffc02e'); g.r(3, 5, 14, 10, '#ffc02e'); g.r(4, 3, 12, 14, '#ffc02e'); g.r(6, 5, 8, 10, '#ffe27a'); g.r(7, 8, 2, 2, '#1a1420'); g.r(11, 8, 2, 2, '#1a1420'); g.r(7, 12, 6, 1, '#1a1420'); }),
  top: () => art(g => { g.r(5, 2, 10, 8, '#ffd23a'); g.r(2, 3, 3, 5, '#e09a12'); g.r(15, 3, 3, 5, '#e09a12'); g.r(6, 10, 8, 2, '#ffd23a'); g.r(9, 12, 2, 3, '#e09a12'); g.r(5, 15, 10, 3, '#b8671a'); g.r(7, 3, 2, 6, '#fff0a0'); })
 };
-P.game = { STEPS, WORTH, SETS, ALL, JOBS, MORE: { quest: 5, combo: 5 }, combos, setsOf, level, next, card, worth, count, jobs, quests, sparks, icons, inSet: id => Object.keys(IN).filter(n => IN[n].includes(id)) };
+icons.quest = () => art(g => { g.r(4, 2, 12, 16, '#fff3cf'); g.r(4, 15, 12, 3, '#e8c98a'); g.r(6, 5, 8, 1, '#b98a4a'); g.r(6, 12, 8, 1, '#b98a4a'); [[6, 9], [7, 10], [8, 9], [9, 8], [10, 7]].forEach(([x, y]) => g.r(x, y, 2, 2, '#43b52f')); });
+// the workshop behind whoever stands on the stage. Its middle is always in view, the sides only on wide screens
+const room = () => {
+ const g = new Grid(200, 176), F = 140; g.r(0, 0, 200, F, '#2546a3'); for (let y = 6, k = 0; y < F; y += 10, k++) for (let x = k % 2 * 12 - 4; x < 200; x += 24) { g.r(x, y, 22, 1, '#1e3a8c'); g.r(x + 22, y - 9, 1, 9, '#1e3a8c'); }
+ [[62, 70, '#2f57c0'], [50, 58, '#3b6ad8'], [38, 46, '#4d80ea'], [26, 34, '#6699f6']].forEach(([a, b, c]) => g.e(100, 112, a, b, c)); g.r(0, F, 200, 36, '#9c5530');
+ for (let y = F + 1, h = 5; y < 176; y += h, h += 2) { g.r(0, y, 200, 1, '#7a3d20'); for (let x = (y * 7) % 40; x < 200; x += 44) g.r(x, y, 1, h, '#7a3d20'); } g.r(0, F - 3, 200, 3, '#13255f'); g.r(0, F, 200, 1, '#c97a48'); [[58, 10, '#b56a3e'], [44, 7, '#cf8450']].forEach(([a, b, c]) => g.e(100, 164, a, b, c));
+ [0, 1].forEach(s => { const q = (x, y, w, h, c) => g.r(s ? 200 - x - w : x, y, w, h, c); for (let x = 0; x < 64; x++) { const c = ['#6a2bc4', '#7d3bdc', '#9455f2', '#7d3bdc', '#571fa6', '#571fa6'][(x >> 1) % 6], b = 126 - Math.max(0, x - 34) * 1.4 + (x % 12 < 6 ? 2 : 0); q(x, 0, 1, b, c); q(x, b, 1, 2, '#ffd83a'); }
+  // crates and a lamp
+  q(50, 126, 18, 18, '#0b1430'); q(51, 127, 16, 16, '#c98546'); q(51, 127, 16, 2, '#eab070'); q(51, 141, 16, 2, '#96592a'); q(53, 131, 12, 9, '#a8682f'); ['0110', '1001', '0010', '0100', '0000', '0100'].forEach((m, j) => [...m].forEach((b, i) => +b && g.r((s ? 200 - 61 : 57) + i, 132 + j, 1, 1, '#ffe27a'))); });
+ // a lamp on the wall, left and right
+ [0, 1].forEach(s => { const q = (x, y, w, h, c) => g.r(s ? 200 - x - w : x, y, w, h, c); g.e(s ? 135 : 65, 104, 9, 10, '#7fb0ff'); q(64, 92, 2, 4, '#0b1430'); q(61, 96, 8, 2, '#0b1430'); q(61, 98, 8, 11, '#0b1430'); q(62, 98, 6, 10, '#ffb03d'); q(63, 100, 4, 7, '#ffe98a'); });
+ return g;
+};
+P.game = { room, STEPS, WORTH, SETS, ALL, JOBS, MORE: { quest: 5, combo: 5 }, combos, setsOf, level, next, card, worth, count, jobs, quests, sparks, icons, inSet: id => Object.keys(IN).filter(n => IN[n].includes(id)) };
 })(Parts);
