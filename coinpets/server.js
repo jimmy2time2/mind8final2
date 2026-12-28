@@ -1,6 +1,6 @@
 /* Coin Pets server. Run: node server.js. Settings (all optional): PORT, RPC_URL, PUBLIC_URL, PAY_TO, HATCH_SOL, DATA_FILE */
 const http=require('node:http'),fs=require('node:fs'),A=require('./pets.js'),E=require('./engine.js'),card=require('./card.js'),{make,isAddress,CODE,PAGE,Oops}=require('./live.js');
-const SHAPE=RegExp(`^${A.LOOK}[0-3]?$`),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),page=fs.readFileSync(__dirname+'/index.html','utf8').replaceAll('src="','src="/'),STAT={};for(const f of['pets.js','engine.js','real.js'])STAT['/'+f]=fs.readFileSync(__dirname+'/'+f);
+const SHAPE=RegExp(`^${A.LOOK}[0-3]?$`),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),page=fs.readFileSync(__dirname+'/index.html','utf8').replaceAll('src="','src="/'),STAT={};for(const f of['pets.js','lit.js','engine.js','real.js'])STAT['/'+f]=fs.readFileSync(__dirname+'/'+f);
 const CSP="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src 'self';base-uri 'none';form-action 'none';frame-ancestors 'none'";
 const line=p=>{const c=p.m.change?.h24;return Number.isFinite(c)?`PRICE ${c>=0?'+':''}${Math.round(c)}% TODAY`:'NEW COIN'};
 function serve(L=make()){let hits=new Map(),laid=new Map();setInterval(()=>laid=new Map(),864e5).unref();setInterval(()=>hits=new Map(),60e3).unref();
