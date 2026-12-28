@@ -1,0 +1,5 @@
+// Short game sounds, made on the spot. Only after a tap, and never if somebody turned them off
+const Sound = (() => {
+ let c = null, on = true; const N = { tap: [[520, .04]], pick: [[440, .05], [660, .07]], keep: [[392, .06], [523, .06], [784, .12]], swap: [[700, .04], [500, .04], [700, .05]], coin: [[988, .07], [1319, .22]], up: [[523, .08], [659, .08], [784, .08], [1047, .26]], big: [[392, .1], [523, .1], [659, .1], [784, .1], [1047, .12], [1319, .34]], find: [[659, .08], [988, .08], [1319, .2]] };
+ return { get on() { return on; }, set on(v) { on = v; }, play(n) { if (!on || !navigator.userActivation?.hasBeenActive) return; try { c ||= new AudioContext; if (c.state == 'suspended') c.resume(); let t = c.currentTime + .01; for (const [f, d] of N[n] || []) { const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(.035, t); g.gain.exponentialRampToValueAtTime(.0005, t + d); o.connect(g).connect(c.destination); o.start(t); o.stop(t + d + .02); t += d * .85; } } catch { } } };
+})();
