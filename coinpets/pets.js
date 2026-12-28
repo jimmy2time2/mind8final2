@@ -48,8 +48,8 @@ const plain=s=>[...String(s||'').toUpperCase()].filter(c=>FT[c]||c===' ').join('
 const MOOD={calm:'Calm',happy:'Happy',hyper:'Hyper',sleepy:'Sleepy',sad:'Sad',hungry:'Hungry',dirty:'Dirty',scared:'Scared',sick:'Sick',ghost:'Ghost'},BAD=['ghost','sick','hungry','dirty','scared'];
 const BGS={sleepy:'#262a5e',ghost:'#bfc4d2'},GRASS={sleepy:'#363c78',ghost:'#a9aec0'},FACE={ghost:'dead',sleepy:'sleep',happy:'joy',hyper:'joy',calm:'ok'};
 /* a pet standing in its little 40x40 room; f counts animation frames */
-function scene(x,p,q,f=0,still=true,draw=pet){const hop=still?0:q.mood==='hyper'?(f%2)*4:q.mood==='sleepy'?0:f%2,o=q.mood==='scared'&&!still?f%2:0;x.fillStyle=BGS[q.mood]||'#dfeac6';x.fillRect(0,0,40,40);x.fillStyle=GRASS[q.mood]||'#c5d8a0';x.fillRect(0,33,40,7);
-draw(x,o,-hop,p,{size:min(2,q.size),mood:FACE[q.mood]||'sad',ghost:q.mood==='ghost',sick:q.mood==='sick',dirty:q.mood==='dirty',step:f%2,blink:!still&&f%9===0&&q.mood==='calm'});
+function scene(x,p,q,f=0,still=true){const hop=still?0:q.mood==='hyper'?(f%2)*4:q.mood==='sleepy'?0:f%2,o=q.mood==='scared'&&!still?f%2:0;x.fillStyle=BGS[q.mood]||'#dfeac6';x.fillRect(0,0,40,40);x.fillStyle=GRASS[q.mood]||'#c5d8a0';x.fillRect(0,33,40,7);
+pet(x,o,-hop,p,{size:min(2,q.size),mood:FACE[q.mood]||'sad',ghost:q.mood==='ghost',sick:q.mood==='sick',dirty:q.mood==='dirty',step:f%2,blink:!still&&f%9===0&&q.mood==='calm'});
 if(q.mood==='dirty')bits(x,1,32,POO,COL);if(q.mood==='hungry')bits(x,31,2,MEAT,COL);if(q.mood==='happy')bits(x,33,3,HEART,COL);if(q.mood==='sick'){x.fillStyle='#e0321f';x.fillRect(33,2,2,6);x.fillRect(31,4,6,2)}if(q.mood==='sleepy'){x.fillStyle='#fff';x.fillRect(32,3,4,1);x.fillRect(34,4,1,1);x.fillRect(33,5,1,1);x.fillRect(32,6,4,1)}}
 /* a look is one character per part, then one for the rare surprise */
 const PARTS=[['body',8],['ear',10],['col',16],['eye',10],['mouth',8],['pat',10],['hat',16],['shell',16],['face',8]],LOOKS=PARTS.reduce((n,p)=>n*p[1],1);

@@ -1,4 +1,4 @@
-/* Real light for the toy and the pets: height maps lit by a small photo studio. Plain math, so the page and the server share it.
+/* Real light for the toy: height maps lit by a small photo studio. Plain math, so the page and the server share it.
    Pictures come back as {w,h,d} with d = RGBA bytes. */
 (function(root){
 const {min,max,abs,sqrt,floor,exp,round}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},hex=h=>{h=h.slice(1);if(h.length===3)h=[...h].map(c=>c+c).join('');return[0,2,4].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2)},LUT=Float32Array.from({length:4097},(_,i)=>255*(i/4096)**(1/2.2)),srgb=v=>LUT[v<=0?0:v>=1?4096:v*4096+.5|0];
@@ -37,26 +37,7 @@ const cap=(bt,ball,px,X,Y,out)=>{ball(X,Y+1,23.5,(k,x,y,z,a)=>{const e=ss(.86,1,
 /* a single loose button, so it can really be pressed */
 function button(col,s){const W=round(52*s),D=new Uint8ClampedArray(W*W*4),out=[0,0,0];const px=(k,c,a)=>{const q=k*4,A=D[q+3]/255,B=a+A*(1-a);if(!B)return;for(let i=0;i<3;i++)D[q+i]=(srgb(c[i])*a+D[q+i]*A*(1-a))/B;D[q+3]=B*255},ball=(cx,cy,r,f)=>{for(let j=0;j<W;j++)for(let i=0;i<W;i++){const x=((i+.5)/s-cx)/r,y=((j+.5)/s-cy)/r,d=sqrt(x*x+y*y),a=cl((1-d)*r*s+.5);if(a)f(j*W+i,x,y,sqrt(max(.001,1-d*d)),a)}};cap(hex(col),(x,y,r,f)=>r===20&&ball(x,y,r,f),px,26,26,out);return{w:W,h:W,d:D}}
 
-/* pets: read the pixel drawing, puff it up into a solid body, light it in five steps. Works for every possible look. */
-const X0=-4,Y0=-16,CW=48,CH=58,A=root.PetArt||require('./pets.js'),K=A.K;
-const grab=(p,o)=>{const M=new Array(CW*CH).fill(null);let c='';A.pet({set fillStyle(v){c=v},fillRect(x,y){const i=x-X0,j=y-Y0;if(i>=0&&j>=0&&i<CW&&j<CH)M[j*CW+i]=c}},0,0,p,o);const E=M.map((v,k)=>v===K&&[1,-1,CW,-CW].some(d=>!M[k+d]));E.forEach((e,k)=>{if(e||(M[k]===K&&k>=(34-Y0)*CW))M[k]=null});return M};
-function pet(p,o={}){const M=grab(p,o),B=grab({...p,hat:0},o),C=grab({...p,hat:0,ear:7},o),n=CW*CH,lab=new Uint8Array(n);
-for(let i=0;i<CW;i++){const a=(35-Y0)*CW+i,b=a+CW;if(M[a]||M[b]){M[a]??=M[b];lab[a]=4;if(M[b])lab[b]=4}}
-for(let k=0;k<n;k++)if(M[k]&&!lab[k])lab[k]=M[k]===C[k]?1:M[k]===B[k]?2:p.hat?p.hat===10&&C[k]?5:3:1;
-const w=CW*2,h=CH*2,N=w*h,nx=new Float32Array(N),ny=new Float32Array(N),occ=new Float32Array(N);
-for(let L=1;L<6;L++){const m=new Uint8Array(N),u=new Float32Array(N),I=[];for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(lab[(j>>1)*CW+(i>>1)]===L){m[j*w+i]=1;I.push(j*w+i)}if(!I.length)continue;const J=Int32Array.from(I);for(let t=0;t<(L===1?120:40);t++)for(let i=0;i<J.length;i++){const k=J[i];u[k]+=1.7*((u[k-1]+u[k+1]+u[k-w]+u[k+w]+.5)/4-u[k])};
-for(let k=0;k<N;k++)u[k]=sqrt(max(0,u[k]))*1.35;blur(u,w,h,1);for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const k=j*w+i;if(m[k]){const a=(u[k-1]-u[k+1])*.72,b=(u[k-w]-u[k+w])*.72,q=1/sqrt(a*a+b*b+1);nx[k]=a*q;ny[k]=b*q;if(L===1&&lab[((j>>1)-1)*CW+(i>>1)]===3)occ[k]=.5}}}
-blur(occ,w,h,2);for(const a of[nx,ny]){const b=blur(a.slice(),w,h,1);for(let k=0;k<N;k++)a[k]=a[k]*.5+b[k]*.5}
-const D=new Uint8ClampedArray(N*4),lin={};for(let j=0;j<h;j++)for(let i=0;i<w;i++){const c=M[(j>>1)*CW+(i>>1)];if(!c)continue;const k=j*w+i,X=nx[k],Y=ny[k],v=((X*-.45+Y*-.66+sqrt(max(.03,1-X*X-Y*Y))*.6)*.78+.24)*(1-occ[k])*(1-.28*ss(28,37,j/2+Y0)),t=c===K?1:[.42,.66,.92,1.12,1.36][v<.2?0:v<.42?1:v<.76?2:v<.93?3:4],f=c===K?[1,1,1]:t>1?[1,.98,.92]:[.94,.9,1.12],q=lin[c]??=hex(c);for(let m=0;m<3;m++)D[k*4+m]=srgb(q[m]*t*f[m]+(t>1.3?.05:0));D[k*4+3]=o.ghost?219:255}
-/* outline in the pet's own dark color instead of ink */
-for(let j=1;j<h-1;j++)for(let i=1;i<w-1;i++){const q=(j*w+i)*4;if(!D[q+3])for(const d of[4,-4,w*4,-w*4])if(D[q+d+3]>200){D[q]=D[q+d]*.3;D[q+1]=D[q+d+1]*.26;D[q+2]=D[q+d+2]*.42;D[q+3]=200;break}}for(let q=3;q<N*4;q+=4)if(D[q]===200)D[q]=255;
-return{w,h,d:D}}
-/* how many little pixels tall a pet is, hat and ears included */
-const highs=new Map(),tall=(p,size)=>{const k=A.toLook(p)+(p.rare||0)+size;let v=highs.get(k);if(!v){v=37-Y0-grab(p,{size,mood:'ok'}).findIndex(Boolean)/CW|0;highs.set(k,v);if(highs.size>999)highs.clear()}return v+1};
-/* browser side: keep finished pets, put them on a canvas. k = screen pixels per little pixel */
-const cv=m=>{const c=document.createElement('canvas');c.width=m.w;c.height=m.h;c.getContext('2d').putImageData(new ImageData(m.d,m.w,m.h),0,0);return c},memo=new Map();
-function put(g,p,o,ox,oy,k){const key=[A.toLook(p),p.rare||0,o.size,o.mood,!!o.ghost,!!o.sick,!!o.dirty,o.step,!!o.blink].join();let c=memo.get(key);if(c)memo.delete(key);else c=cv(pet(p,o));memo.set(key,c);if(memo.size>400)memo.delete(memo.keys().next().value);
-if(!o.ghost){const rx=[8,10.5,12.5][o.size??1]*k;g.save();g.translate((ox+20)*k,(oy+37.2+(o.lift||0))*k);g.scale(1,.2);const s=g.createRadialGradient(0,0,0,0,0,rx);s.addColorStop(0,'#1d1238a0');s.addColorStop(.55,'#1d123855');s.addColorStop(1,'#1d123800');g.fillStyle=s;g.beginPath();g.arc(0,0,rx,0,7);g.fill();g.restore()}
-g.imageSmoothingEnabled=false;g.drawImage(c,round((ox+X0)*k),round((oy+Y0)*k),round(CW*k),round(CH*k))}
-root.PetLit={tall,toy,button,pet,put,cv,X0,Y0};if(typeof module!=='undefined')module.exports=root.PetLit;
+/* browser side: a finished picture as a canvas */
+const cv=m=>{const c=document.createElement('canvas');c.width=m.w;c.height=m.h;c.getContext('2d').putImageData(new ImageData(m.d,m.w,m.h),0,0);return c};
+root.PetLit={toy,button,cv};if(typeof module!=='undefined')module.exports=root.PetLit;
 })(globalThis);
