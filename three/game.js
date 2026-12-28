@@ -1,7 +1,7 @@
 // What makes it a game: cards that go up a level when you use them, combos to find, three small jobs a day.
 // Everything is worked out from the parts people really made. Nothing here can be bought, and nothing changes the odds.
 (P => {
-const { Grid } = P, STEPS = [1, 3, 6, 10, 15], WORTH = [1, 2, 5, 2], base = P.base, plain = kind => kind[0] != '#';
+const { Grid } = P, STEPS = [1, 3, 6, 10, 15], WORTH = [1, 2, 5, 2, 1], base = P.base, plain = kind => kind[0] != '#';
 // parts that belong together. Two of a kind in one creature is a combo, three is a perfect one
 const SETS = {
  sea: ['Deep End', '#4fc3ff', 'Shark Seal Penguin Swimmer Sailor Ship Flippers Tentacles Duck Snail'],
@@ -50,6 +50,7 @@ const icons = {
  coins: () => art(g => { g.r(6, 2, 8, 16, '#ffc02e'); g.r(3, 5, 14, 10, '#ffc02e'); g.r(4, 3, 12, 14, '#ffc02e'); g.r(6, 5, 8, 10, '#ffe27a'); g.r(7, 8, 2, 2, '#1a1420'); g.r(11, 8, 2, 2, '#1a1420'); g.r(7, 12, 6, 1, '#1a1420'); }),
  top: () => art(g => { g.r(5, 2, 10, 8, '#ffd23a'); g.r(2, 3, 3, 5, '#e09a12'); g.r(15, 3, 3, 5, '#e09a12'); g.r(6, 10, 8, 2, '#ffd23a'); g.r(9, 12, 2, 3, '#e09a12'); g.r(5, 15, 10, 3, '#b8671a'); g.r(7, 3, 2, 6, '#fff0a0'); })
 };
+icons.shop = () => art(g => { g.r(3, 7, 14, 11, '#ff5f8f'); g.r(3, 15, 14, 3, '#c9305f'); g.r(6, 3, 2, 6, '#ffd23a'); g.r(12, 3, 2, 6, '#ffd23a'); g.r(7, 2, 6, 2, '#ffd23a'); g.r(4, 8, 2, 6, '#ffb0c8'); g.r(8, 11, 4, 1, '#ffffff'); g.r(7, 10, 1, 1, '#ffffff'); g.r(12, 10, 1, 1, '#ffffff'); });
 icons.quest = () => art(g => { g.r(4, 2, 12, 16, '#fff3cf'); g.r(4, 15, 12, 3, '#e8c98a'); g.r(6, 5, 8, 1, '#b98a4a'); g.r(6, 12, 8, 1, '#b98a4a'); [[6, 9], [7, 10], [8, 9], [9, 8], [10, 7]].forEach(([x, y]) => g.r(x, y, 2, 2, '#43b52f')); });
 // our place: a giant coin going down behind whoever stands on the stage. Its middle is always in view, the sides only on wide screens
 const room = () => {

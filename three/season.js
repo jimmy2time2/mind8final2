@@ -30,12 +30,12 @@ const T = [
 // a background: a sky, something in the air, something on the ground
 const S = 76, BIT = { flake: ['010', '111', '010'], dot: ['11', '11'], star: ['010', '111', '010'], drop: ['1', '1', '1', '1'], heart: ['01010', '11111', '01110', '00100'], petal: ['011', '110'], leaf: ['0110', '1111', '0110'], bubble: ['0110', '1001', '1001', '0110'], ant: ['1011', '1111'] };
 const scenes = {}; P.scenes = scenes;
-T.forEach(([, m, sc]) => { P.dress(m); for (const [n, [sky, air, land]] of Object.entries(sc)) scenes[n] = { c: sky[sky.length >> 1], draw(g, t = 0) {
+P.addScenes = sc => { for (const [n, [sky, air, land]] of Object.entries(sc)) scenes[n] = { c: sky[sky.length >> 1], draw(g, t = 0) {
  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const f = y / S * sky.length, i = Math.floor(f), soft = f - i > .8 && (x + y) % 2; g.p(x, y, sky[Math.min(sky.length - 1, i + (soft ? 1 : 0))]); }
  if (air?.[0] == 'sun') g.e(38, 24, 19, 19, air[1][0]);
  else if (air) for (let i = 0; i < air[2]; i++) { const [, c, , v] = air, b = BIT[air[0]], span = S + 8, X = Math.floor(hash(i, 5) * S), Y = v ? ((Math.floor(hash(i, 9) * span) + v * (t >> (Math.abs(v) > 2 ? 0 : 1)) * (1 + i % 2)) % span + span) % span - 5 : Math.floor(hash(i, 9) * S * .8); if (air[0] == 'star') { const on = (t + i * 7) % 30; g.p(X, Y, c[i % c.length]); if (on < 8) b.forEach((r, j) => [...r].forEach((q, k) => { if (+q) g.p(X + k - 1, Y + j - 1, c[i % c.length]); })); } else b.forEach((r, j) => [...r].forEach((q, k) => { if (+q) g.p(X + k + (v > 0 && v < 3 ? Math.round(wave(t + i * 9, .1, 2)) : 0), Y + j, c[i % c.length]); })); }
  if (land) { const [k, a, b] = land; for (let x = 0; x < S; x++) for (let y = 0; y < S; y++) { let c = null; if (k == 'hill') { const h = 60 + wave(x + 9, .09, 5); c = y > h + 6 ? b : y > h ? a : null; } if (k == 'waves') { const h = 58 + wave(x + (t >> 1), .35, 2), q = 67 + wave(x - (t >> 1), .3, 2); c = y > q ? b : y > h ? a : null; } if (k == 'city') { const n = x / 11 | 0, h = 34 + hash(n, 2) * 24; c = y > h ? x % 11 > 1 && x % 11 < 9 && (x % 11) % 3 != 1 && (y | 0) % 6 > 2 && hash(x / 3 | 0, y / 6 | 0, 4) < .4 ? b : a : null; } if (k == 'trees') { const n = x % 19 - 9, h = 36 + hash(x / 19 | 0, 6) * 12; c = y > 66 ? b : y > h && Math.abs(n) < (y - h) / 3.2 ? a : null; } if (k == 'check') c = y > 54 ? ((x / 6 | 0) + (y / 6 | 0)) % 2 ? a : b : null; if (k == 'grid') c = x % 8 == 0 || y % 8 == 0 ? a : null; if (k == 'dots') { const p = (x + (y / 10 | 0) % 2 * 5) % 10 - 5, q = y % 10 - 5; c = p * p + q * q < 6 ? a : null; } if (k == 'maze') c = (x % 10 < 2 && hash(x / 10 | 0, y / 10 | 0) < .5) || (y % 10 < 2 && hash(x / 10 | 0, y / 10 | 0) >= .5) ? a : null; if (c) g.p(x, y, c); } }
-} }; });
+} }; }; T.forEach(([, m, sc]) => { P.dress(m); P.addScenes(sc); });
 P.scene = (n, t = 3) => { const g = new P.Grid(S, S); scenes[n].draw(g, t); return g; };
 
 /* ---- levels ---- */

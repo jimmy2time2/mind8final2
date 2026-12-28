@@ -1,7 +1,7 @@
 // The same drawing code the page uses, run here: the coin's picture, the picture for shared links, names, and today's parts.
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), { createCanvas } = require('@napi-rs/canvas');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-const { Parts: P, Words } = vm.runInNewContext(['parts', 'packs', 'daily', 'season', 'game', 'words'].map(f => read(f + '.js')).join('\n') + '\n;({Parts,Words})', { Uint8Array, Math, Object, Set, Array, Date });
+const { Parts: P, Words } = vm.runInNewContext(['parts', 'packs', 'daily', 'season', 'shop', 'game', 'words'].map(f => read(f + '.js')).join('\n') + '\n;({Parts,Words})', { Uint8Array, Math, Object, Set, Array, Date });
 const put = (x, g, X, Y, z) => g.g.forEach((c, i) => { if (c) { x.fillStyle = c; x.fillRect(X + i % g.w * z, Y + (i / g.w | 0) * z, z, z); } });
 module.exports = { P, Words,
  coin(ps) { const g = P.square(ps, 3), z = 12, c = createCanvas(g.w * z, g.h * z); put(c.getContext('2d'), g, 0, 0, z); return c.toBuffer('image/png'); },
