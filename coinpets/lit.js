@@ -1,41 +1,35 @@
-/* Real light for the toy: height maps lit by a small photo studio. Plain math, so the page and the server share it.
-   Pictures come back as {w,h,d} with d = RGBA bytes. */
+/* The toy, drawn flat: a bold dark outline, plain color and one shine. Plain math, so the page, the videos and the server's
+   link pictures all share it. Pictures come back as {w,h,d} with d = RGBA bytes. */
 (function(root){
-const {min,max,abs,sqrt,floor,exp,round}=Math,cl=(x,a=0,b=1)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},hex=h=>{h=h.slice(1);if(h.length===3)h=[...h].map(c=>c+c).join('');return[0,2,4].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2)},LUT=Float32Array.from({length:4097},(_,i)=>255*(i/4096)**(1/2.2)),srgb=v=>LUT[v<=0?0:v>=1?4096:v*4096+.5|0];
-/* the studio: big softbox up left, strip light on the right, pale floor */
-const env=(x,y,z)=>{let e=.22;if(y<.4)e+=.3*ss(.4,-.9,y);if(y>.5)e+=.3*ss(.5,1,y);if(x<-.24&&x>-.74&&y<-.3)e+=7.5*ss(-.74,-.66,x)*(1-ss(-.36,-.24,x))*ss(-.9,-.8,y)*(1-ss(-.5,-.3,y));if(x>.7&&x<.91&&y>-.55&&y<.5)e+=2.2*ss(.7,.76,x)*(1-ss(.86,.91,x))*ss(-.55,-.35,y)*(1-ss(.3,.5,y));const d=(x+.5)*(x+.5)+(y+.6)*(y+.6);return d<.6?e+.9*exp(-d/.12):e};
-/* coverage of a closed shape, 3 lines per pixel */
-const fill=(P,W,H,s,oy)=>{const a=new Float32Array(W*H),n=P.length;for(let j=0;j<H;j++)for(let q=0;q<3;q++){const y=(j+(q+.5)/3)/s+oy,X=[];for(let i=0;i<n;i++){const[x1,y1]=P[i],[x2,y2]=P[(i+1)%n];if((y1<=y)!==(y2<=y))X.push((x1+(y-y1)/(y2-y1)*(x2-x1))*s)}X.sort((u,v)=>u-v);for(let i=0;i+1<X.length;i+=2)for(let x=max(0,floor(X[i]));x<min(W,X[i+1]);x++)a[j*W+x]+=max(0,min(x+1,X[i+1])-max(x,X[i]))/3}return a};
-const round4=(x,y,w,r)=>{const o=[];for(const[cx,cy,a]of[[x+w-r,y+r,-1.5708],[x+w-r,y+w-r,0],[x+r,y+w-r,1.5708],[x+r,y+r,3.1416]])for(let i=0;i<9;i++)o.push([cx+r*Math.cos(a+i*.19635),cy+r*Math.sin(a+i*.19635)]);return o};
-/* the smooth frame around the screen, and the little chain */
-const FRAME=round4(69,114,262,40),CHAIN=[0,9,21,35,50,66,82,98,114].map((x,i)=>[206+x,[14,2,-6,-11,-13,-11,-6,2,12][i]]);
-function blur(a,w,h,r){r=max(1,round(r));const t=new Float32Array(a.length);for(let n=0;n<2;n++){for(let y=0;y<h;y++){let s=0;const o=y*w;for(let x=-r;x<=r;x++)s+=a[o+cl(x,0,w-1)];for(let x=0;x<w;x++){t[o+x]=s/(2*r+1);s+=a[o+min(w-1,x+r+1)]-a[o+max(0,x-r)]}}for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[cl(y,0,h-1)*w+x];for(let y=0;y<h;y++){a[y*w+x]=s/(2*r+1);s+=t[min(h-1,y+r+1)*w+x]-t[max(0,y-r)*w+x]}}}return a}
-/* the toy is a fat coin: a soft square, wider than an egg, with ridges around the edge like real money */
-const CX=200,CY=250,RX=186,RY=220,RHO=(x,y)=>Math.cbrt(abs(x/RX)**3+abs((y-CY)/RY)**3),HW=Float32Array.from({length:1001},(_,i)=>{const v=abs((i/2-CY)/RY);return v>=1?0:RX*Math.cbrt(1-v**3)});
-const hw=y=>{const i=cl(y*2,0,999),k=floor(i);return HW[k]+(HW[k+1]-HW[k])*(i-k)};
-/* one lit pixel: base color, normal, how glossy */
-const shade=(c,nx,ny,nz,ao,gl,out)=>{const d=max(0,(nx*-.42+ny*-.62+nz*.66)*.82+.18),q=(1-nz)*(1-nz),f=.045+.6*q*q,rx=2*nz*nx,ry=2*nz*ny,rz=2*nz*nz-1,e=env(rx,ry,rz)*f*gl*ao,k=(.34+.16*-ny+.92*d)*ao;for(let i=0;i<3;i++){const m=c[i]*k+c[i]*c[i]*.1;out[i]=m+e}return out};
-const caps=[[126,405],[200,405],[274,405]];
-/* the toy, in its own 400 x 520 space (y starts at -30). o.caps, o.chain, o.sy: screen top */
-function toy(th,s,o={}){const W=round(400*s),H=round(520*s),Y0=-30,N=W*H,h=new Float32Array(N),al=new Float32Array(N),[sh,fr,bt]=th.map(hex),sy=o.sy??129;
-const plate=fill(FRAME.map(([x,y])=>[x,y+sy-129]),W,H,s,Y0),hole=fill(round4(86,sy+2,228,15),W,H,s,Y0),pr=blur(plate.slice(),W,H,1.3*s),hr=blur(hole.slice(),W,H,1.6*s),pw=blur(plate.slice(),W,H,5*s),hs=blur(hole.slice(),W,H,4*s);
-for(let j=0;j<H;j++){const y=(j+.5)/s+Y0,w=hw(y);if(w<=0)continue;const sl=s/sqrt(1+(hw(y+.5)-hw(y-.5))**2);for(let i=max(0,floor((199-w)*s)),e=min(W,(202+w)*s);i<e;i++){const x=(i+.5)/s-200,k=j*W+i,a=cl((w-abs(x))*sl+.5);if(!a)continue;al[k]=a;const r=RHO(x,y),v=(r-.905)/.011;h[k]=78*sqrt(max(0,1-r**5))-(v*v<9?2.8*exp(-v*v):0)+1.5*ss(.915,.94,r)*Math.cos(Math.atan2(y-CY,x*RY/RX)*72)+5.5*pr[k]-13*hr[k]}}
-const D=new Uint8ClampedArray(N*4),out=[0,0,0],bl=[.012,.011,.03];
-const px=(k,c,a)=>{const q=k*4;if(a>=1){D[q]=srgb(c[0]);D[q+1]=srgb(c[1]);D[q+2]=srgb(c[2]);D[q+3]=255;return}const A=D[q+3]/255,B=a+A*(1-a);if(!B)return;for(let i=0;i<3;i++)D[q+i]=(srgb(c[i])*a+D[q+i]*A*(1-a))/B;D[q+3]=B*255};
-/* loop and chain sit behind the toy */
-const ball=(cx,cy,r,f)=>{for(let j=max(0,floor((cy-r-Y0)*s)-1);j<min(H,(cy+r-Y0)*s+1);j++)for(let i=max(0,floor((cx-r)*s)-1);i<min(W,(cx+r)*s+1);i++){const x=((i+.5)/s-cx)/r,y=((j+.5)/s+Y0-cy)/r,d=sqrt(x*x+y*y),a=cl((1-d)*r*s+.5);if(a)f(j*W+i,x,y,sqrt(max(.001,1-d*d)),a)}};
-const metal=(k,x,y,z,a)=>{const e=env(2*z*x,2*z*y,2*z*z-1),m=.1+.75*e*(.55+.45*ss(.75,-.1,y))-.1*ss(.05,.25,y)*(1-ss(.3,.6,y));px(k,[m*.95,m*.97,m*1.04],a)};
-if(o.chain){const C=CHAIN;for(let i=1;i<C.length;i++)for(let t=0;t<1;t+=.12)ball(C[i-1][0]+(C[i][0]-C[i-1][0])*t,C[i-1][1]+(C[i][1]-C[i-1][1])*t,1.5,metal);C.forEach(([x,y])=>ball(x,y,5.6,metal))}
-for(let j=0;j<70*s;j++)for(let i=floor(168*s);i<232*s;i++){const x=(i+.5)/s-200,y=(j+.5)/s+Y0,yy=min(0,y-26),ax=y>26?abs(x):sqrt(x*x+yy*yy),d=(ax-15.5)/7.5,a=cl((1-abs(d))*7.5*s+.5);if(!a||y>60)continue;const z=sqrt(max(.02,1-d*d)),n=y>26?[Math.sign(x)*d,0]:[x/(ax||1)*d,yy/(ax||1)*d];shade(sh,n[0]*.97,n[1]*.97,z,.55+.45*ss(56,30,y),1,out);px(j*W+i,out,a)}
-/* the body */
-const c=[0,0,0];for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,a=al[k];if(!a)continue;const x=(i+.5)/s-200,y=(j+.5)/s+Y0;let l=i&&al[k-1]>.5?h[k-1]:h[k],r=i<W-1&&al[k+1]>.5?h[k+1]:h[k],u=j&&al[k-W]>.5?h[k-W]:h[k],d=j<H-1&&al[k+W]>.5?h[k+W]:h[k],nx=(l-r)*s/2,ny=(u-d)*s/2,q=1/sqrt(nx*nx+ny*ny+1),nz=q;nx*=q;ny*=q;
-const ph=plate[k],ho=hole[k],v=(RHO(x,y)-.905)/.012;let ao=(1-(v*v<9?.42*exp(-v*v)*(1-ph):0))*(1-1.05*max(0,pw[k]-ph)*(1-ph))*(1-.35*hs[k]*(1-ho));if(y>370)for(let m=0;m<3;m++){const X=x+200-caps[m][0],Y=y-caps[m][1],v=X*X+Y*Y;if(v<900){const e=sqrt(v);ao*=1-.6*(1-ss(21,30,e))*(e<26?1:.75)}}
-for(let m=0;m<3;m++)c[m]=(sh[m]*(1-ph)+fr[m]*ph)*(1-ho)+bl[m]*ho;shade(c,nx,ny,nz,ao,1-.75*ho,out);px(k,out,a)}
-caps.forEach(([x,y])=>o.caps?cap(bt,ball,px,x,y,out):cap(bt,(a,b,r,f)=>r>20&&ball(a,b,r,f),px,x,y,out));
-return{w:W,h:H,d:D}}
-const cap=(bt,ball,px,X,Y,out)=>{ball(X,Y+1,23.5,(k,x,y,z,a)=>{const e=ss(.86,1,sqrt(x*x+y*y))*ss(-.1,.9,y);px(k,[.012+.3*e,.01+.3*e,.025+.3*e],a*.92)});ball(X,Y,20,(k,x,y,z,a)=>{const r=sqrt(x*x+y*y),t=r>.72?(r-.72)/.28:0,m=r?1/r:0,b=.95*t**1.3+.42*r;shade(bt,x*m*b*.96,y*m*b*.96,sqrt(max(.03,1-b*b*.92)),1-.45*ss(.1,1,y),1.5,out);const w=ss(-.1,-.75,y)*ss(.86,.55,r)*ss(.62,.3,abs(x+.1));for(let i=0;i<3;i++)out[i]+=.42*w;px(k,out,a)})};
+const {min,max,abs,sqrt,floor,ceil,round}=Math,cl=x=>x<0?0:x>1?1:x,hex=h=>{h=h.slice(1);if(h.length===3)h=[...h].map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))},K=[26,20,64],WHITE=[255,255,255];
+/* smooth curves as many short lines */
+const bez=(a,b,c,d,n=28)=>Array.from({length:n},(_,i)=>{const t=i/n,u=1-t;return[0,1].map(k=>u*u*u*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*d[k])}),quad=(a,b,c,n=40)=>Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t;return[0,1].map(k=>u*u*a[k]+2*u*t*b[k]+t*t*c[k])}),ring=(x,y,rx,ry=rx)=>Array.from({length:48},(_,i)=>[x+rx*Math.cos(i*Math.PI/24),y+ry*Math.sin(i*Math.PI/24)]);
+const box=(x,y,w,r)=>{const o=[];for(const[cx,cy,a]of[[x+w-r,y+r,-1.5708],[x+w-r,y+w-r,0],[x+r,y+w-r,1.5708],[x+r,y+r,3.1416]])for(let i=0;i<9;i++)o.push([cx+r*Math.cos(a+i*.19635),cy+r*Math.sin(a+i*.19635)]);return o};
+const EGG=[...bez([200,34],[294,34],[380,158],[380,284]),...bez([380,284],[380,398],[304,468],[200,468]),...bez([200,468],[96,468],[20,398],[20,284]),...bez([20,284],[20,158],[106,34],[200,34])];
+const SHINE=[...bez([60,218],[72,146],[112,88],[162,66]),...bez([162,66],[174,61],[178,70],[169,76]),...bez([169,76],[126,104],[92,152],[79,218]),...bez([79,218],[76,231],[58,230],[60,218])];
+const LOOP=[[176,48],[176,26],...bez([176,26],[176,14],[184,8],[200,8]),...bez([200,8],[216,8],[224,14],[224,26]),[224,26],[224,48]],SEAM=quad([20,300],[200,356],[380,300]);
+/* the cracked shell around the screen */
+const CRACK=(()=>{const p=[],T=[13,24,12,27,14,22,15,26,13],a=88,b=133,w=224;for(let i=0;i<9;i++)p.push([a+i*w/8,b-T[i]]);for(let i=1;i<9;i++)p.push([a+w+T[8-i]-2,b+i*w/8-(i===8?4:0)]);for(let i=1;i<9;i++)p.push([a+w-i*w/8,b+w+T[i]-4]);for(let i=1;i<8;i++)p.push([a-T[i]+2,b+w-i*w/8]);return p})(),CHAIN=[0,9,21,35,50,66,82,98,114].map((x,i)=>[200+x,[18,4,-6,-12,-14,-12,-7,1,11][i]]),CAPS=[[134,405],[200,419],[266,405]];
+/* a small painter: filled shapes and round lines with soft edges, s pixels per unit, y starting at oy */
+function paper(W,H,s,oy){const D=new Uint8ClampedArray(W*H*4),dot=(k,c,a)=>{if(a<=0)return;const q=k*4,A=D[q+3]/255,B=a+A*(1-a);for(let i=0;i<3;i++)D[q+i]=(c[i]*a+D[q+i]*A*(1-a))/B;D[q+3]=B*255},col=(c,x,y)=>typeof c==='function'?c(x,y):c;
+return{D,fill(P,c,al=1){const n=P.length,ys=P.map(p=>p[1]),y0=max(0,floor((min(...ys)-oy)*s)),y1=min(H,ceil((max(...ys)-oy)*s));for(let j=y0;j<y1;j++){const row=new Float32Array(W);for(let q=0;q<4;q++){const y=(j+(q+.5)/4)/s+oy,X=[];for(let i=0;i<n;i++){const[a,b]=P[i],[e,f]=P[(i+1)%n];if((b<=y)!==(f<=y))X.push((a+(y-b)/(f-b)*(e-a))*s)}X.sort((u,v)=>u-v);for(let i=0;i+1<X.length;i+=2)for(let x=max(0,floor(X[i]));x<min(W,X[i+1]);x++)row[x]+=max(0,min(x+1,X[i+1])-max(x,X[i]))/4}
+for(let x=0;x<W;x++)if(row[x]){const u=(x+.5)/s,v=(j+.5)/s+oy;dot(j*W+x,col(c,u,v),cl(row[x])*(typeof al==='function'?al(u,v):al))}}},
+line(P,w,c,al=1,closed=0){const m=new Map(),r=w/2;for(let i=0;i<P.length-(closed?0:1);i++){const[a,b]=P[i],[e,f]=P[(i+1)%P.length],dx=e-a,dy=f-b,l=dx*dx+dy*dy||1;for(let j=max(0,floor((min(b,f)-r-oy)*s)-1);j<min(H,(max(b,f)+r-oy)*s+1);j++)for(let x=max(0,floor((min(a,e)-r)*s)-1);x<min(W,(max(a,e)+r)*s+1);x++){const u=(x+.5)/s-a,v=(j+.5)/s+oy-b,t=cl((u*dx+v*dy)/l),d=sqrt((u-t*dx)**2+(v-t*dy)**2),q=cl((r-d)*s+.5);if(q){const k=j*W+x;if(q>(m.get(k)||0))m.set(k,q)}}}for(const[k,q]of m)dot(k,c,q*al)}}}
+/* soft color changes inside a shape, as alpha */
+const near=(x,y,cx,cy,rx,ry)=>sqrt(((x-cx)/rx)**2+((y-cy)/ry)**2);
+const cap=(g,bt,X,Y)=>{g.fill(ring(X,Y,20),bt);const d=(x,y)=>near(x,y,X-18.5+37*.38,Y-18.5+37*.28,29.6,29.6);g.fill(ring(X,Y,18.5),WHITE,(x,y)=>.75*cl(1-d(x,y)/.45));g.fill(ring(X,Y,18.5),K,(x,y)=>.34*cl((d(x,y)-.45)/.55));g.line(ring(X,Y,20),3.5,K,1,1);g.fill(ring(X-6,Y-8,7,4),WHITE,.8)};
+/* the toy, in its own 400 x 520 space (y starts at -30). o.caps, o.chain, o.sy: screen top. Small toys get thicker lines */
+function toy(th,s,o={}){const W=round(400*s),H=round(520*s),g=paper(W,H,s,-30),[sh,fr,bt]=th.map(hex),b=o.sy?8/5:1,dy=(o.sy??129)-129;
+if(o.chain)for(const[x,y]of CHAIN){g.fill(ring(x,y,6),(u,v)=>{const t=cl((v-y+6)/12);return[244-104*t,246-99*t,251-83*t]});g.line(ring(x,y,6),2.5,K,1,1)}
+g.fill(LOOP,sh);g.line(LOOP,5*b,K);if(o.chain)g.fill(ring(200,27,8),K);
+g.fill(EGG,sh);const d=(x,y)=>near(x,y,149.6,138,309.6,373);g.fill(EGG,WHITE,(x,y)=>.5*cl(1-d(x,y)/.38));g.fill(EGG,K,(x,y)=>.42*cl((d(x,y)-.74)/.26));
+if(!o.sy){g.fill([...SEAM,...EGG.filter(p=>p[1]>300)],K,.07);g.line(SEAM,3,K,.38);g.line(SEAM.map(([x,y])=>[x,y+3.5]),2,WHITE,.5)}
+g.line(EGG,6*b,K,1,1);g.fill(SHINE,WHITE,o.sy?.7:(x,y)=>.95*cl(1-(y-62)/166));
+const C=CRACK.map(([x,y])=>[x,y+dy]);g.fill(C,fr);g.line(C,5,K,1,1);if(!o.sy)g.line(C.slice(0,9).map(([x,y])=>[x,y+6]),3,WHITE,.55);g.fill(box(84,129+dy,232,16),K);
+for(const[x,y]of CAPS){g.fill(ring(x,y+4,25),K);if(o.caps)cap(g,bt,x,y)}
+return{w:W,h:H,d:g.D}}
 /* a single loose button, so it can really be pressed */
-function button(col,s){const W=round(52*s),D=new Uint8ClampedArray(W*W*4),out=[0,0,0];const px=(k,c,a)=>{const q=k*4,A=D[q+3]/255,B=a+A*(1-a);if(!B)return;for(let i=0;i<3;i++)D[q+i]=(srgb(c[i])*a+D[q+i]*A*(1-a))/B;D[q+3]=B*255},ball=(cx,cy,r,f)=>{for(let j=0;j<W;j++)for(let i=0;i<W;i++){const x=((i+.5)/s-cx)/r,y=((j+.5)/s-cy)/r,d=sqrt(x*x+y*y),a=cl((1-d)*r*s+.5);if(a)f(j*W+i,x,y,sqrt(max(.001,1-d*d)),a)}};cap(hex(col),(x,y,r,f)=>r===20&&ball(x,y,r,f),px,26,26,out);return{w:W,h:W,d:D}}
+function button(col,s){const W=round(52*s),g=paper(W,W,s,0);cap(g,hex(col),26,26);return{w:W,h:W,d:g.D}}
 
 /* browser side: a finished picture as a canvas */
 const cv=m=>{const c=document.createElement('canvas');c.width=m.w;c.height=m.h;c.getContext('2d').putImageData(new ImageData(m.d,m.w,m.h),0,0);return c};

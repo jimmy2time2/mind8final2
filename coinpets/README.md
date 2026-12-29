@@ -26,7 +26,7 @@ One server handles this well. SQLite and the live stream live in one process, so
 | `net.js` | live connection: wallets, trades, chat, stream |
 | `rules.js` | personalities, genes, health, evolution, arena scoring, moderation. All numbers in `CFG` |
 | `life.js` | the life engine, and the pretend world around it |
-| `stage.js`, `art2.js`, `pets.js`, `lit.js` | animation, homes, pixel art, toy light |
+| `stage.js`, `art2.js`, `pets.js`, `lit.js` | animation, homes, pixel art, the toy |
 | `server.js`, `api.js` | web server and everything people can do |
 | `keeper.js` | keeps real coins alive from market numbers |
 | `live.js` | reads DexScreener, GeckoTerminal and Solana; eggs and payments |
